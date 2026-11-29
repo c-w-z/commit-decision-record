@@ -95,7 +95,9 @@ Only the maintainer can decide to change a rule. If a doc and the code do not ag
 ## Languages
 
 <!-- TEMPLATE: Choose the language of each row that is not fixed.
-If you choose a language other than English for PR bodies and issues, translate their template headings and instructions, except the names in the list below.
+If PR bodies and issues use a language other than English, translate the text that readers see in their templates.
+This includes the template names and descriptions in the issue template chooser.
+Do not translate the names in the list below.
 The templates are in `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/`.
 -->
 
