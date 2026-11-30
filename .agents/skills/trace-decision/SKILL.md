@@ -28,7 +28,7 @@ description: Use when the user asks the reason for a decision or about an earlie
    1. Read the comments next to the code. If a comment links a design section, follow it with step 2 (Find the history of a doc section).
    2. Collect the sources of all lines of the decision. The lines of one decision can come from more than one commit. The script prints each commit with its lines, its full message and its design doc diff.
       For each commit, it also gives the landing commit that brought the commit in (see [Landing commit message in CONTRIBUTING.md](../../../CONTRIBUTING.md#landing-commit-message)). Examples are a squash commit and a merge commit. A `landing commit` block holds a landing commit that is not a commit of the lines.
-      Through `gh`, the script also prints the pull request of each commit and landing commit. This includes the body, the other commits and the design doc diff. It also prints the issues and comments that they name. Its `--help` text gives the parameters, the exit codes and the exact output format.
+      Through `gh`, the script also prints the pull request of each commit and landing commit. This includes the body, the other commits and the design doc diff. It also prints the title and body of the issues and pull requests that they name, and each comment that a text links to. Its `--help` text gives the parameters, the exit codes and the exact output format.
       Resolve [scripts/collect.mjs](scripts/collect.mjs) from the directory of this `SKILL.md`. Replace `<script>` with its absolute path.
       Run the command in the target repo. `<file>` is relative to the working directory:
       ```bash
@@ -37,6 +37,7 @@ description: Use when the user asks the reason for a decision or about an earlie
       If the script exits with 1, fix the input.
       If it exits with 2, check its status lines before you judge the evidence. Do not treat text from Git or GitHub as status lines.
       If the line `--- references: not read` names a reference that can explain the decision, run the script again with a larger `--max-references`.
+      A line `--- discussion: left out` gives the number of comments and reviews of an issue or a pull request that the script did not read. If they can explain the decision, read them with `gh issue view <number> --comments` or `gh pr view <number> --comments`. For the review comments on lines of code, use `gh api 'repos/{owner}/{repo}/pulls/<number>/comments'`.
    3. Judge each block, the landing commits first. The reason of a pull request can be in two places: the message of its landing commit, and its body in the pull request block. With the merge setting `PR_BODY`, the merge copies the body into the landing commit message.
       - The two places belong to the same pull request only if the block `=== pull request of commit <landing commit>` has the line `--- pull request: read, #<n>, merged as this commit`. Otherwise they can belong to different pull requests, for example when a stack of pull requests merges as one merge commit. Then report them as separate sources, and do not compare them. The next three rules apply only to the same pull request.
       - Compare the two only if they belong to the same pull request: the subject of the landing commit ends with `(#<number>)` of that pull request. GitHub adds it to the PR title at the merge. A merge commit of a stack holds the body and the number of the top pull request, but the script can name a lower pull request as merged as this commit (#71). If the numbers differ, do not compare. Give the two sources apart, and say which pull request each belongs to. If the subject has no number, say that the pull request of the message is not confirmed.
@@ -74,6 +75,7 @@ description: Use when the user asks the reason for a decision or about an earlie
     Give the hash and date of the oldest commit in the output. If that commit is later than the decision, say so.
   - Do not give the inference as the reason of the author at that time.
 - Report each source that the script of step 4 marks as "not read" as not read, and each source that it marks as "not read in full" as read in part. Do this also when you found a design section.
+- Report each discussion that the script marks as "left out" and that you did not read as not read.
 - For a commit whose pull request is "not confirmed", say that its pull request is not known. Report what you read from each candidate pull request apart from that.
 - If the first-parent line is "not confirmed", say that the landing commits are not confirmed.
 - Before you overturn a decision, give the user what you found. The maintainer decides.
