@@ -9,8 +9,11 @@ Prints the commits that last changed lines <start> to <end> of <file>.
 It follows unchanged lines across files when Git detects a move.
 For each local commit, it prints the author date, full message and design doc diff (docs/design/).
 It uses gh to read the pull request of each commit. This includes the body, the commit
-messages and author dates, the design doc diff, and the issues and comments that the pull
-request and its commits name. It prints links for pull requests, issues and comments.
+messages and author dates, the design doc diff, and the issues, pull requests and comments
+that the pull request and its commits name. Of an issue or a pull request, it reads the title
+and the body. It reads a comment only when a text links to that comment. It counts the other
+comments and the reviews, and does not read them. It prints links for pull requests, issues
+and comments.
 By default, it reads at most ${DEFAULT_MAX_REFERENCES} references per run, in this order: the issues that the pull request
 closes, links to one comment, references in the pull request body, and references in commit
 messages. It does not follow references inside those sources.
@@ -31,12 +34,16 @@ Output:
   "candidate pull request" holds the evidence of a pull request that the script could not
   confirm for any commit. The script does not follow the references in a candidate block.
   A line "--- <source>: <status>" gives the status of one source: "read", "not read: <reason>",
-  "not read in full: <reason>" or "not confirmed: <reason>". After "not read in full", the
-  text is the part that the script read. The text from Git and GitHub follows its status line,
-  with 4 spaces before each line, so that the text cannot look like a status line.
+  "not read in full: <reason>", "not confirmed: <reason>" or "left out: <what>". After "not read
+  in full", the text is the part that the script read. The text from Git and GitHub follows its
+  status line, with 4 spaces before each line, so that the text cannot look like a status line.
   In a pull request body, the script leaves out the HTML comments, for example the hints of the
   template, and the "## Checks" section of .github/pull_request_template.md. The status line
   then names them.
+  A line "--- discussion: left out: <counts>", or "--- discussion of pull request #<n>: ..." in a
+  pull request block, gives the comments, review comments and reviews with text that the script
+  did not read. Read them with gh when they can explain the decision. "read, no comments" means
+  that there are none.
 
 Exit codes:
   0  The script read all sources.
@@ -44,6 +51,7 @@ Exit codes:
      The script prints the error and nothing on stdout.
   2  The script could not read a source in full, or could not confirm a pull request.
      The status line says "not read", "not read in full" or "not confirmed".
+     A discussion that the script leaves out by design does not change the exit code.
      The output keeps the evidence that the script read.
 
 Example:
@@ -291,10 +299,43 @@ function readPullRequest(gh, repo, number) {
     const pr = JSON.parse(gh(['api', `repos/${repo}/pulls/${number}`]));
     const { rows, gap } = readList(gh, `repos/${repo}/pulls/${number}/commits`, '[.sha, .commit.author.date, .commit.message]', pr.commits, 'commits');
     const commits = rows.map(([sha, date, message]) => ({ sha, date, message }));
-    return { number, title: pr.title, url: pr.html_url, body: pr.body, files: pr.changed_files, commits, commitGap: gap };
+    return {
+      number, title: pr.title, url: pr.html_url, body: pr.body, files: pr.changed_files, commits, commitGap: gap,
+      comments: pr.comments, reviewComments: pr.review_comments,
+    };
   } catch (error) {
     return { number, error: errorText(error) };
   }
+}
+
+function count(n, singular, plural) {
+  return `${n} ${n === 1 ? singular : plural}`;
+}
+
+// The script does not read the comments and reviews of an issue or a pull request: there can be
+// many, and most give no reason. It counts them, so that the reader knows what it left out. An
+// agent that takes the body for the whole discussion can miss a reason, or can spend tokens to
+// find out why the output does not match the page. Counting does not change the exit code,
+// because the script does not claim to read the discussion.
+function discussionStatus(gh, repo, number, { comments = 0, isPull = false, reviewComments }) {
+  const counts = [];
+  if (comments > 0) counts.push(count(comments, 'comment', 'comments'));
+  if (isPull) {
+    let reviewCount = reviewComments;
+    if (reviewCount === undefined) {
+      try {
+        reviewCount = JSON.parse(gh(['api', `repos/${repo}/pulls/${number}`])).review_comments ?? 0;
+      } catch (error) {
+        counts.push(`review comments not counted: ${errorText(error)}`);
+      }
+    }
+    if (reviewCount > 0) counts.push(count(reviewCount, 'review comment', 'review comments'));
+    const reviews = readList(gh, `repos/${repo}/pulls/${number}/reviews`, '[.body // "" | length]');
+    const withText = reviews.rows.filter(([length]) => length > 0).length;
+    if (reviews.gap) counts.push(`reviews not counted: ${reviews.gap}`);
+    else if (withText > 0) counts.push(count(withText, 'review with text', 'reviews with text'));
+  }
+  return counts.length > 0 ? `left out: ${counts.join(', ')}` : 'read, no comments';
 }
 
 // Adds the GitHub blocks to out. Returns true if a source was not read or a pull request was not confirmed.
@@ -373,6 +414,7 @@ function readGitHub(gh, commits, out, maxReferences) {
     const body = trimBody(pr.body);
     out.push(body.removed.length > 0 ? `--- pull request body: read, without ${body.removed.join(' and ')}` : '--- pull request body: read');
     out.push(indent(body.text));
+    out.push(`--- discussion of pull request #${number}: ${discussionStatus(gh, repo, number, { comments: pr.comments, isPull: true, reviewComments: pr.reviewComments ?? 0 })}`);
     if (isConfirmed) texts.bodies.push(body.text);
 
     const commitState = listState(pr.commits, pr.commitGap);
@@ -452,6 +494,7 @@ function readReference(gh, { repo, number, part }, out, status) {
     const kind = issue.pull_request ? 'pull request' : 'issue';
     status(kind);
     out.push(indent(`${issue.title}\n${issue.html_url}\n\n${issue.body ?? ''}`));
+    out.push(`--- discussion: ${discussionStatus(gh, repo, number, { comments: issue.comments, isPull: Boolean(issue.pull_request) })}`);
     if (part) status(`part #${part}`, 'the script reads only #issuecomment- and #discussion_r parts');
   } catch (error) {
     status('reference', errorText(error));

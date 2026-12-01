@@ -194,6 +194,27 @@ test('GitHub: the script reads the pull request, its commits, its design doc dif
   assert.match(result.stdout, /^=== reference o\/r#9 \(#discussion_r55\)\n--- review comment: read\n {4}https:\/\/github\.com\/o\/r\/pull\/9#discussion_r55\n {4}\n {4}The reason in a review comment\.$/m);
 });
 
+test('GitHub: the script counts the comments and reviews that it leaves out, and the exit code does not change', () => {
+  const result = collectWithGitHub([
+    [`api --paginate repos/o/r/commits/${first}/pulls`, '[5]\n'],
+    ['api --paginate repos/o/r/pulls/5/commits', commitLine(first, 'feat: first')],
+    ['api --paginate repos/o/r/pulls/5/files', ''],
+    ['api --paginate repos/o/r/pulls/5/reviews', '[12]\n[0]\n'],
+    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'T', html_url: 'https://github.com/o/r/pull/5', body: 'See #7, #9 and #10.', commits: 1, changed_files: 0, comments: 2, review_comments: 1 })],
+    ['pr view 5', ''],
+    ['api repos/o/r/issues/7', JSON.stringify({ title: 'Seven', html_url: 'https://github.com/o/r/issues/7', body: 'Body seven.', comments: 3 })],
+    ['api repos/o/r/issues/9', JSON.stringify({ title: 'Nine', html_url: 'https://github.com/o/r/pull/9', body: 'Body nine.', comments: 0, pull_request: {} })],
+    ['api repos/o/r/pulls/9', JSON.stringify({ review_comments: 0 })],
+    ['api --paginate repos/o/r/pulls/9/reviews', ghError('HTTP 502', '')],
+    ['api repos/o/r/issues/10', JSON.stringify({ title: 'Ten', html_url: 'https://github.com/o/r/issues/10', body: 'Body ten.', comments: 0 })],
+  ]);
+  assert.equal(result.code, 0, result.stdout);
+  assert.match(result.stdout, /^--- discussion of pull request #5: left out: 2 comments, 1 review comment, 1 review with text$/m);
+  assert.match(result.stdout, /^=== reference o\/r#7\n--- issue: read\n(?: {4}.*\n)+--- discussion: left out: 3 comments$/m);
+  assert.match(result.stdout, /^=== reference o\/r#9\n--- pull request: read\n(?: {4}.*\n)+--- discussion: left out: reviews not counted: HTTP 502$/m);
+  assert.match(result.stdout, /^=== reference o\/r#10\n--- issue: read\n(?: {4}.*\n)+--- discussion: read, no comments$/m);
+});
+
 test('GitHub: the script does not take a pull request that has the commit only through its base branch', () => {
   const result = collectWithGitHub([
     [`api --paginate repos/o/r/commits/${first}/pulls`, '[5]\n'],
