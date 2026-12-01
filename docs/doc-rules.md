@@ -76,15 +76,12 @@ Only the maintainer can decide to change a rule. If a doc and the code do not ag
   - In a doc for people, give complete commands that a reader can copy and run. Put other paths in a variable first. Use the variable in the commands after it.
   - In a skill, a command can have a placeholder, for example `<hash>`. The AI assistant replaces it.
   - A command in a skill must fail with an error when its input is wrong, for example a path that does not exist or a placeholder that stays. Then empty output means that a valid query found nothing.
-- **Languages**:
-  - Write code, comments, docs, commits, PRs and issues in English.
-  - AI assistants write explanations and reports in the conversation in the language that the user uses.
 - **Format**: Use GitHub Markdown, so that every editor can read and write it.
   - Use lowercase English for file and folder names, with `-` between words, for example `design/architecture.md`. Keep conventional uppercase names, for example `README.md` and `GLOSSARY.md`.
   - Use relative links, for example `[Rules](design/overview.md#rules)`. The anchor is the heading id that GitHub makes.
   - Use `![description](path)` for images. Use `> [!IMPORTANT]` for notes.
   - Do not use syntax that only one editor knows, for example `[[wikilink]]` or `![[embed]]`. Do not add frontmatter to docs.
-- **Sentences** (ASD-STE100):
+- **Sentences** (from ASD-STE100). These rules apply in every language:
   - One sentence gives one fact. One instruction gives one action.
   - Do not join sentences with a semicolon. Write two sentences.
   - Say who does what, for example "the program draws the frame". Use the active voice.
@@ -93,7 +90,40 @@ Only the maintainer can decide to change a rule. If a doc and the code do not ag
   - Do not stack hedges, for example "may possibly help". State a fact directly. Keep one "can" or "possibly" for a fact that is not certain.
   - Do not use marketing adjectives, for example powerful, seamless or efficient. Give a number or a behavior.
   - One paragraph has one topic.
-  - An instruction has 20 words or fewer. A description sentence has 25 words or fewer.
+  - English text only: an instruction has 20 words or fewer. A description sentence has 25 words or fewer.
+
+## Languages
+
+<!-- TEMPLATE: Choose the language of each row that is not fixed.
+If you choose a language other than English for PR bodies and issues, translate their template headings and instructions, except the names in the list below.
+The templates are in `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/`.
+-->
+
+| Text | Language | Fixed |
+|---|---|---|
+| `AGENTS.md`, skills, `CONTRIBUTING.md` and this file | English | Yes |
+| Code and comments | English | No |
+| Commit subjects and PR titles (a PR title becomes the subject of its merge commit) | English | No |
+| Commit bodies, PR bodies, issues, and PR and issue templates | English | No |
+| Design docs, `README.md`, `docs/development.md` and `SECURITY.md` | English | No |
+
+The fixed rows stay in English for two reasons:
+
+- AI assistants follow these files. The word limits in Sentences apply only to English.
+- The template gives the skills in English. A translation costs much work and gives an AI reader nothing.
+
+Keep these names and keywords in English so tools and English files can find them:
+
+- The commit types and the trailer names, for example `Why:` and `Supersedes:`. The `trace-decision` skill searches for them.
+- GitHub closing keywords, for example `Closes` in `Closes #<issue-number>`.
+- The `## Checks` heading in `.github/pull_request_template.md`. The `trace-decision` script leaves out this section of a PR body.
+- File and folder names.
+- The doc headings that the English files name:
+  - Rules in `docs/design/overview.md`.
+  - Modules and Where a feature goes in `docs/design/architecture.md`, and the column names of the Modules table.
+  - Build and test, CI and Branch protection in `docs/development.md`.
+
+AI assistants write explanations and reports in the conversation in the language that the user uses.
 
 ## Rejected approaches
 
@@ -107,3 +137,4 @@ Only the maintainer can decide to change a rule. If a doc and the code do not ag
 | Architecture doc templates (C4, arc42) | Too large for a small project. The architecture doc and the folder map in the development doc are sufficient |
 | Folders by reader type: tutorials, how-to, reference, explanation | Too few docs. Use this split only to choose between the usage doc, the development doc and the parameter help |
 | Commands that a reader can copy and run, also in skills | The AI assistant replaces the placeholders. The variables add lines, and they do not stop a command that ends with empty output |
+| Word limits of ASD-STE100 for text in other languages | The limits count English words, and the STE dictionary is English. Text in other languages uses only the structure rules in Sentences |
