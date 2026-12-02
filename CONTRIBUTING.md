@@ -49,7 +49,7 @@ Choose the type by the main effect of the change, not by the files it touches.
 | `docs` | Improve wording, examples, or formatting without changing what readers should do. |
 | `refactor` | Change internal structure without changing external behavior. |
 | `test` | Add or change tests without changing the behavior under test. |
-| `ci` | Change how CI runs. |
+| `ci` | Change how CI runs. Use `fix` instead to correct a CI bug. |
 | `chore` | Perform maintenance not covered by another type. |
 
 - Write the message in English. Keep doc and section names as they are (`architecture#modules`).
