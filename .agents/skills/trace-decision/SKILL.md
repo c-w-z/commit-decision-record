@@ -22,8 +22,8 @@ Docs show only the current state. Commit bodies show why a decision changed (see
    ```
    If the file has a new name, add `--follow`: `git log --follow --format='%h %s' -- ':(top)docs/design/architecture.md'`.
    To find the landing commit of lines in a file, use the script of step 5. It gives the landing commit of the lines as they are in the working tree.
-3. **Find overturned decisions:** `git log --grep='^Supersedes:' --grep='^## Supersedes' --format='%h %s%n%b'`. A commit message has a `Supersedes:` line, and a PR body in a landing commit has a `## Supersedes` section. A section with no text names no decision.
-4. **Read each commit that you found:** `git show --stat <hash>`. Read the `Why`, `Rejected`, `Cost`, `Evidence` and `Supersedes` lines and the change. A PR body in a landing commit gives the reason in a `## Why` section, with these lines after its text, and has `## Breaking change` and `## Supersedes` sections.
+3. **Find overturned decisions:** `git log --grep='^Supersedes:' --grep='^## Supersedes' --format='%h %s%n%b'`. A `Supersedes:` line or a `## Supersedes` section can name an overturned decision. A section with no text names no decision.
+4. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message.
 5. **Go from code to design:**
    1. Read the comments next to the code. If a comment links a design section, follow it with step 2 (Find the history of a doc section).
    2. Collect the sources of all lines of the decision. The lines of one decision can come from more than one commit. The script prints each commit with its lines, its full message and its design doc diff.
@@ -74,4 +74,4 @@ Docs show only the current state. Commit bodies show why a decision changed (see
 - Report each source that the script of step 5 marks as "not read" as not read, and each source that it marks as "not read in full" as read in part. Do this also when you found a design section.
 - For a commit whose pull request is "not confirmed", say that its pull request is not known. Report what you read from each candidate pull request apart from that.
 - Before you overturn a decision, give the user what you found. The maintainer decides.
-- After the maintainer decides, update the docs as `docs/doc-rules.md` says. Name the overturned decision in the `## Supersedes` section of the PR body.
+- After the maintainer decides, update the docs as `docs/doc-rules.md` says. Follow [Pull requests in CONTRIBUTING.md](../../../CONTRIBUTING.md#pull-requests) to record the overturned decision.

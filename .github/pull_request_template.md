@@ -1,19 +1,19 @@
-<!-- This body becomes the message of the commit that goes into main, so delete each comment. Pull requests in CONTRIBUTING.md gives the rules. -->
+<!-- See [Pull requests in CONTRIBUTING.md](../CONTRIBUTING.md#pull-requests) for what to write and what to remove before you submit. -->
 
 ## Why
 
-<!-- Which problem does this PR solve, and why is it a problem? Link the issue or the design section. If the main decision has rejected options, accepted downsides or evidence, add the Rejected:, Cost: and Evidence: lines of Message format in CONTRIBUTING.md. -->
+<!-- What problem does this PR solve? Why does it matter? Where can readers find more context? -->
 
 Closes #
 
 ## Summary
 
-<!-- What does this PR do? Do not list every commit. -->
+<!-- What changes when this PR lands? -->
 
 ## Breaking change
 
-<!-- Must the users of the project change their files, settings or code to take this PR? Then add `!` after the type in the title, and state what breaks and how to migrate. Otherwise delete this section. -->
+<!-- What breaks? How do users migrate? -->
 
 ## Supersedes
 
-<!-- If this PR overturns an earlier decision, name it and the commit, PR or doc section that holds it. Otherwise delete this section. -->
+<!-- Which decision does this PR overturn? Where can readers find that decision? -->
