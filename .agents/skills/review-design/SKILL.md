@@ -20,7 +20,10 @@ Before you start, read the Vocabulary and the Principles in `.agents/skills/revi
 Use these sources:
 
 - Findings from `review-pr` (Act on and Consider), review threads and issues.
-- Fix history of the paths. Landing commits of fixes that add many lines mark a place where the design was wrong. Run the script below. It lists the landing commits of `origin/HEAD` with their pull request numbers. `<path>` starts at the repo root. It can also be a deleted path. The `--help` text of the script gives the output and the exit codes:
+- Fix history of the paths. Run the script below. It lists all landing commits that changed the path.
+  Read commits with the `fix` type first. Do not exclude commits with other types.
+  Read the change before you count a commit as a fix. A fix that adds many lines can point to a design problem.
+  `<path>` starts at the repo root. It can also be a deleted path. The `--help` text gives the output and exit codes:
   ```bash
   node "$(git rev-parse --show-toplevel)/tools/review-design/fix-history.mjs" <path>
   ```

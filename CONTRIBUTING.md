@@ -40,7 +40,18 @@ Supersedes: <the earlier decision>          (only when this commit overturns a d
 BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type)
 ```
 
-- Types: `feat`, `fix`, `docs`, `refactor`, `test`, `ci`, `chore`.
+Choose the type by the main effect of the change, not by the files it touches.
+
+| Type | Use |
+|---|---|
+| `feat` | Add a capability or intentionally change expected behavior. |
+| `fix` | Correct behavior that does not meet an existing goal. This includes incorrect instructions in docs and skills. |
+| `docs` | Improve wording, examples, or formatting without changing what readers should do. |
+| `refactor` | Change internal structure without changing external behavior. |
+| `test` | Add or change tests without changing the behavior under test. |
+| `ci` | Change how CI runs. |
+| `chore` | Perform maintenance not covered by another type. |
+
 - Write the message in English. Keep doc and section names as they are (`architecture#modules`).
 - `Evidence` gives facts that the diff and CI do not show. Examples are a measurement, an experiment or the behavior of an external program. Do not write build or test results, or the results of a grep or a link check. CI checks them.
 - `Cost` gives a downside that the chosen option keeps. A later reader then knows that the downside was accepted and not missed. To remove an accepted downside, first overturn the decision.
