@@ -30,7 +30,8 @@
         "required_status_checks": [
           { "context": "changes", "integration_id": 15368 },
           { "context": "markdown-links", "integration_id": 15368 },
-          { "context": "trace-decision-tool", "integration_id": 15368 }
+          { "context": "trace-decision-tool", "integration_id": 15368 },
+          { "context": "review-design-tool", "integration_id": 15368 }
         ]
       }
     }

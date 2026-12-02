@@ -6,7 +6,7 @@ Install, settings and general use are in the [README](../README.md). The rules f
 
 <!-- TEMPLATE: List the tools and versions to install, and the environment variables to set. -->
 
-1. Install Git, [Node.js](https://nodejs.org/) and the tools of the project. AI assistants need Node.js to run the script of the `trace-decision` skill. The script also reads GitHub with [GitHub CLI](https://cli.github.com/) (`gh`), logged in. Without `gh`, it reads only Git.
+1. Install Git, [Node.js](https://nodejs.org/) and the tools of the project. AI assistants need Node.js to run the scripts of the `trace-decision` and `review-design` skills. The script of `trace-decision` also reads GitHub with [GitHub CLI](https://cli.github.com/) (`gh`), logged in. Without `gh`, it reads only Git.
 2. Clone the repo, then build and test:
 
    ```sh
@@ -36,6 +36,7 @@ Install, settings and general use are in the [README](../README.md). The rules f
 | `docs/design/` | Design docs |
 | `tools/markdown-links/` | Markdown link check (see [CI](#ci)) |
 | `tools/trace-decision/` | The script that the `trace-decision` skill runs to collect the commits of code lines (see [CI](#ci)) |
+| `tools/review-design/` | The script that the `review-design` skill runs to list the landing commits that changed a path (see [CI](#ci)) |
 | `tools/pr-description/` | The optional check of the PR body (see [CI](#ci)) |
 
 ## CI
@@ -49,6 +50,7 @@ When a job fails, reproduce and fix it on your computer:
 - `build-and-test`: Run the commands in [Build and test](#build-and-test).
 - `markdown-links`: A relative link points to a missing file, or an anchor matches no heading. Run the link check below, and fix the links that it shows.
 - `trace-decision-tool`: A test of `tools/trace-decision/` fails on one OS. The failed `trace-decision-tool-os` job names the OS. Run the tests below, and fix the script or the test.
+- `review-design-tool`: A test of `tools/review-design/` fails on one OS. The failed `review-design-tool-os` job names the OS. Run the tests below, and fix the script or the test.
 - `pr-description`: The PR body gives no reason, or a test of `tools/pr-description/` fails. To check a PR body on your computer, set `pr` to the PR number and run `body="$(gh pr view "$pr" --json body --jq .body)" && PR_BODY="$body" node tools/pr-description/check.mjs`. The `&&` stops the check if `gh` fails. Its `--help` text gives the rule. A test can fail after a change to `.github/pull_request_template.md`, because a test reads the template. Run the tests below, and fix the template, the script or the test.
 
 The link check tool is in `tools/markdown-links/`. To run it on your computer, install [Node.js](https://nodejs.org/). Then run:
@@ -67,6 +69,14 @@ node --test tools/trace-decision/collect.test.mjs
 ```
 
 The parameters of the script are in its `--help` text.
+
+The tests of `tools/review-design/` need Node.js and Git, and no packages. Run them after a change to the script:
+
+```sh
+node --test tools/review-design/fix-history.test.mjs
+```
+
+The parameters and the exit codes of the script are in its `--help` text.
 
 The tests of `tools/pr-description/` need Node.js and no packages:
 

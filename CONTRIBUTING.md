@@ -42,6 +42,9 @@ BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type
 ```
 
 - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `ci`, `chore`.
+- Choose the type by the main effect of the change, not by the files it touches.
+- Use `fix` when the main effect is to correct behavior that does not meet an existing goal.
+  This includes incorrect instructions in docs and skills. Use `fix` even if another type also applies.
 - Write the message in English. Keep doc and section names as they are (`architecture#modules`).
 - `Evidence` gives facts that the diff and CI do not show. Examples are a measurement, an experiment or the behavior of an external program. Do not write build or test results, or the results of a grep or a link check. CI checks them.
 - `Cost` gives a downside that the chosen option keeps. A later reader then knows that the downside was accepted and not missed. To remove an accepted downside, first overturn the decision.
@@ -60,7 +63,7 @@ The reader of a PR, an issue, a commit body, a comment or a design doc has only 
 
 Use [.github/pull_request_template.md](.github/pull_request_template.md). The PR body becomes the message of the landing commit, so it holds only the record of the PR. Delete the comments of the template.
 
-- **Title:** `<type>[!]: <imperative summary>`, with the types of [Message format](#message-format). The title becomes the subject of the landing commit. If the commits of the PR have different types, use the type of the main decision.
+- **Title:** `<type>[!]: <imperative summary>`. Follow the type rules in [Message format](#message-format) for the PR as a whole. Do not base the title type on the types of its commits. The title becomes the subject of the landing commit.
 - **Body:** English. Keep doc and section names as they are.
 - **Why:** State the problem and why it is a problem. Link the issue or the design section that holds the reason. If the main decision has rejected options, accepted downsides or evidence, add the `Rejected:`, `Cost:` and `Evidence:` lines of [Message format](#message-format) after the text. The PR body becomes the landing commit message, so these lines stay in Git also after a squash merge.
 - **Summary:** State what the PR does. Do not list every commit.
