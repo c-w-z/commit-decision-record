@@ -37,7 +37,7 @@ Ask an agent: "Why do commit messages have no `Status` field, as ADRs do?" The r
 
 ### The docs show only the current state
 
-When a commit changes a decision, it also changes the affected docs. When a PR overturns a decision, its body names the old decision in a `## Supersedes` section, and the body goes into the commit on `main`. One exception: a merge commit of a stack of PRs holds only the body of the top PR. The old reason stays only in Git history. An agent reads the history only when it needs it (see [History in CONTRIBUTING.md](CONTRIBUTING.md#history)).
+When a commit changes a decision, it also changes the affected docs. When a PR overturns a decision, its body names the old decision in a `## Supersedes` section, and the body goes into the commit on `main`. One exception: a merge commit of several PRs of a stack in one operation holds only the body of the top PR. The old reason stays only in Git history. An agent reads the history only when it needs it (see [History in CONTRIBUTING.md](CONTRIBUTING.md#history)).
 
 ## Compared with ADR
 
