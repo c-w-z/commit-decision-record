@@ -36,7 +36,6 @@ Why: <the reason>                           (only when the diff does not show th
 Rejected: <alternative> — <why not>         (one line for each alternative that you considered)
 Cost: <a downside of the chosen option>     (one line for each known downside that you accept)
 Evidence: <a fact that supports Why>        (only when a fact outside the diff and CI supports Why)
-Supersedes: <the earlier decision>          (only when this commit overturns a decision)
 
 BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type)
 ```
@@ -49,6 +48,8 @@ BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type
 - `Evidence` gives facts that the diff and CI do not show. Examples are a measurement, an experiment or the behavior of an external program. Do not write build or test results, or the results of a grep or a link check. CI checks them.
 - `Cost` gives a downside that the chosen option keeps. A later reader then knows that the downside was accepted and not missed. To remove an accepted downside, first overturn the decision.
 - Write each fact in one field only. A common mistake is to give the reason against an alternative in `Why` and again in `Rejected`. Another is to give a downside of the chosen option in `Why` and not in `Cost`.
+- When a change overturns an earlier decision, give a `Rejected` line that says why the change does not keep the earlier approach.
+- To link an earlier decision in `Why` or `Rejected`, give its commit hash or PR number. A search of later messages can then find the change.
 - For the PR body format, see [Pull requests](#pull-requests).
 
 ## Text for outside readers
@@ -68,7 +69,6 @@ Use [.github/pull_request_template.md](.github/pull_request_template.md). The PR
 - **Why:** State the problem and why it is a problem. Link the issue or the design section that holds the reason. If the main decision has rejected options, accepted downsides or evidence, add the `Rejected:`, `Cost:` and `Evidence:` lines of [Message format](#message-format) after the text. The PR body becomes the landing commit message, so these lines stay in Git also after a squash merge.
 - **Summary:** State what the PR does. Do not list every commit.
 - **Breaking change:** A change is breaking when the users of the project must change their files, settings or code to take it. Then add `!` after the type in the title. In this section, state what breaks and how to migrate. Otherwise delete the section.
-- **Supersedes:** If the PR overturns an earlier decision, name it in this section, with the commit, PR or doc section that holds it. A `Supersedes:` line in a commit of the PR is not enough: after a squash merge, that commit is not in Git. If the PR overturns no decision, delete the section.
 - **Before the merge:** Make the body agree with the final diff. A review can change the PR after you write the body. The maintainer checks it again (see [Merging](#merging)).
 - **Comment for the reviewer:** After you open the PR, add a comment. Name the main files and the files that only follow the change. Give the checks that CI does not do, with the results that you saw, for example a manual test or a measurement. Do not write a result that you did not see.
   - Do not write build, test or link check results. CI shows them.
@@ -119,3 +119,4 @@ AI assistants search history with the skill `trace-decision`. They use it only w
 | An empty merge commit message | The reason of the PR then stays only on GitHub. The landing commit in `main` is the record that a review saw, the cheapest entry, and the one that an agent with no network can read |
 | `Design: <doc>#<section>` line in the commit body | Nobody can change the line after the commit, but a heading can change, so the link breaks. A comment next to the code links the design section, and anybody can fix the comment when the heading changes. Without a comment link, the [`trace-decision`](.agents/skills/trace-decision/SKILL.md) skill goes from the lines to their commits |
 | Do not repeat in the commit body a reason that a doc gives | A commit body is dated history and does not change. The doc gives the current reason, so the two do not compete. [Message format](#message-format) gives the commit body the `Rejected` and `Cost` fields, and the [`trace-decision`](.agents/skills/trace-decision/SKILL.md) skill reads them there |
+| A `Supersedes` field or section that names the overturned decision | The author must know that the change overturns a decision, so a missing field can also mean that the author did not notice. The docs give only the current decision, so a reader does not need a marker to avoid an old decision. A `Rejected` line says why the change does not keep the earlier approach |

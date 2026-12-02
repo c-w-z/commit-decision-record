@@ -21,10 +21,9 @@ Docs show only the current state. Commit bodies show why a decision changed (see
    git log --format='%h %ad %s' --date=short -S <phrase> -- ':(top)docs'
    ```
    If the file has a new name, add `--follow`: `git log --follow --format='%h %s' -- ':(top)docs/design/architecture.md'`.
-   To find the landing commit of lines in a file, use the script of step 5. It gives the landing commit of the lines as they are in the working tree.
-3. **Find overturned decisions:** `git log --grep='^Supersedes:' --grep='^## Supersedes' --format='%h %s%n%b'`. A `Supersedes:` line or a `## Supersedes` section can name an overturned decision. A section with no text names no decision.
-4. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message.
-5. **Go from code to design:**
+   To find the landing commit of lines in a file, use the script of step 4. It gives the landing commit of the lines as they are in the working tree.
+3. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message.
+4. **Go from code to design:**
    1. Read the comments next to the code. If a comment links a design section, follow it with step 2 (Find the history of a doc section).
    2. Collect the sources of all lines of the decision. The lines of one decision can come from more than one commit. The script prints each commit with its lines, its full message and its design doc diff.
       For each commit, it also gives the landing commit. It is the commit on the first-parent line of the default branch that brought the commit in. Examples are a squash commit and a merge commit. A `landing commit` block holds a landing commit that is not a commit of the lines.
@@ -39,7 +38,7 @@ Docs show only the current state. Commit bodies show why a decision changed (see
       - The two places belong to the same pull request only if the block `=== pull request of commit <landing commit>` has the line `--- pull request: read, #<n>, merged as this commit`. Otherwise they can belong to different pull requests, for example when a stack of pull requests merges as one merge commit. Then report them as separate sources, and do not compare them. The next three rules apply only to the same pull request.
       - If the landing commit message has only a subject, the body gives the reason of the pull request. The body can have changed after the merge.
       - Compare the two only if they belong to the same pull request: the subject of the landing commit ends with `(#<number>)` of that pull request. GitHub adds it to the PR title at the merge. A merge commit of a stack holds the body and the number of the top pull request, but the script can name a lower pull request as merged as this commit (#71). If the numbers differ, do not compare. Give the two sources apart, and say which pull request each belongs to. If the subject has no number, say that the pull request of the message is not confirmed.
-      - If both give a reason, compare only the parts about the decision. These are the `## Why` section or the `Why:` line, the `## Supersedes` section or the `Supersedes:` line, and the `Rejected:` and `Cost:` lines. A difference in the other sections, for example Validations or Checks, does not matter. A difference only in line breaks does not matter.
+      - If both give a reason, compare only the parts about the decision. These are the `## Why` section or the `Why:` line, and the `Rejected:` and `Cost:` lines. In a record that has them, these are also the `## Supersedes` section or the `Supersedes:` line. A difference in the other sections, for example Validations or Checks, does not matter. A difference only in line breaks does not matter.
       - If the reasons differ, give both and the difference. Do not choose one. The landing commit message is the text at the merge, and the person who merged can have changed it. The body can have changed after the merge.
       - If the script did not read GitHub and the landing commit message has only a subject, say that you did not read the body.
 
@@ -50,6 +49,19 @@ Docs show only the current state. Commit bodies show why a decision changed (see
       - Report the sources that you read: the comment, the commits, and the pull requests, issues and comments.
       - Say that none of them links a design section about the decision. Do not say that no design section exists.
       - Give each reason that is about the decision: from the `Why` of a commit, a pull request, an issue or a comment. If none is about it, say that the sources that you read do not give the reason. In both cases, you can add an inference, as Report says.
+
+## Find a later change from an earlier decision
+
+Use these steps only when you start from an earlier decision and want to find a later change to it.
+
+1. **Search the messages that name the earlier decision.** Replace `<hash>` with the first 7 characters of the hash of its commit. Replace `<number>` with the number of its PR:
+   ```bash
+   git log --format='%h %s%n%b' --grep='^Supersedes:' --grep='^## Supersedes' --grep=<hash> --grep=#<number>
+   ```
+   A `Supersedes:` line or a `## Supersedes` section can name an overturned decision. A section with no text names no decision. A `Why` or `Rejected` line can give the hash or the PR number of the earlier decision.
+2. **Read each commit that you found** as step 3 of Steps says.
+
+No match does not show that the earlier decision is current. The current docs give the current decision.
 
 ## Report
 
@@ -71,7 +83,7 @@ Docs show only the current state. Commit bodies show why a decision changed (see
     ```
     Give the hash and date of the oldest commit in the output. If that commit is later than the decision, say so.
   - Do not give the inference as the reason of the author at that time.
-- Report each source that the script of step 5 marks as "not read" as not read, and each source that it marks as "not read in full" as read in part. Do this also when you found a design section.
+- Report each source that the script of step 4 marks as "not read" as not read, and each source that it marks as "not read in full" as read in part. Do this also when you found a design section.
 - For a commit whose pull request is "not confirmed", say that its pull request is not known. Report what you read from each candidate pull request apart from that.
 - Before you overturn a decision, give the user what you found. The maintainer decides.
-- After the maintainer decides, update the docs as `docs/doc-rules.md` says. Follow [Pull requests in CONTRIBUTING.md](../../../CONTRIBUTING.md#pull-requests) to record the overturned decision.
+- After the maintainer decides, update the docs as `docs/doc-rules.md` says. Follow [Message format in CONTRIBUTING.md](../../../CONTRIBUTING.md#message-format) to record why the change does not keep the earlier decision.

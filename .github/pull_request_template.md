@@ -13,7 +13,3 @@ Closes #
 ## Breaking change
 
 <!-- What breaks? How do users migrate? -->
-
-## Supersedes
-
-<!-- Which decision does this PR overturn? Where can readers find that decision? -->
