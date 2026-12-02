@@ -48,7 +48,7 @@ BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type
 - `Evidence` gives facts that the diff and CI do not show. Examples are a measurement, an experiment or the behavior of an external program. Do not write build or test results, or the results of a grep or a link check. CI checks them.
 - `Cost` gives a downside that the chosen option keeps. A later reader then knows that the downside was accepted and not missed. To remove an accepted downside, first overturn the decision.
 - Write each fact in one field only. A common mistake is to give the reason against an alternative in `Why` and again in `Rejected`. Another is to give a downside of the chosen option in `Why` and not in `Cost`.
-- When a change overturns an earlier decision, give a `Rejected` line that says why the change does not keep the earlier approach.
+- For an overturned decision, give a `Rejected` line that says why the change does not keep it.
 - For the PR body format, see [Pull requests](#pull-requests).
 
 ## Text for outside readers
