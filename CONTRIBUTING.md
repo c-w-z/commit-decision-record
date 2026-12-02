@@ -12,8 +12,8 @@ This file gives the rules for commits, pull requests (PRs) and issues. People an
 - Work on a feature branch. `main` accepts changes only through a PR (see [Branch protection](docs/development.md#branch-protection)).
 - One PR holds one group of decisions that a reviewer can judge alone. If a PR holds two groups, split it into two PRs.
 - The maintainer merges a PR with a squash merge or a merge commit. With both, the PR title becomes the subject and the PR body becomes the message of the commit that goes into `main`. This commit is the landing commit of the PR.
-- Prefer a squash merge for a stack of PRs. Then each PR gets its own landing commit with its own PR body. A merge commit gives one landing commit for the whole stack, and its message holds only the body of the top PR. The bodies of the lower PRs then stay only on GitHub.
-- To fix a conflict with `main`, merge `main` into the PR branch, or rebase the branch on `main`. After a rebase, update the PR with `git push --force-with-lease`. For a branch in a stack of PRs, use `gh stack rebase` and `gh stack push`: GitHub merges a stack only when its history is linear.
+- A merge commit of a stack of PRs gives one landing commit for the whole stack, and its message holds only the body of the top PR. The bodies of the lower PRs then stay only on GitHub. A squash merge gives each PR of the stack its own landing commit with its own PR body.
+- To fix a conflict with `main`, merge `main` into the PR branch, or rebase the branch on `main`. After a rebase, update the PR with `git push --force-with-lease`.
 - Do not force-push `main`, and do not rewrite the commits that are in `main`.
 
 ## Commits
@@ -81,7 +81,7 @@ The maintainer merges. The merge copies the PR body into the landing commit (see
    - If the merge dialog on GitHub shows the subject and the message, read them, and do not edit them.
    - If they do not show, for example in a merge from the command line, check the merge settings instead (see [Merge settings in docs/development.md](docs/development.md#merge-settings)).
    - If the subject, the message or the setting is wrong, or you cannot check it, stop and fix the merge settings.
-4. If several PRs must land together, use a stack of PRs. Merge the stack in one operation. Separate merges expose a state on `main` between the PRs.
+4. If several PRs must land together, use a stack of PRs. Merge the stack in one operation. Separate merges expose a state on `main` between the PRs. For the steps to create, update and merge a stack, see [Stacked pull requests](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests) in the GitHub docs.
 
 ## Issues
 
