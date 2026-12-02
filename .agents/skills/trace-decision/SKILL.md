@@ -50,19 +50,6 @@ Docs show only the current state. Commit bodies show why a decision changed (see
       - Say that none of them links a design section about the decision. Do not say that no design section exists.
       - Give each reason that is about the decision: from the `Why` of a commit, a pull request, an issue or a comment. If none is about it, say that the sources that you read do not give the reason. In both cases, you can add an inference, as Report says.
 
-## Find a later change from an earlier decision
-
-Use these steps only when you start from an earlier decision and want to find a later change to it.
-
-1. **Search the messages that name the earlier decision.** Replace `<hash>` with the first 7 characters of the hash of its commit. Replace `<number>` with the number of its PR:
-   ```bash
-   git log --format='%h %s%n%b' --grep='^Supersedes:' --grep='^## Supersedes' --grep=<hash> --grep=#<number>
-   ```
-   A `Supersedes:` line or a `## Supersedes` section can name an overturned decision. A section with no text names no decision. A `Why` or `Rejected` line can give the hash or the PR number of the earlier decision.
-2. **Read each commit that you found** as step 3 of Steps says.
-
-No match does not show that the earlier decision is current. The current docs give the current decision.
-
 ## Report
 
 - Keep the current reason and accepted costs (from the docs) separate from the reason and costs at that time (from commits).
