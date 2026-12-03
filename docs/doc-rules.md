@@ -93,7 +93,7 @@ Only the maintainer can decide to change a rule. If a doc and the code do not ag
   - Use a list for three or more steps or conditions.
   - Use one term for one thing from start to end, as the [glossary](design/GLOSSARY.md) gives it. Do not alternate synonyms.
   - Do not stack hedges, for example "may possibly help". State a fact directly. Keep one "can" or "possibly" for a fact that is not certain.
-  - Do not use marketing adjectives, for example powerful, seamless or efficient. Give a number or a behavior.
+  - Do not use marketing adjectives, for example powerful, seamless or efficient. Give a number or a behavior. `README.md` can use them.
   - One paragraph has one topic.
   - An instruction has 20 words or fewer. A description sentence has 25 words or fewer.
 
