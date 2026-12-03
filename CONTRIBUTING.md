@@ -44,6 +44,9 @@ BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type
 - Choose the type by the main effect of the change, not by the files it touches.
 - Use `fix` when the main effect is to correct behavior that does not meet an existing goal.
   This includes incorrect instructions in docs and skills. Use `fix` even if another type also applies.
+- Use `feat` to add a capability or intentionally change expected behavior.
+  This includes changes to what docs and skills require or recommend.
+- Use `docs` to improve wording, examples, or formatting without changing expected behavior.
 - Write the message in English. Keep doc and section names as they are (`architecture#modules`).
 - `Evidence` gives facts that the diff and CI do not show. Examples are a measurement, an experiment or the behavior of an external program. Do not write build or test results, or the results of a grep or a link check. CI checks them.
 - `Cost` gives a downside that the chosen option keeps. A later reader then knows that the downside was accepted and not missed. To remove an accepted downside, first overturn the decision.
