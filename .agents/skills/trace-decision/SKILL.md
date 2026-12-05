@@ -60,7 +60,7 @@ Docs show only the current state. Commit bodies show why a decision changed (see
   - Design doc: link the section. For a code comment, give its file path and line.
   - Commit: give its hash and author date. Use the date in the collector output. If it is missing, use `git show -s --format=%ad --date=short <hash>` if the commit is local. Otherwise, say that the date is unknown.
   - Pull request or issue: link its URL. For an issue comment or review comment, link the URL of that comment, not the discussion page.
-- A commit can have no reason or no `Cost:` line. In that case, say that you did not find it. Do not conclude that the author accepted or missed a downside. Do not give a guess from the diff as a fact.
+- A commit can have no reason, no `Rejected:` line or no `Cost:` line. In that case, say that you did not find it. Do not conclude that the author considered no other option, or that the author accepted or missed a downside. Do not give a guess from the diff as a fact.
 - The reader must be able to tell a reason that a source gives from a reason that you infer. You can add a reason that no source states, as an inference after the sources. This also applies when a source gives a different reason:
   - Mark it with words that say that no source gives it, for example "My inference, no source gives this reason:".
   - Cite each fact that it uses, as for a reason.

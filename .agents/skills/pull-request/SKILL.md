@@ -18,6 +18,14 @@ The rules are in `CONTRIBUTING.md`: Branches and PRs, Text for outside readers, 
 - For an issue, follow Issues in `CONTRIBUTING.md`.
 - Write a commit hash as plain text. Do not put it in backticks. GitHub links a plain hash to its commit, but it does not link a hash in a code span.
 
+## Sources of the reason
+
+Do these steps for a PR body, and for an issue that you drafted. The rules are in Sources of the reason in `CONTRIBUTING.md`.
+
+1. Find each statement of the reason that ends with a GitHub account. Only the conversation supports it.
+2. For each, quote the words of the decision maker that support it. Show the statements and the quotes in the request to open the PR or to post the issue.
+3. If the conversation has no words of the decision maker for a statement, delete the statement. You can ask an open question, for example "Why this choice?". Do not name an option or a reason that the decision maker did not name. The answer, in the words of the decision maker, is the source.
+
 ## Cold-read check
 
 Run this check on the title and the body before you submit.
@@ -25,7 +33,7 @@ Run this check on the title and the body before you submit.
 1. Read the text again. Use only the diff and the repo. Do not use the conversation.
 2. Find each phrase that points to the conversation. Examples: "as you said", "earlier", "the above", "option B", "this time", "as discussed". Rewrite it with the fact that it points to, or link a commit, an issue or a doc section.
 3. Find each name or abbreviation that you or the user made up in the conversation. Replace it with the term in `docs/design/GLOSSARY.md`. If no term exists, write the full description.
-4. Check each claim. The diff, the repo or a linked source must support it.
+4. Check each claim. The diff, the repo or a linked source must support it. A statement that ends with a GitHub account has its check in Sources of the reason.
 
 ## Labels
 
