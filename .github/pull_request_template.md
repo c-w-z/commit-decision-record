@@ -1,4 +1,4 @@
-<!-- See [Pull requests in CONTRIBUTING.md](../CONTRIBUTING.md#pull-requests) for what to write and what to remove before you submit. -->
+<!-- See [Message format in CONTRIBUTING.md](../CONTRIBUTING.md#message-format) for what to write and what to remove before you submit. -->
 
 ## Why
 

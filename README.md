@@ -29,7 +29,7 @@ Rejected: Name the field `Consequences` as in ADR templates — ADR consequences
 Cost: The writer of a commit message checks one more field.
 ```
 
-The PR body becomes the message of the landing commit on `main`. A single merge commit for several PRs in a stack holds only the body of the top PR. See [Pull requests in CONTRIBUTING.md](CONTRIBUTING.md#pull-requests) for the PR body format.
+The PR body becomes the message of the landing commit on `main`. A single merge commit for several PRs in a stack holds only the body of the top PR. See [Message format in CONTRIBUTING.md](CONTRIBUTING.md#message-format) for the PR body format.
 
 ### An agent finds the reason in Git history
 
@@ -37,7 +37,7 @@ Ask an agent: "Why do commit messages have no `Status` field, as ADRs do?" The r
 
 ### The docs show only the current state
 
-When a commit changes a decision, it also changes the affected docs. The docs give the current decision. Git holds the earlier versions and their reasons. An agent reads the history only when it needs it (see [History in CONTRIBUTING.md](CONTRIBUTING.md#history)).
+When a commit changes a decision, it also changes the affected docs. The docs give the current decision. Git holds the earlier versions and their reasons. An agent reads the history only when it needs it, with the [`trace-decision`](.agents/skills/trace-decision/SKILL.md) skill.
 
 ## Compared with ADR
 
@@ -45,11 +45,11 @@ An architecture decision record (ADR) keeps each decision in its own file. This 
 
 | Question | ADR | commit-decision-record |
 |---|---|---|
-| Where is the reason? | One file for each decision, for example in `docs/adr/` | The message of the commit that brings the change into `main`. It holds the PR body (see [Pull requests in CONTRIBUTING.md](CONTRIBUTING.md#pull-requests)) |
+| Where is the reason? | One file for each decision, for example in `docs/adr/` | The message of the commit that brings the change into `main`. It holds the PR body (see [Landing commit message in CONTRIBUTING.md](CONTRIBUTING.md#landing-commit-message)) |
 | Where is the context of a decision? | A Context section that the author writes | The repository at the commit shows the code and docs at that time. The commit message gives the reason and the facts that the diff does not show (see [Message format in CONTRIBUTING.md](CONTRIBUTING.md#message-format)) |
 | Where is the current decision? | Follow the chain of ADRs. One ADR can supersede or amend another | The docs. They show only the current state |
 | Which docs must a change of a decision update? | The docs that describe the behavior and a new ADR file. For an overturned decision, also the old ADR, which gets a superseded mark | The docs that describe the behavior. The reason goes into the commit message, which the change needs anyway |
-| What does an AI agent read? | All ADRs in the repository, also the superseded ones | Only the current docs. The `trace-decision` skill searches history when it is needed ([History in CONTRIBUTING.md](CONTRIBUTING.md#history)) |
+| What does an AI agent read? | All ADRs in the repository, also the superseded ones | Only the current docs. The [`trace-decision`](.agents/skills/trace-decision/SKILL.md) skill searches history when it is needed |
 | How does code point to its decision? | A link that somebody adds by hand | A comment next to the code links the design section. Without a comment link, the [`trace-decision`](.agents/skills/trace-decision/SKILL.md) skill goes from the lines to their commits |
 | Can the record and the change get out of step? | Yes. The ADR is a separate file | No. The reason is in the same commit as the change |
 

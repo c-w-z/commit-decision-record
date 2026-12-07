@@ -88,7 +88,7 @@ The input and the exit codes of the script are in its `--help` text.
 
 ## Merge settings
 
-The repo setting for merges applies to the pull requests into every branch. It allows squash merge and merge commits, and turns off rebase merge. With both methods, the PR title becomes the subject and the PR body becomes the message of the commit that goes into the base branch (see [Branches and PRs in CONTRIBUTING.md](../CONTRIBUTING.md#branches-and-prs)). A rebase merge puts each commit of the PR on the base branch without the PR body.
+The repo setting for merges applies to the pull requests into every branch. It allows squash merge and merge commits, and turns off rebase merge. With both methods, the PR title becomes the subject and the PR body becomes the message of the commit that goes into the base branch (see [Landing commit message in CONTRIBUTING.md](../CONTRIBUTING.md#landing-commit-message)). A rebase merge puts each commit of the PR on the base branch without the PR body.
 
 The maintainer applies the setting once, and again if it changes. Run the commands in the clone. `gh` fills in `{owner}` and `{repo}` from the clone:
 
@@ -104,13 +104,13 @@ gh api 'repos/{owner}/{repo}' --jq '{squash: .allow_squash_merge, squash_title: 
 
 For each merge method that shows `true`, its title must be `PR_TITLE` and its message must be `PR_BODY`. `rebase` must be `false`. With another title setting, for example `MERGE_MESSAGE`, the subject does not end with the PR number.
 
-Optional: keep only squash merge, because of the merge commit of a stack (see [Branches and PRs in CONTRIBUTING.md](../CONTRIBUTING.md#branches-and-prs)). To turn merge commits off, use `-F allow_merge_commit=false` in the command, and `"allowed_merge_methods": ["squash"]` in `.github/rulesets/main.json`.
+Optional: keep only squash merge, because of the merge commit of a stack (see [Merging in CONTRIBUTING.md](../CONTRIBUTING.md#merging)). To turn merge commits off, use `-F allow_merge_commit=false` in the command, and `"allowed_merge_methods": ["squash"]` in `.github/rulesets/main.json`.
 
 Optional: enable **Automatically delete head branches** in **Settings** → **General** → **Pull Requests**. GitHub attempts to delete an eligible head branch after its pull request merges. See [Managing the automatic deletion of branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches).
 
 ## Branch protection
 
-`main` accepts changes only through a PR (see [Branches and PRs in CONTRIBUTING.md](../CONTRIBUTING.md#branches-and-prs)). The repo enforces this with one of the two methods below.
+`main` accepts changes only through a PR (see [Pull requests in CONTRIBUTING.md](../CONTRIBUTING.md#pull-requests)). The repo enforces this with one of the two methods below.
 
 <!-- TEMPLATE: Keep one method and delete the other. Use the ruleset if the repo is public, or if the owner has a paid GitHub plan. GitHub Free does not enforce rulesets in private repos. To delete the Git hook method, also delete `.githooks/`. To delete the ruleset method, also delete `.github/rulesets/`. -->
 

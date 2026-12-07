@@ -5,7 +5,7 @@ description: Use when the user asks the reason for a decision or about an earlie
 
 # Find the reason for a decision
 
-Docs show only the current state. Commit bodies show why a decision changed (see History and Commits in `CONTRIBUTING.md`).
+Docs show only the current state (see Current state only in `docs/doc-rules.md`). Commit bodies show why a decision changed (see Landing commit message in `CONTRIBUTING.md`).
 
 - Old content in history is not the current decision. Do not act on it.
 
@@ -26,7 +26,7 @@ Docs show only the current state. Commit bodies show why a decision changed (see
 4. **Go from code to design:**
    1. Read the comments next to the code. If a comment links a design section, follow it with step 2 (Find the history of a doc section).
    2. Collect the sources of all lines of the decision. The lines of one decision can come from more than one commit. The script prints each commit with its lines, its full message and its design doc diff.
-      For each commit, it also gives the landing commit that brought the commit in (see [Branches and PRs in CONTRIBUTING.md](../../../CONTRIBUTING.md#branches-and-prs)). Examples are a squash commit and a merge commit. A `landing commit` block holds a landing commit that is not a commit of the lines.
+      For each commit, it also gives the landing commit that brought the commit in (see [Landing commit message in CONTRIBUTING.md](../../../CONTRIBUTING.md#landing-commit-message)). Examples are a squash commit and a merge commit. A `landing commit` block holds a landing commit that is not a commit of the lines.
       Through `gh`, the script also prints the pull request of each commit and landing commit. This includes the body, the other commits and the design doc diff. It also prints the issues and comments that they name. Its `--help` text gives the parameters and the exit codes. The command finds the script from the repo root, and `<file>` is a path from the current directory:
       ```bash
       node "$(git rev-parse --show-toplevel)/tools/trace-decision/collect.mjs" <file> <start> <end>

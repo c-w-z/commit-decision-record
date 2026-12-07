@@ -7,23 +7,35 @@ This file gives the rules for commits, pull requests (PRs) and issues. People an
 - The design rules that no change can break: Rules in [docs/design/overview.md](docs/design/overview.md#rules). Only the maintainer can change a rule.
 - AI assistants also read [AGENTS.md](AGENTS.md).
 
-## Branches and PRs
+## Text for outside readers
+
+The reader of a PR, an issue, a commit body, a comment or a design doc has only the repo and the text. The reader did not see the conversation that made the text. AI assistants often copy words from the conversation into the text. Obey these rules:
+
+- **Do not point to the conversation.** Do not write "as you said", "earlier", "the one above", "option B" or "this time". To point to earlier work, link an issue, a commit or a doc section.
+- **Do not use temporary names.** Names and abbreviations that the conversation made up do not go into the text. Write design terms as [docs/design/GLOSSARY.md](docs/design/GLOSSARY.md) gives them. Write other words in full the first time.
+- **Make the text complete.** With only the text, the diff and the repo, the reader knows what changed and why.
+
+## Pull requests
 
 - Work on a feature branch. `main` accepts changes only through a PR (see [Branch protection](docs/development.md#branch-protection)).
 - One PR holds one group of decisions that a reviewer can judge alone. If a PR holds two groups, split it into two PRs.
 - Use a stack of PRs when a PR builds on another PR that is not merged, or when several PRs must land together. For the steps to create, update and merge a stack, see [Stacked pull requests](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests) in the GitHub docs.
-- A landing commit is a commit on the first-parent line of the default branch. The maintainer merges a PR with a squash merge or a merge commit. With both, the merge makes the landing commit of the PR. The PR title becomes its subject, and the PR body becomes its message.
-- A merge commit of two or more PRs of a stack in one operation gives one landing commit for all of them, and its message holds only the body of the top PR. The bodies of the lower PRs then stay only on GitHub. A squash merge gives each PR of the stack its own landing commit with its own PR body.
+- One decision per commit, and moves in other commits than rewrites, make a PR easier to review. They are not required.
+- Write the PR title and the PR body as [Message format](#message-format) says.
 - To fix a conflict with `main`, merge `main` into the PR branch, or rebase the branch on `main`. After a rebase, update the PR with `git push --force-with-lease`.
 - Do not force-push `main`, and do not rewrite the commits that are in `main`.
+- **Comment for the reviewer:** After you open the PR, add a comment. Name the main files and the files that only follow the change. Give the checks that CI does not do, with the results that you saw, for example a manual test or a measurement. Do not write a result that you did not see.
+  - Do not write build, test or link check results. CI shows them.
+  - If you did no check beyond CI, write "None beyond CI".
+  - For a visual change, attach a screenshot.
 
-## Commits
+## Landing commit message
 
-- **The PR body gives the reason of the PR.** It becomes the message of the landing commit (see [Branches and PRs](#branches-and-prs)). A reason for a smaller choice can also be in a review thread.
+A landing commit is a commit on the first-parent line of the default branch. The maintainer merges a PR with a squash merge or a merge commit. With both, the merge makes the landing commit of the PR. The PR title becomes its subject, and the PR body becomes its message.
+
+- **The PR body gives the reason of the PR.** A reason for a smaller choice can also be in a review thread.
 - **Write the reason when you make the decision.** After the conversation ends, nobody can find the reason again.
 - **Name the old place of moved text.** If a PR renames a file, splits a file or moves a section, its body names the old and the new place. `git log --follow` follows a renamed file, but `git log -L` does not follow a section to a different file.
-- One decision per commit, and moves in other commits than rewrites, make a PR easier to review. They are not required.
-- A decision to change nothing has no diff. Write it as a rejected option in the doc of the area (see Where to write in [docs/doc-rules.md](docs/doc-rules.md#where-to-write)).
 
 ### Message format
 
@@ -54,43 +66,31 @@ BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type
 - `Cost` gives a downside that the chosen option keeps. A later reader then knows that the downside was accepted and not missed. To remove an accepted downside, first overturn the decision.
 - Write each fact in one field only. A common mistake is to give the reason against an alternative in `Why` and again in `Rejected`. Another is to give a downside of the chosen option in `Why` and not in `Cost`.
 - For an overturned decision, give a `Rejected` line that says why the change does not keep it.
-- The reason follows these rules:
-  - Each statement needs a source that supports all of it, and ends with one source mark:
-    - A link, when a public source supports the statement.
-    - The GitHub account of the decision maker, for example `(@octocat)`, only when the words of that person in the conversation are the only source.
-    - `(agent)`, only for the reason that an agent wrote when it made the choice with no person in the session.
-  - A `Rejected` line needs a source that shows that the decision maker did not take the option, and the reason. A `Cost` line needs a source that shows that the decision maker accepted the downside. A condition (`— holds while <condition>`) needs a source that says that the reason holds only under it.
-  - A statement that only the conversation supports uses the words of the decision maker. This also applies to the Rejected and Costs of an issue that an agent drafted. The `pull-request` skill gives the steps.
-  - A field with no source has no line and no note.
-  - No statement repeats what the diff shows. The Summary of the PR gives what the PR changes.
-- For the PR body format, see [Pull requests](#pull-requests).
 
-## Text for outside readers
+Write the PR body with [.github/pull_request_template.md](.github/pull_request_template.md). The body holds only the record of the PR. Delete the comments of the template.
 
-The reader of a PR, an issue, a commit body, a comment or a design doc has only the repo and the text. The reader did not see the conversation that made the text. AI assistants often copy words from the conversation into the text. Obey these rules:
-
-- **Do not point to the conversation.** Do not write "as you said", "earlier", "the one above", "option B" or "this time". To point to earlier work, link an issue, a commit or a doc section.
-- **Do not use temporary names.** Names and abbreviations that the conversation made up do not go into the text. Write design terms as [docs/design/GLOSSARY.md](docs/design/GLOSSARY.md) gives them. Write other words in full the first time.
-- **Make the text complete.** With only the text, the diff and the repo, the reader knows what changed and why.
-
-## Pull requests
-
-Use [.github/pull_request_template.md](.github/pull_request_template.md). The PR body becomes the message of the landing commit, so it holds only the record of the PR. Delete the comments of the template.
-
-- **Title:** `<type>[!]: <imperative summary>`. Follow the type rules in [Message format](#message-format) for the PR as a whole. Do not base the title type on the types of its commits. The title becomes the subject of the landing commit.
-- **Body:** English. Keep doc and section names as they are.
-- **Why:** State the problem and why it is a problem. Give a source for each statement (see [Message format](#message-format)). If the main decision has rejected options, accepted downsides or evidence, add the `Rejected:`, `Cost:` and `Evidence:` lines of [Message format](#message-format) after the text. The PR body becomes the landing commit message, so these lines stay in Git also after a squash merge.
+- **Title:** `<type>[!]: <imperative summary>`. Follow the type rules above for the PR as a whole. Do not base the title type on the types of its commits.
+- **Why:** State the problem and why it is a problem. Give a source for each statement (see [Sources of the reason](#sources-of-the-reason)). If the main decision has rejected options, accepted downsides or evidence, add the `Rejected:`, `Cost:` and `Evidence:` lines after the text. These lines then stay in Git also after a squash merge.
 - **Summary:** State what the PR does. Do not list every commit.
 - **Breaking change:** A change is breaking when the users of the project must change their files, settings or code to take it. Then add `!` after the type in the title. In this section, state what breaks and how to migrate. Otherwise delete the section.
 - **Before the merge:** Make the body agree with the final diff. A review can change the PR after you write the body. The maintainer checks it again (see [Merging](#merging)).
-- **Comment for the reviewer:** After you open the PR, add a comment. Name the main files and the files that only follow the change. Give the checks that CI does not do, with the results that you saw, for example a manual test or a measurement. Do not write a result that you did not see.
-  - Do not write build, test or link check results. CI shows them.
-  - If you did no check beyond CI, write "None beyond CI".
-  - For a visual change, attach a screenshot.
+
+### Sources of the reason
+
+The reason follows these rules:
+
+- Each statement needs a source that supports all of it, and ends with one source mark:
+  - A link, when a public source supports the statement.
+  - The GitHub account of the decision maker, for example `(@octocat)`, only when the words of that person in the conversation are the only source.
+  - `(agent)`, only for the reason that an agent wrote when it made the choice with no person in the session.
+- A `Rejected` line needs a source that shows that the decision maker did not take the option, and the reason. A `Cost` line needs a source that shows that the decision maker accepted the downside. A condition (`— holds while <condition>`) needs a source that says that the reason holds only under it.
+- A statement that only the conversation supports uses the words of the decision maker. This also applies to the Rejected and Costs of an issue that an agent drafted. The `pull-request` skill gives the steps.
+- A field with no source has no line and no note.
+- No statement repeats what the diff shows. The Summary of the PR gives what the PR changes.
 
 ## Merging
 
-The maintainer merges. The merge copies the PR body into the landing commit (see [Branches and PRs](#branches-and-prs)), and nobody can change that commit later.
+The maintainer merges. The merge copies the PR body into the landing commit (see [Landing commit message](#landing-commit-message)), and nobody can change that commit later.
 
 1. For each PR that the merge includes, read the PR body and the final diff. The body must give the reason of the PR, and it must agree with the diff. If the body is wrong, edit the body before the merge.
    - Make sure that a review checked the sources of the final `Why`. If a statement or its source changed after the review, check that statement again.
@@ -101,6 +101,8 @@ The maintainer merges. The merge copies the PR body into the landing commit (see
    - If they do not show, for example in a merge from the command line, check the merge settings instead (see [Merge settings in docs/development.md](docs/development.md#merge-settings)).
    - If the subject, the message or the setting is wrong, or you cannot check it, stop and fix the merge settings.
 4. If the PRs of a stack must land together, merge them in one operation, from the top PR. Separate merges expose a state on `main` between the PRs. Otherwise, you can merge them one at a time, from the bottom.
+   - A merge commit of two or more PRs of a stack in one operation gives one landing commit for all of them, and its message holds only the body of the top PR. The bodies of the lower PRs then stay only on GitHub.
+   - A squash merge gives each PR of the stack its own landing commit with its own PR body.
 
 ## Issues
 
@@ -116,12 +118,6 @@ Use a template in `.github/ISSUE_TEMPLATE/`. Complete all required fields. Compl
    - Does a doc tell how something changed? Docs give only the current state (see [Writing style](docs/doc-rules.md#writing-style)).
 
 <!-- TEMPLATE: Add the checks that CI cannot do, for example a manual check of visuals on a real device. -->
-
-## History
-
-Docs give only the current state, so that old content does not go into the context of AI assistants. Git holds the history. Search it only when you need it.
-
-AI assistants search history with the skill `trace-decision`. They use it only when somebody asks for the reason for a decision or for an earlier version, or before they overturn a decision.
 
 ## Rejected approaches
 

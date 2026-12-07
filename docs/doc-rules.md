@@ -39,6 +39,7 @@ To find where a fact goes, ask these questions in this order:
    - Why a rule of `CONTRIBUTING.md` or this file rejects an option: the Rejected approaches of that file.
    - Another reason for a rule of these files: next to the rule.
    - Any other reason or decision: a design doc.
+   - A decision to change nothing has no diff. Write it as a rejected option in the doc of the area.
 4. Is it how to do something? Then put it in the usage doc, the development doc, the parameter help or a skill, by reader.
 
 Only `--help` and the commented examples in config files give the full list of parameters and settings. The usage doc and the development doc give the complete command for a task. When they need a list, they point to `--help` or the config file.
@@ -67,7 +68,7 @@ Only the maintainer can decide to change a rule. If a doc and the code do not ag
 
 ## Writing style
 
-- **Current state only**: Write the current decisions, reasons and evidence. Do not write how they changed, for example "removed", "changed to", "no longer" or "originally". Git holds the history (see [History in CONTRIBUTING.md](../CONTRIBUTING.md#history)).
+- **Current state only**: Write the current decisions, reasons and evidence. Do not write how they changed, for example "removed", "changed to", "no longer" or "originally". Old content in a doc goes into the context of AI assistants. Git holds the history.
 - **Rejected options**: Keep only options that somebody can still propose under the current conditions, with the reason. Delete options that are no longer relevant.
 - **Evidence**: For a measurement or a check, give the environment, the method and the numbers. Put them next to the decision.
 - **Names**: Design docs can name folders, projects and files to show where a structure is. Write design terms as the [glossary](design/GLOSSARY.md) gives them. Add a new term to the glossary first.

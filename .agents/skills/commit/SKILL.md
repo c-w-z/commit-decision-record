@@ -5,7 +5,7 @@ description: Use for every commit in this repo (asked to commit, "/commit", or f
 
 # Commit
 
-The rules and the message format are in Commits in `CONTRIBUTING.md`. This skill gives the procedure.
+The rules and the message format are in Pull requests and Landing commit message in `CONTRIBUTING.md`. This skill gives the procedure.
 
 ## Before you commit
 
