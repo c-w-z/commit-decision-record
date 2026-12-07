@@ -32,10 +32,10 @@ This file gives the rules for commits, pull requests (PRs) and issues. People an
 
 [- optional list of the changes, for large commits]
 
-Why: <the reason>                                  (only when the diff does not show the reason)
-Rejected: <option> — <why not>                     (one line for each option that the decision maker did not take)
-Cost: <a downside of the chosen option>            (one line for each downside that the decision maker accepted)
-Evidence: <a fact that supports Why>               (only when a fact outside the diff and CI supports Why)
+Why: <the reason>                       (only when the diff does not show the reason)
+Rejected: <option> — <why not>          (one line for each option that the decision maker did not take)
+Cost: <a downside of the chosen option> (one line for each downside that the decision maker accepted)
+Evidence: <a fact that supports Why>    (only when a fact outside the diff and CI supports Why)
 
 BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type)
 ```
