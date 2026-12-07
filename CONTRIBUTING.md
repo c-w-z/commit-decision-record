@@ -79,7 +79,7 @@ Use [.github/pull_request_template.md](.github/pull_request_template.md). The PR
 
 - **Title:** `<type>[!]: <imperative summary>`. Follow the type rules in [Message format](#message-format) for the PR as a whole. Do not base the title type on the types of its commits. The title becomes the subject of the landing commit.
 - **Body:** English. Keep doc and section names as they are.
-- **Why:** State the problem and why it is a problem. Link the issue or the design section that holds the reason. If the main decision has rejected options, accepted downsides or evidence, add the `Rejected:`, `Cost:` and `Evidence:` lines of [Message format](#message-format) after the text. The PR body becomes the landing commit message, so these lines stay in Git also after a squash merge.
+- **Why:** State the problem and why it is a problem. Give a source for each statement (see [Message format](#message-format)). If the main decision has rejected options, accepted downsides or evidence, add the `Rejected:`, `Cost:` and `Evidence:` lines of [Message format](#message-format) after the text. The PR body becomes the landing commit message, so these lines stay in Git also after a squash merge.
 - **Summary:** State what the PR does. Do not list every commit.
 - **Breaking change:** A change is breaking when the users of the project must change their files, settings or code to take it. Then add `!` after the type in the title. In this section, state what breaks and how to migrate. Otherwise delete the section.
 - **Before the merge:** Make the body agree with the final diff. A review can change the PR after you write the body. The maintainer checks it again (see [Merging](#merging)).
