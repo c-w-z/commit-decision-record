@@ -32,10 +32,10 @@ This file gives the rules for commits, pull requests (PRs) and issues. People an
 
 [- optional list of the changes, for large commits]
 
-Why: <the reason> <source>                          (only when the diff does not show the reason)
-Rejected: <option> — <why not> <source>             (one line for each option that the decision maker did not take, for a reason)
-Cost: <a downside of the chosen option> <source>    (one line for each downside that the decision maker accepted)
-Evidence: <a fact that supports Why> <source>       (only when a fact outside the diff and CI supports Why)
+Why: <the reason>                                  (only when the diff does not show the reason)
+Rejected: <option> — <why not>                     (one line for each option that the decision maker did not take, for a reason)
+Cost: <a downside of the chosen option>            (one line for each downside that the decision maker accepted)
+Evidence: <a fact that supports Why>               (only when a fact outside the diff and CI supports Why)
 
 BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type)
 ```
@@ -66,7 +66,7 @@ These rules apply to the reason in a PR body: its Why section and its `Rejected:
 - **An agent that decides:** an agent can make the choice with no person in the session. Then the source is the reason that the agent writes at that time.
 - Do not repeat in the reason what the diff shows.
 - A field with no source has no line. Do not add a note about it.
-- **Source mark:** each statement ends with its source:
+- **Source mark:** in a PR body, each statement ends with its source:
   - A link to the issue, PR, review thread, commit or doc.
   - The GitHub account of the person, for example `(@octocat)`, when only the words of that person in the conversation support the statement.
   - `(agent)`, when an agent made the choice and the statement gives its reason.
