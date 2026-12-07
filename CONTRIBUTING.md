@@ -84,7 +84,7 @@ Write the PR body with [.github/pull_request_template.md](.github/pull_request_t
 The reason follows these rules:
 
 - Each statement needs a source that supports all of it, and ends with one source mark:
-  - A link, when a public source supports the statement.
+  - A link, when a public source supports the statement. For an issue or a PR of this repo, write `#<number>`. For a comment, write its URL with no link text. GitHub shows it as `#<number> (comment)`.
   - The GitHub account of the decision maker, for example `(@octocat)`, only when the words of that person in the conversation are the only source.
   - `(agent)`, only for the reason that an agent wrote when it made the choice with no person in the session.
 - A `Rejected` line needs a source that shows that the decision maker did not take the option, and the reason. A `Cost` line needs a source that shows that the decision maker accepted the downside. A condition (`— holds while <condition>`) needs a source that says that the reason holds only under it.
