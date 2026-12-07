@@ -112,7 +112,7 @@ Use a template in `.github/ISSUE_TEMPLATE/`. Complete all required fields. Compl
 2. Check these items:
    - Can a reader understand the outside text (PR, issue, commit body, comment) with only the diff and the repo? Does it point to the conversation or use a temporary name?
    - Does the change affect a behavior, parameter, setting or command that a doc describes? If yes, change the doc and the `--help` text in the same commit.
-   - Does the change add or change a decision? If yes, does the landing commit message give the reason?
+   - Does the change add or change a decision? If yes, does the draft of the landing commit message give the reason? For a PR, the draft is its PR body.
    - Does a doc tell how something changed? Docs give only the current state (see [Writing style](docs/doc-rules.md#writing-style)).
 
 <!-- TEMPLATE: Add the checks that CI cannot do, for example a manual check of visuals on a real device. -->
