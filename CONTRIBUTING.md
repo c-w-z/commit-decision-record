@@ -15,6 +15,10 @@ The reader of a PR, an issue, a commit body, a comment or a design doc has only 
 - **Do not use temporary names.** Names and abbreviations that the conversation made up do not go into the text. Write design terms as [docs/design/GLOSSARY.md](docs/design/GLOSSARY.md) gives them. Write other words in full the first time.
 - **Make the text complete.** With only the text, the diff and the repo, the reader knows what changed and why.
 
+## Issues
+
+Use a template in `.github/ISSUE_TEMPLATE/`. Complete all required fields. Complete optional fields only when they apply. Give the facts that a stranger needs to reproduce the problem or to judge the request.
+
 ## Pull requests
 
 - Work on a feature branch. `main` accepts changes only through a PR (see [Branch protection](docs/development.md#branch-protection)).
@@ -103,10 +107,6 @@ The maintainer merges. The merge copies the PR body into the landing commit (see
 4. If the PRs of a stack must land together, merge them in one operation, from the top PR. Separate merges expose a state on `main` between the PRs. Otherwise, you can merge them one at a time, from the bottom.
    - A merge commit of two or more PRs of a stack in one operation gives one landing commit for all of them, and its message holds only the body of the top PR. The bodies of the lower PRs then stay only on GitHub.
    - A squash merge gives each PR of the stack its own landing commit with its own PR body.
-
-## Issues
-
-Use a template in `.github/ISSUE_TEMPLATE/`. Complete all required fields. Complete optional fields only when they apply. Give the facts that a stranger needs to reproduce the problem or to judge the request.
 
 ## Before you commit
 
