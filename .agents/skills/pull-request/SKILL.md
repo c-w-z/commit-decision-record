@@ -20,12 +20,11 @@ The rules are in `CONTRIBUTING.md`: Branches and PRs, Text for outside readers, 
 
 ## Sources of the reason
 
-Do these steps for the reason in a PR body, and for the Rejected and Costs of an issue that you drafted. The rules are in Sources of the reason in `CONTRIBUTING.md`.
+Do these steps before you open a PR, and before you post an issue that you drafted.
 
-1. Find the source of each statement before you give it a source mark. Do this also for a statement that has no mark yet.
-2. Find each statement that only the conversation supports. In a PR body, it ends with the GitHub account of the decision maker.
-3. For each, quote the words of the decision maker that support it. Show the statements and the quotes in the request to open the PR or to post the issue.
-4. If the conversation has no words of the decision maker for a statement, delete the statement. You can ask an open question, for example "Why this choice?". Do not name an option or a reason that the decision maker did not name. The answer, in the words of the decision maker, is the source.
+1. Find the source of each statement, also of a statement with no source mark yet.
+2. For each statement that only the conversation supports, quote the words of the decision maker. Show the statements and the quotes in the request to open the PR or to post the issue.
+3. If the conversation has no such words, delete the statement. You can ask an open question, for example "Why this choice?". Do not name an option or a reason that the decision maker did not name.
 
 ## Cold-read check
 
@@ -34,9 +33,7 @@ Run this check on the title and the body before you submit.
 1. Read the text again. Use only the diff and the repo. Do not use the conversation.
 2. Find each phrase that points to the conversation. Examples: "as you said", "earlier", "the above", "option B", "this time", "as discussed". Rewrite it with the fact that it points to, or link a commit, an issue or a doc section.
 3. Find each name or abbreviation that you or the user made up in the conversation. Replace it with the term in `docs/design/GLOSSARY.md`. If no term exists, write the full description.
-4. Check each claim. The diff, the repo or a linked source must support it. Two kinds of statement have no such source:
-   - A statement that ends with a GitHub account has its check in Sources of the reason.
-   - A statement that ends with `(agent)` gives the reason that you wrote when you made the choice with no person in the session. Keep it only in that case.
+4. Check each claim. The diff, the repo or a linked source must support it. For a statement that ends with a GitHub account or `(agent)`, see the rules in Message format in `CONTRIBUTING.md`, and the steps above.
 
 ## Labels
 

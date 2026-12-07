@@ -33,7 +33,7 @@ This file gives the rules for commits, pull requests (PRs) and issues. People an
 [- optional list of the changes, for large commits]
 
 Why: <the reason>                                  (only when the diff does not show the reason)
-Rejected: <option> — <why not>                     (one line for each option that the decision maker did not take, for a reason)
+Rejected: <option> — <why not>                     (one line for each option that the decision maker did not take)
 Cost: <a downside of the chosen option>            (one line for each downside that the decision maker accepted)
 Evidence: <a fact that supports Why>               (only when a fact outside the diff and CI supports Why)
 
@@ -52,26 +52,12 @@ BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type
 - `Cost` gives a downside that the chosen option keeps. A later reader then knows that the downside was accepted and not missed. To remove an accepted downside, first overturn the decision.
 - Write each fact in one field only. A common mistake is to give the reason against an alternative in `Why` and again in `Rejected`. Another is to give a downside of the chosen option in `Why` and not in `Cost`.
 - For an overturned decision, give a `Rejected` line that says why the change does not keep it.
+- In a PR body, the reason follows these rules:
+  - Each statement needs a source that supports all of it. End the statement with the source: a link, the GitHub account of the person whose words support it (`(@octocat)`), or `(agent)`. `(agent)` marks the reason of an agent that made the choice with no person in the session.
+  - A `Rejected` line needs a source that shows the decision and the reason. A condition (`— holds while <condition>`) needs a source that says that the reason holds only under it.
+  - A statement that only the conversation supports uses the words of the decision maker. This also applies to the Rejected and Costs of an issue that an agent drafted. The `pull-request` skill gives the steps.
+  - A field with no source has no line and no note.
 - For the PR body format, see [Pull requests](#pull-requests).
-
-### Sources of the reason
-
-These rules apply to the reason in a PR body: its Why section and its `Rejected:`, `Cost:` and `Evidence:` lines. A later reader acts on the reason. A reason that nobody gave can make the reader keep or remove the wrong thing.
-
-- **Each statement of the reason needs a source that supports all of it.** A source is an issue, a PR, a review thread, a commit, a doc or the words of the decision maker. A source that shows only a discussion of an option is not enough. The decision maker is the person or the agent that made the choice.
-- **`Rejected`:** the source shows two facts: the decision maker did not take the option, and the reason. If no source gives the reason, write no line for the option.
-- **`Cost`:** the source shows that the decision maker accepted the downside. If you find a downside, tell the decision maker. Write the line only when the decision maker accepts it.
-- **A condition:** write it in the line that it limits, for example `— holds while <condition>`. Write it only when a source says that the reason holds only under it. A reason or an observation is not a condition.
-- **The words of the decision maker:** a statement that only the conversation supports uses what the decision maker said. Do not write a reason for the decision maker to approve. The `pull-request` skill gives the steps.
-- **An agent that decides:** an agent can make the choice with no person in the session. Then the source is the reason that the agent writes at that time.
-- Do not repeat in the reason what the diff shows.
-- A field with no source has no line. Do not add a note about it.
-- **Source mark:** in a PR body, each statement ends with its source:
-  - A link to the issue, PR, review thread, commit or doc.
-  - The GitHub account of the person, for example `(@octocat)`, when only the words of that person in the conversation support the statement.
-  - `(agent)`, when an agent made the choice and the statement gives its reason.
-
-  A mark names who gave the reason. It does not point to the conversation (see [Text for outside readers](#text-for-outside-readers)).
 
 ## Text for outside readers
 
@@ -87,7 +73,7 @@ Use [.github/pull_request_template.md](.github/pull_request_template.md). The PR
 
 - **Title:** `<type>[!]: <imperative summary>`. Follow the type rules in [Message format](#message-format) for the PR as a whole. Do not base the title type on the types of its commits. The title becomes the subject of the landing commit.
 - **Body:** English. Keep doc and section names as they are.
-- **Why:** State the problem and why it is a problem. Link the issue or the design section that holds the reason. If the main decision has rejected options, accepted downsides or evidence, add the `Rejected:`, `Cost:` and `Evidence:` lines of [Message format](#message-format) after the text. The PR body becomes the landing commit message, so these lines stay in Git also after a squash merge. Follow [Sources of the reason](#sources-of-the-reason).
+- **Why:** State the problem and why it is a problem. Link the issue or the design section that holds the reason. If the main decision has rejected options, accepted downsides or evidence, add the `Rejected:`, `Cost:` and `Evidence:` lines of [Message format](#message-format) after the text. The PR body becomes the landing commit message, so these lines stay in Git also after a squash merge.
 - **Summary:** State what the PR does. Do not list every commit.
 - **Breaking change:** A change is breaking when the users of the project must change their files, settings or code to take it. Then add `!` after the type in the title. In this section, state what breaks and how to migrate. Otherwise delete the section.
 - **Before the merge:** Make the body agree with the final diff. A review can change the PR after you write the body. The maintainer checks it again (see [Merging](#merging)).
@@ -100,9 +86,7 @@ Use [.github/pull_request_template.md](.github/pull_request_template.md). The PR
 
 The maintainer merges. The merge copies the PR body into the landing commit (see [Branches and PRs](#branches-and-prs)), and nobody can change that commit later.
 
-1. For each PR that the merge includes, read the PR body and the final diff. The body must give the reason of the PR, and it must agree with the diff. If the body is wrong, edit the body before the merge.
-   - For a statement of the reason with a link, read the source. It must support the full statement. A link that works is not enough.
-   - A statement with a GitHub account or `(agent)` has no source that you can see. Accept it, or ask for a change.
+1. For each PR that the merge includes, read the PR body and the final diff. The body must give the reason of the PR, and it must agree with the diff. If the body is wrong, edit the body before the merge. Read the source of each linked statement of the reason (see [Message format](#message-format)).
 2. Do not change the commit subject or message at the merge: not in the merge dialog, and not with `--subject`, `--body`, `--body-file` or **Edit commit message** of `gh pr merge`. The subject ends with the PR number, which `trace-decision` uses to find the PR. If the message needs a change, edit the PR title or body instead, so that the change stays visible on the PR.
 3. Before you confirm the merge, make sure that the subject will be the PR title with the PR number, and the message will hold the PR body. GitHub wraps the lines of the PR body at 72 characters. This is not a change of the message.
    - If the merge dialog on GitHub shows the subject and the message, read them, and do not edit them.
