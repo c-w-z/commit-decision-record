@@ -23,7 +23,7 @@ The rules and the message format are in Commits in `CONTRIBUTING.md`. This skill
 
 - Write the subject in the format of the first line in Message format in `CONTRIBUTING.md`, and choose the type with its type rules.
 - Check the complete draft commit message against "Text for outside readers" in `CONTRIBUTING.md`.
-- If the commit goes directly onto the default branch, it is a landing commit. Then also check the complete draft against Message format in `CONTRIBUTING.md`.
+- For a landing commit, also check the complete draft against Message format in `CONTRIBUTING.md`.
 - Give a multi-line message with a quoted heredoc: `git commit -F - <<'EOF' ... EOF`.
 
 ## Safety
