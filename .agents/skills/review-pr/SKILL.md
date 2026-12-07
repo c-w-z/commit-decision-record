@@ -41,7 +41,7 @@ Check the change against this list only.
 
 1. Rules in Rules in `docs/design/overview.md` with the enforcement "Design and review", or with no automatic check. Quote the rule.
 2. Docs and code. A change to behavior, a parameter, a setting or a command must change the affected docs and `--help` in the same commit. If a doc and the code do not agree, report it. Do not choose a side (see Precedence in `docs/doc-rules.md`).
-3. Writing style in `docs/doc-rules.md`. These sections of `CONTRIBUTING.md`: Commits, Text for outside readers, Pull requests, Before you commit. Open the source of each linked statement of the reason in the PR body. Check it against Message format in `CONTRIBUTING.md`.
+3. Writing style in `docs/doc-rules.md`. These sections of `CONTRIBUTING.md`: Commits, Text for outside readers, Pull requests, Before you commit. Check that each statement of the reason in the PR body ends with a source mark that Message format in `CONTRIBUTING.md` allows. Then open the source of each linked statement, and check it against Message format.
 4. The columns "Responsible for" and "Not responsible for" in Modules in `docs/design/architecture.md`, and the table "Where a feature goes".
 5. Correctness. Write the execution path that fails.
 6. Root cause. Does the change fix the cause, or does it only hide the symptom?

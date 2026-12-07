@@ -33,8 +33,8 @@ This file gives the rules for commits, pull requests (PRs) and issues. People an
 [- optional list of the changes, for large commits]
 
 Why: <the reason>                       (only when the diff does not show the reason)
-Rejected: <option> — <why not>          (one line for each option that the decision maker did not take)
-Cost: <a downside of the chosen option> (one line for each downside that the decision maker accepted)
+Rejected: <alternative> — <why not>     (one line for each alternative that you considered)
+Cost: <a downside of the chosen option> (one line for each known downside that you accept)
 Evidence: <a fact that supports Why>    (only when a fact outside the diff and CI supports Why)
 
 BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type)
@@ -53,8 +53,11 @@ BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type
 - Write each fact in one field only. A common mistake is to give the reason against an alternative in `Why` and again in `Rejected`. Another is to give a downside of the chosen option in `Why` and not in `Cost`.
 - For an overturned decision, give a `Rejected` line that says why the change does not keep it.
 - In a PR body, the reason follows these rules:
-  - Each statement needs a source that supports all of it. End the statement with the source: a link, the GitHub account of the person whose words support it (`(@octocat)`), or `(agent)`. `(agent)` marks the reason of an agent that made the choice with no person in the session.
-  - A `Rejected` line needs a source that shows the decision and the reason. A condition (`— holds while <condition>`) needs a source that says that the reason holds only under it.
+  - Each statement needs a source that supports all of it, and ends with one source mark:
+    - A link, when a public source supports the statement.
+    - The GitHub account of the decision maker, for example `(@octocat)`, only when the words of that person in the conversation are the only source.
+    - `(agent)`, only for the reason that an agent wrote when it made the choice with no person in the session.
+  - A `Rejected` line needs a source that shows that the decision maker did not take the option, and the reason. A `Cost` line needs a source that shows that the decision maker accepted the downside. A condition (`— holds while <condition>`) needs a source that says that the reason holds only under it.
   - A statement that only the conversation supports uses the words of the decision maker. This also applies to the Rejected and Costs of an issue that an agent drafted. The `pull-request` skill gives the steps.
   - A field with no source has no line and no note.
   - No statement repeats what the diff shows. The Summary of the PR gives what the PR changes.
