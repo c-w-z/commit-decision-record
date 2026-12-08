@@ -52,8 +52,7 @@ Each section of the development doc answers "when must a contributor do what". I
 
 Design goals hold only the hub goals: the few goals that many rules, steps and settings serve.
 
-- Put a goal under the goal that it serves. If it also serves a second goal above it, name the second goal in its words.
-- If the goals stop being a tree, use a mermaid graph.
+- Write the hub goals as a mermaid graph. Draw an edge from a goal to each goal that it serves.
 - Write a rule, a step of a skill or a setting that gives a goal where it is, and name the goal that it serves in the words of the goal.
 
 Text for AI assistants has layers by the time that the assistant loads it. A lower layer does not repeat a higher layer:
