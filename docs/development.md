@@ -57,8 +57,10 @@ The link check tool is in `tools/markdown-links/`. To run it on your computer, i
 
 ```sh
 npm ci --prefix tools/markdown-links
-git ls-files -z '*.md' | xargs -0 tools/markdown-links/node_modules/.bin/remark --use ./tools/markdown-links/node_modules/remark-validate-links/index.js --frail --quiet --no-stdout
+git ls-files -z '*.md' | xargs -0 tools/markdown-links/node_modules/.bin/remark --use ./tools/markdown-links/check-links.mjs --frail --quiet --no-stdout
 ```
+
+Without a Git remote `origin`, the check covers relative file links and heading anchors, but not full URLs to this repo.
 
 To upgrade the tool, change the versions in `tools/markdown-links/package.json`. Run `npm install --prefix tools/markdown-links`. Commit `package.json` and `package-lock.json` together.
 

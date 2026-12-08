@@ -81,11 +81,13 @@ jobs:
           node-version: 22
       # npm ci installs the exact versions in package-lock.json and checks their hashes.
       - run: npm ci --prefix tools/markdown-links
+      # Tests the plugin that the next step runs in a repo without a remote.
+      - run: node --test tools/markdown-links/check-links.test.mjs
       # All files go to one remark run, because the plugin needs every file to check headings in links between files.
       - run: >-
           git ls-files -z '*.md'
           | xargs -0 tools/markdown-links/node_modules/.bin/remark
-          --use ./tools/markdown-links/node_modules/remark-validate-links/index.js
+          --use ./tools/markdown-links/check-links.mjs
           --frail --quiet --no-stdout
 
   # Runs the tests of the script that the trace-decision skill uses, on each OS that a contributor can use.
