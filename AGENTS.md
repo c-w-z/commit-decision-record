@@ -19,7 +19,6 @@ Design docs are in `docs/design/`.
 | Task | Read first (in `docs/design/`) |
 |---|---|
 | Any task | Rules in `overview.md` |
-| Project boundaries, modules, where a feature goes | `architecture.md` |
 
 ## Conventions
 

@@ -12,15 +12,15 @@ Docs show only the current state (see Current state only in `docs/doc-rules.md`)
 ## Steps
 
 1. **Read the current docs first.** Look at the reason, the accepted costs and the rejected options next to the decision. These usually answer the question.
-2. **Find the history of a doc section:** Run each command below two times. First add `--first-parent origin/HEAD` after `git log`, to find the landing commits on the default branch. Without a ref, Git starts from the current branch. Then run it without them, to find the commits inside a pull request.
+2. **Find the history of a doc section:** Run each command below two times. First add `--first-parent origin/HEAD` after `git log`, to find the landing commits on the default branch. Without a ref, Git starts from the current branch. Then run it without them, to find the commits inside a pull request. Replace `<heading>` with the heading text of the section. Replace `<file>` with the path of the doc from the current directory.
    ```bash
-   git log --format='%h %ad %s' --date=short -L '/^## Modules/,/^## /:docs/design/architecture.md'
+   git log --format='%h %ad %s' --date=short -L '/^## <heading>/,/^## /:<file>'
    ```
    If the heading changed or the section moved, search for a phrase in all files. Replace `<phrase>` with a quoted sentence from the section. `:(top)` makes the path start at the repo root:
    ```bash
    git log --format='%h %ad %s' --date=short -S <phrase> -- ':(top)docs'
    ```
-   If the file has a new name, add `--follow`: `git log --follow --format='%h %s' -- ':(top)docs/design/architecture.md'`.
+   If the file has a new name, add `--follow`: `git log --follow --format='%h %s' -- <file>`.
    To find the landing commit of lines in a file, use the script of step 4. It gives the landing commit of the lines as they are in the working tree.
 3. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message.
 4. **Go from code to design:**

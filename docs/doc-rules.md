@@ -83,7 +83,7 @@ Only the maintainer can decide to change a rule. If a doc and the code do not ag
   - Write code, comments, docs, commits, PRs and issues in English.
   - AI assistants write explanations and reports in the conversation in the language that the user uses.
 - **Format**: Use GitHub Markdown, so that every editor can read and write it.
-  - Use lowercase English for file and folder names, with `-` between words, for example `design/architecture.md`. Keep conventional uppercase names, for example `README.md` and `GLOSSARY.md`.
+  - Use lowercase English for file and folder names, with `-` between words, for example `doc-rules.md`. Keep conventional uppercase names, for example `README.md` and `GLOSSARY.md`.
   - Use relative links, for example `[Rules](design/overview.md#rules)`. The anchor is the heading id that GitHub makes.
   - Use `![description](path)` for images.
   - Do not use syntax that only one editor knows, for example `[[wikilink]]` or `![[embed]]`. Do not add frontmatter to docs.
@@ -107,6 +107,5 @@ Only the maintainer can decide to change a rule. If a doc and the code do not ag
 | Editor-specific vault settings and syntax | Not every contributor uses the same editor. A wikilink is not a link on GitHub. Standard Markdown works in every editor |
 | Change proposals with an archive (for example OpenSpec) | The design docs are the specification. An archive keeps history |
 | Process docs: plans, audits, logs, retrospectives | Git and the commits cover them. Write the cause of a bug that is not clear as a comment next to the fix |
-| Architecture doc templates (C4, arc42) | Too large for a small project. The architecture doc and the folder map in the development doc are sufficient |
 | Folders by reader type: tutorials, how-to, reference, explanation | Too few docs. Use this split only to choose between the usage doc, the development doc and the parameter help |
 | Commands that a reader can copy and run, also in skills | The AI assistant replaces the placeholders. The variables add lines, and they do not stop a command that ends with empty output |
