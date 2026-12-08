@@ -25,7 +25,7 @@ body:
     attributes:
       label: Location
       description: The file and the section, or the file and the line for a comment. For a conflict, give both sides.
-      placeholder: For example, `docs/design/architecture.md` section Modules, and `src/app.ts`
+      placeholder: For example, `docs/development.md` section Folders, and `src/app.ts`
     validations:
       required: true
   - type: input

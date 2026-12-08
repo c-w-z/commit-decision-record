@@ -1,7 +1,5 @@
 # {{PROJECT_NAME}} design
 
-<!-- TEMPLATE: Describe in a few sentences what the project is and for whom. -->
-
 ## Rules
 
 No change can break these rules. Only the maintainer can change a rule. Each rule says how the project enforces it.
