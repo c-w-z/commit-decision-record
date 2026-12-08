@@ -12,7 +12,6 @@ The deliverable is a verdict in the conversation. Do not edit code. A GitHub com
 Do not report these. Do not run the checks of CI again.
 
 - The jobs in CI in `docs/development.md`.
-- Rules that the compiler, project references, tests or CI enforce. Rules in `docs/design/overview.md` give their enforcement.
 - Problems that were in the code before the change.
 - Style preferences. "I would write it differently" is not a finding. A readability finding must name the part that a reader can misread.
 - A failure that needs a case with no real caller. Find the call site, or drop the finding.
@@ -39,7 +38,7 @@ Read each changed file around the change. Read the design docs for the area. The
 
 Check the change against this list only.
 
-1. Rules in Rules in `docs/design/overview.md` with the enforcement "Design and review", or with no automatic check. Quote the rule.
+1. Design goals in `docs/design/goals.md`. Does the change break a goal? Quote the goal.
 2. Docs and code. A change to behavior, a parameter, a setting or a command must change the affected docs and `--help` in the same commit. If a doc and the code do not agree, report it. Do not choose a side (see Precedence in `docs/doc-rules.md`).
 3. Writing style in `docs/doc-rules.md`. These sections of `CONTRIBUTING.md`: Text for outside readers, Pull requests, Landing commit message, Before you commit. Check that each statement of the reason in the PR body ends with a source mark that Sources of the reason in `CONTRIBUTING.md` allows. Then open the source of each linked statement, and check it against Sources of the reason.
 4. Correctness. Write the execution path that fails.

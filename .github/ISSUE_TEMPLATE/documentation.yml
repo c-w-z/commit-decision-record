@@ -7,7 +7,7 @@ body:
       value: |
         The reader did not see your conversation or notes. A reader must understand the text with only this issue. Do not use names that only you know. Do not write "earlier" or "above".
 
-        If a doc and the code do not agree, do not decide which side is correct. The maintainer decides (see [Precedence](https://github.com/{{OWNER}}/{{REPO}}/blob/main/docs/doc-rules.md#precedence)). Only the maintainer can change a [rule](https://github.com/{{OWNER}}/{{REPO}}/blob/main/docs/design/overview.md#rules).
+        If a doc and the code do not agree, do not decide which side is correct. The maintainer decides (see [Precedence](https://github.com/{{OWNER}}/{{REPO}}/blob/main/docs/doc-rules.md#precedence)). Only the maintainer can change a [design goal](https://github.com/{{OWNER}}/{{REPO}}/blob/main/docs/design/goals.md).
   - type: dropdown
     id: kind
     attributes:

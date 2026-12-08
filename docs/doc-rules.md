@@ -17,7 +17,7 @@ Each fact has one source. Put the source where a change to the fact always touch
 
 | Type | Location | Reader | Write | Do not write |
 |---|---|---|---|---|
-| Rules | [Rules](design/overview.md#rules) | All | The guarantees and technical rules that no change can break, and how each rule is enforced | Details of mechanisms |
+| Design goals | [Design goals](design/goals.md) | All | The hub goals that no change can break, and which goal is a means for which | Means and how they are enforced, details of mechanisms |
 | Design | `docs/design/` | Contributors | Mechanisms, decisions, current reasons, accepted costs, rejected options | Methods, fields, call sequences |
 | Glossary | [Glossary](design/GLOSSARY.md) | All | Design terms and their code names | Explanations of mechanisms |
 | Usage | `README.md` | Users | — | Architecture, development process |
@@ -59,12 +59,12 @@ Text for AI assistants has layers by the time that the assistant loads it. A low
 
 ## Precedence
 
-1. [Rules](design/overview.md#rules)
+1. [Design goals](design/goals.md)
 2. The design docs in `docs/design/`
 
 <!-- TEMPLATE: Add levels if you have them, for example "Data files are the source for values" or a plan doc. -->
 
-Only the maintainer can decide to change a rule. If a doc and the code do not agree, do not choose a side. Stop and ask the maintainer. After the maintainer decides, correct the wrong side.
+Only the maintainer can decide to change a design goal. If a doc and the code do not agree, do not choose a side. Stop and ask the maintainer. After the maintainer decides, correct the wrong side.
 
 ## Writing style
 
@@ -84,7 +84,7 @@ Only the maintainer can decide to change a rule. If a doc and the code do not ag
   - AI assistants write explanations and reports in the conversation in the language that the user uses.
 - **Format**: Use GitHub Markdown, so that every editor can read and write it.
   - Use lowercase English for file and folder names, with `-` between words, for example `doc-rules.md`. Keep conventional uppercase names, for example `README.md` and `GLOSSARY.md`.
-  - Use relative links, for example `[Rules](design/overview.md#rules)`. The anchor is the heading id that GitHub makes.
+  - Use relative links, for example `[Folders](development.md#folders)`. The anchor is the heading id that GitHub makes.
   - Use `![description](path)` for images.
   - Do not use syntax that only one editor knows, for example `[[wikilink]]` or `![[embed]]`. Do not add frontmatter to docs.
 - **Sentences** (ASD-STE100):

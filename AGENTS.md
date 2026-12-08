@@ -8,7 +8,7 @@ Design docs are in `docs/design/`.
 
 - **Read `docs/doc-rules.md` before you write a doc or a comment.** It says what to write, where to write it and how much detail to give.
 - **Read `CONTRIBUTING.md` before you write a commit message, a PR or an issue.** It gives the formats and the rules. Text for outside readers (PR, issue, commit body, comment) must make sense without the conversation (see Text for outside readers in `CONTRIBUTING.md`).
-- Do not break the rules in Rules in `docs/design/overview.md`. Only the maintainer can change a rule.
+- Do not break the design goals in `docs/design/goals.md`. Only the maintainer can change a design goal.
 - If two docs, or a doc and the code, do not agree, do not choose one. Stop and tell the user. The maintainer decides which side is wrong. The order of precedence is in Precedence in `docs/doc-rules.md`.
 - Design terms and their code names: `docs/design/GLOSSARY.md`.
 
@@ -18,7 +18,7 @@ Design docs are in `docs/design/`.
 
 | Task | Read first (in `docs/design/`) |
 |---|---|
-| Any task | Rules in `overview.md` |
+| Any task | `goals.md` |
 
 ## Conventions
 

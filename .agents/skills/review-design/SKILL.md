@@ -49,7 +49,7 @@ Everything else is a means. This is also true when a user can see it. If the aut
 
 Also find goals that the code does not give yet. Read the design docs for the area. If you decide by your own judgment that a doc applies to this case, mark the goal [INFERENCE]. The user must confirm it.
 
-A rule in `docs/design/overview.md` is always a goal. If you think that a rule is only a means, tell the user. Do not change the rule.
+A goal in `docs/design/goals.md` is always a goal. If you think that it is only a means, tell the user. Do not change it.
 
 Then, for each symptom, write in one sentence the design decision that it assumes. This decision is a means. Ask:
 
@@ -66,11 +66,11 @@ Put the symptoms with the same premise in one group. Write the cause of each gro
 - A group with 2 or more symptoms is a design problem.
 - If a fix adds more code than it removes, treat the fix as a symptom of the cause. Do not treat it as the answer.
 
-## 4. Check the project rules
+## 4. Check the design goals and docs
 
-Read Rules in `docs/design/overview.md` and the docs for the area. The table "What to read first" in `AGENTS.md` names them.
+Read `docs/design/goals.md` and the docs for the area. The table "What to read first" in `AGENTS.md` names them.
 
-- If a rule or a rejected option already answers the alternative, stop. Report the rule and do not propose the alternative.
+- If a design goal or a rejected option already answers the alternative, stop. Report it and do not propose the alternative.
 - If a doc and the code on `main` do not agree, stop and tell the user. Do not choose a side (see Precedence in `docs/doc-rules.md`).
 - If the change under review makes the code disagree with a doc, do not stop. Write it as a symptom. The change must follow the doc, or change the doc in the same change and give the reason.
 

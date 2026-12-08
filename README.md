@@ -125,7 +125,7 @@ The template gives:
 - `CONTRIBUTING.md`: the formats and rules for commits, pull requests (PRs) and issues.
 - `docs/doc-rules.md`: what to document, where, and how to write it.
 - `docs/development.md`: setup, build, test, CI and branch protection.
-- `docs/design/`: the design rules and the glossary.
+- `docs/design/`: the design goals and the glossary.
 - `SECURITY.md`: how to report a vulnerability.
 - `.agents/skills/`: procedures for AI assistants (commit, PR, reviews, decision history).
 - `.github/`: issue templates, the PR template, the CI workflow and an optional check of the PR body (`pr-description.yml`).
