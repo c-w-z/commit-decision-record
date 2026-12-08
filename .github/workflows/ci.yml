@@ -81,7 +81,7 @@ jobs:
           node-version: 22
       # npm ci installs the exact versions in package-lock.json and checks their hashes.
       - run: npm ci --prefix tools/markdown-links
-      # Tests the plugin that the next step runs in a repo without a remote.
+      # Tests the plugin that the next step runs, in a repo with and without a remote `origin`.
       - run: node --test tools/markdown-links/check-links.test.mjs
       # All files go to one remark run, because the plugin needs every file to check headings in links between files.
       - run: >-

@@ -48,7 +48,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the checks on PRs and on pushes
 When a job fails, reproduce and fix it on your computer:
 
 - `build-and-test`: Run the commands in [Build and test](#build-and-test).
-- `markdown-links`: A relative link points to a missing file, or an anchor matches no heading. Run the link check below, and fix the links that it shows.
+- `markdown-links`: A relative link points to a missing file, or an anchor matches no heading. Run the link check below, and fix the links that it shows. Or a test of `tools/markdown-links/` fails. Run the test below, and fix the plugin or the test.
 - `trace-decision-tool`: A test of `tools/trace-decision/` fails on one OS. The failed `trace-decision-tool-os` job names the OS. Run the tests below, and fix the script or the test.
 - `review-design-tool`: A test of `tools/review-design/` fails on one OS. The failed `review-design-tool-os` job names the OS. Run the tests below, and fix the script or the test.
 - `pr-description`: The PR body gives no reason, or a test of `tools/pr-description/` fails. To check a PR body on your computer, set `pr` to the PR number and run `body="$(gh pr view "$pr" --json body --jq .body)" && PR_BODY="$body" node tools/pr-description/check.mjs`. The `&&` stops the check if `gh` fails. Its `--help` text gives the rule. A test can fail after a change to `.github/pull_request_template.md`, because a test reads the template. Run the tests below, and fix the template, the script or the test.
@@ -61,6 +61,12 @@ git ls-files -z '*.md' | xargs -0 tools/markdown-links/node_modules/.bin/remark 
 ```
 
 Without a Git remote `origin`, the check covers relative file links and heading anchors, but not full URLs to this repo.
+
+The tests of the plugin need Node.js and Git. Run them after `npm ci`:
+
+```sh
+node --test tools/markdown-links/check-links.test.mjs
+```
 
 To upgrade the tool, change the versions in `tools/markdown-links/package.json`. Run `npm install --prefix tools/markdown-links`. Commit `package.json` and `package-lock.json` together.
 
