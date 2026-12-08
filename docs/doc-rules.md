@@ -17,7 +17,7 @@ Each fact has one source. Put the source where a change to the fact always touch
 
 | Type | Location | Reader | Write | Do not write |
 |---|---|---|---|---|
-| Design goals | [Design goals](design/goals.md) | All | The hub goals that no change can break, and which goal is a means for which | Means and how they are enforced, details of mechanisms |
+| Design goals | [Design goals](design/goals.md) | All | The hub goals that no change can break. A goal under another goal is a means for that goal | The rules, steps and settings that give a goal, how they are enforced, details of mechanisms |
 | Design | `docs/design/` | Contributors | Mechanisms, decisions, current reasons, accepted costs, rejected options | Methods, fields, call sequences |
 | Glossary | [Glossary](design/GLOSSARY.md) | All | Design terms and their code names | Explanations of mechanisms |
 | Usage | `README.md` | Users | — | Architecture, development process |
