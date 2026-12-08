@@ -5,6 +5,8 @@ A GitHub template repository for projects that people and AI coding agents build
 > [!WARNING]
 > This template is new and changes often. A change can remove or replace a rule, a check or a setup step. A repo that you make from the template does not get later changes ([#18](https://github.com/c-w-z/commit-decision-record/issues/18)). Note the commit that you copied. Before you take a later change, read the PRs that have `!` after the type in the title, for example `docs!:`.
 
+If you like this template, please give it a ⭐. Stars show me that it is useful, and help others find it.
+
 ## The problem
 
 Code shows what a project does. It does not show why. Without the reason, a person or an AI agent can change a decision and break what it protected. An agent can also propose an option that the team rejected before.
