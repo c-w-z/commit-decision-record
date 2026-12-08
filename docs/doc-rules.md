@@ -17,7 +17,7 @@ Each fact has one source. Put the source where a change to the fact always touch
 
 | Type | Location | Reader | Write | Do not write |
 |---|---|---|---|---|
-| Design goals | [Design goals](design/goals.md) | All | The hub goals that no change can break. A goal under another goal is a means for that goal | The rules, steps and settings that give a goal, how they are enforced, details of mechanisms |
+| Design goals | [Design goals](design/goals.md) | All | The hub goals that no change can break | The rules, steps and settings that give a goal, how they are enforced, details of mechanisms |
 | Design | `docs/design/` | Contributors | Mechanisms, decisions, current reasons, accepted costs, rejected options | Methods, fields, call sequences |
 | Glossary | [Glossary](design/GLOSSARY.md) | All | Design terms and their code names | Explanations of mechanisms |
 | Usage | `README.md` | Users | — | Architecture, development process |
@@ -49,6 +49,12 @@ Each section of the development doc answers "when must a contributor do what". I
 - For content that a config file or script already gives, for example triggers, check rules, package lists or groups, point to that file.
 - Write behavior that tools handle automatically, with no action from the contributor, as a comment in the config file.
 - Write the reason for a setting as a config comment or in a design doc, in the order above.
+
+Design goals hold only the hub goals: the few goals that many rules, steps and settings serve.
+
+- Put a goal under the goal that it serves. If it also serves a second goal above it, name the second goal in its words.
+- If the goals stop being a tree, use a mermaid graph.
+- Write a rule, a step of a skill or a setting that gives a goal where it is, and name the goal that it serves in the words of the goal.
 
 Text for AI assistants has layers by the time that the assistant loads it. A lower layer does not repeat a higher layer:
 
