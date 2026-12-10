@@ -94,13 +94,13 @@ Use ADRs if people must read the decisions without Git, for example on a website
 
    Optional: `.github/workflows/pr-description.yml` fails when the PR body gives no reason. The PR body becomes the commit message, and people often leave it empty. In a project where people write most PRs, add `pr-description` to `required_status_checks`. To drop the check, first remove `pr-description` from `required_status_checks` if you added it, and apply the ruleset again (see [Ruleset in docs/development.md](docs/development.md#ruleset)). GitHub waits for each required check, also when no workflow reports it. Then delete the workflow and `tools/pr-description/`. `git grep -n pr-description` then lists the text that still names them. Remove that text too.
 
-2. Make the labels that the issue templates use:
+2. Rename the default labels and create the other labels that the issue templates use:
 
    ```sh
-   gh label create type/bug --description "Something does not work as designed"
-   gh label create type/feature --description "A new feature or an improvement"
+   gh label edit bug --name type/bug --description "Something does not work as designed"
+   gh label edit enhancement --name type/feature --description "A new feature or an improvement"
    gh label create type/refactor --description "A code change that does not change behavior"
-   gh label create type/documentation --description "A doc or a comment is wrong, unclear or missing"
+   gh label edit documentation --name type/documentation --description "A doc or a comment is wrong, unclear or missing"
    gh label create type/ci --description "A problem with CI or a check"
    ```
 
