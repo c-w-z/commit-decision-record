@@ -31,7 +31,7 @@ Terms that two or more files use with one meaning, and their names in code. Name
 | Term | Code name | Meaning |
 |---|---|---|
 | maintainer | — | The person who owns the repository. |
-| decision maker | — | The person who made the choice that a text records, for example the author of an issue, or the person who gives an agent the choice in a conversation. |
+| decision maker | — | The person who made the choice that a text records, or the agent that made it with no person in the session. For example, the author of an issue, or the person who gives an agent the choice in a conversation. |
 | remote action | — | An action that changes something outside the local clone, for example a push, a merge or a GitHub comment. |
 | comment for the reviewer | — | A comment on a PR for its reviewer. [Pull requests in CONTRIBUTING.md](../../CONTRIBUTING.md#pull-requests) defines it. |
 
