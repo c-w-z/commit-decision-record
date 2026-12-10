@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const script = fileURLToPath(new URL('./fix-history.mjs', import.meta.url));
 const env = {
@@ -20,6 +20,11 @@ let dir;
 // A repo with no origin/HEAD.
 let noOrigin;
 let outside;
+// Shallow clones of dir: depth 1 (detached HEAD) and depth 2 (with origin/HEAD).
+let shallow1;
+let shallow2;
+// A repo with a shallow boundary on another branch, while HEAD reaches its real root.
+let shallowOther;
 // The subjects of the commits that changed src/long.txt, newest first.
 const longSubjects = [];
 
@@ -103,10 +108,29 @@ before(() => {
   initIn(noOrigin);
   writeIn(noOrigin, 'x.txt', 'x\n');
   commitIn(noOrigin, 'feat: add x');
+
+  const dirUrl = pathToFileURL(dir).href;
+  shallow1 = mkdtempSync(join(tmpdir(), 'review-design-shallow1-'));
+  initIn(shallow1);
+  gitIn(shallow1, 'fetch', '-q', '--depth=1', dirUrl, 'refs/remotes/origin/main');
+  gitIn(shallow1, 'checkout', '-q', '--detach', 'FETCH_HEAD');
+
+  shallow2 = mkdtempSync(join(tmpdir(), 'review-design-shallow2-'));
+  gitIn(shallow2, 'clone', '-q', '--depth=2', '--branch', 'main', dirUrl, '.');
+  gitIn(shallow2, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main');
+
+  // Another branch fetched at depth 1 creates .git/shallow, while main reaches the real root.
+  shallowOther = mkdtempSync(join(tmpdir(), 'review-design-shallow-other-'));
+  initIn(shallowOther);
+  writeIn(shallowOther, 'y.txt', 'y\n');
+  commitIn(shallowOther, 'feat: root y');
+  gitIn(shallowOther, 'fetch', '-q', '--depth=1', dirUrl, 'refs/remotes/origin/main:refs/heads/shallow-branch');
 });
 
 after(() => {
-  for (const path of [dir, noOrigin, outside]) rmSync(path, { recursive: true, force: true });
+  for (const path of [dir, noOrigin, outside, shallow1, shallow2, shallowOther]) {
+    rmSync(path, { recursive: true, force: true });
+  }
 });
 
 // The subject of each commit line, without the hash.
@@ -213,4 +237,54 @@ test('--help prints the usage, and a wrong argument is an error', () => {
     assert.equal(wrong.stdout, '', JSON.stringify(args));
     assert.match(wrong.stderr, /Give one <path>/, JSON.stringify(args));
   }
+});
+
+test('a depth-1 shallow clone reports incomplete history with exit 2 and does not diff the boundary against the empty tree', () => {
+  const boundary = gitIn(shallow1, 'rev-parse', '--short', 'HEAD');
+  const result = run(shallow1, 'src/a.txt');
+  assert.equal(result.status, 2, result.stderr);
+  assert.equal(result.stderr, '');
+  assert.equal(
+    result.stdout,
+    `--- first-parent line: HEAD, not read in full: shallow clone stops at ${boundary}\n`,
+  );
+
+  const missing = run(shallow1, 'src/missing.txt');
+  assert.equal(missing.status, 2, missing.stderr);
+  assert.equal(
+    missing.stdout,
+    `--- first-parent line: HEAD, not read in full: shallow clone stops at ${boundary}\n`,
+  );
+  assert.match(missing.stderr, /src\/missing\.txt is not in the shallow clone\..*"git fetch --unshallow origin"/);
+});
+
+test('a deeper shallow clone keeps commits newer than the boundary, excludes the boundary, and exits with 2', () => {
+  const boundary = gitIn(shallow2, 'rev-parse', '--short', 'origin/main~1');
+
+  const changed = run(shallow2, 'src/local.txt');
+  assert.equal(changed.status, 2, changed.stderr);
+  assert.equal(changed.stderr, '');
+  assert.match(
+    changed.stdout,
+    new RegExp(`^--- first-parent line: origin/main, not read in full: shallow clone stops at ${boundary}\\n`),
+  );
+  assert.deepEqual(subjects(changed.stdout), ['feat: local only']);
+  assert.deepEqual(numstat(changed.stdout, 'feat: local only'), ['1\t0\tsrc/local.txt']);
+
+  // src/long.txt changed in origin/main~1 (the boundary commit), not in feat: local only.
+  const atBoundary = run(shallow2, 'src/long.txt');
+  assert.equal(atBoundary.status, 2, atBoundary.stderr);
+  assert.equal(atBoundary.stderr, '');
+  assert.deepEqual(subjects(atBoundary.stdout), []);
+  assert.equal(
+    atBoundary.stdout,
+    `--- first-parent line: origin/main, not read in full: shallow clone stops at ${boundary}\n`,
+  );
+});
+
+test('a shallow repo whose checked ref reaches a real root commit reports complete history', () => {
+  const result = run(shallowOther, 'y.txt');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^--- first-parent line: HEAD\n/);
+  assert.deepEqual(subjects(result.stdout), ['feat: root y']);
 });

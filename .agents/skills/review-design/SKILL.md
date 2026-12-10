@@ -20,7 +20,7 @@ Before you start, read the Vocabulary and the Principles in `.agents/skills/revi
 Use these sources:
 
 - Findings from `review-pr` (Act on and Consider), review threads and issues.
-- Fix history of the paths. Run the script below. It lists all landing commits that changed the path.
+- Fix history of the paths. Run the script below. It lists landing commits that changed the path.
   Read commits with the `fix` type first. Do not exclude commits with other types.
   Read the change before you count a commit as a fix. A fix that adds many lines can point to a design problem.
   `<path>` starts at the repo root. It can also be a deleted path. The `--help` text gives the output and exit codes:
