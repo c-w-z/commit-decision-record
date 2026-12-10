@@ -17,7 +17,7 @@ Each fact has one source. Put the source where a change to the fact always touch
 
 | Type | Location | Reader | Write | Do not write |
 |---|---|---|---|---|
-| Design goals | [Design goals](design/goals.md) | All | The hub goals that no change can break | The rules, steps and settings that give a goal, how they are enforced, details of mechanisms |
+| Design goals | [Design goals](design/goals.md) | All | The goals that many rules, steps and settings serve, and that no change can break | The rules, steps and settings that give a goal, how they are enforced, details of mechanisms |
 | Design | `docs/design/` | Contributors | Mechanisms, decisions, current reasons, accepted costs, rejected options | Methods, fields, call sequences |
 | Glossary | [Glossary](design/GLOSSARY.md) | All | Terms that two or more files use, and their code names | Explanations of mechanisms |
 | Usage | `README.md` | Users | — | Architecture, development process |
@@ -50,7 +50,7 @@ Each section of the development doc answers "when must a contributor do what". I
 - Write behavior that tools handle automatically, with no action from the contributor, as a comment in the config file.
 - Write the reason for a setting as a config comment or in a design doc, in the order above.
 
-Design goals hold only hub goals. Write them as a mermaid graph with an edge from a goal to each goal that it serves. State a goal as the effect on a reader or a user, not as a property of a means. To find the goal of a means, ask: if this means were impossible, what would you still want?
+Write the design goals as a mermaid graph with an edge from a goal to each goal that it serves. State a goal as the effect on a reader or a user, not as a property of a means. To find the goal of a means, ask: if this means were impossible, what would you still want?
 
 Text for AI assistants has layers by the time that the assistant loads it. A lower layer does not repeat a higher layer:
 

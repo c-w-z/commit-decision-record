@@ -10,8 +10,7 @@ Terms that two or more files use with one meaning, and their names in code. Name
 |---|---|---|
 | goal | — | An effect that a replacement means must still give. |
 | means | — | A rule, a step, a setting, code or a goal that gives a goal. |
-| hub goal | — | A goal that many rules, steps and settings serve. |
-| design goal | — | A hub goal in [docs/design/goals.md](goals.md). |
+| design goal | — | A goal in [docs/design/goals.md](goals.md). |
 
 ## Decision record
 
