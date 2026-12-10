@@ -123,14 +123,14 @@ GitHub enforces `.github/rulesets/main.json` on the default branch. The file giv
 The maintainer applies the file once:
 
 ```sh
-gh api -X POST repos/{{OWNER}}/{{REPO}}/rulesets --input .github/rulesets/main.json
+gh api -X POST 'repos/{owner}/{repo}/rulesets' --input .github/rulesets/main.json
 ```
 
 When you add or rename a CI job, change `required_status_checks` in the file. After each change to the file, the maintainer applies it again:
 
 ```sh
-id=$(gh api repos/{{OWNER}}/{{REPO}}/rulesets --jq '.[] | select(.name == "main") | .id')
-gh api -X PUT repos/{{OWNER}}/{{REPO}}/rulesets/$id --input .github/rulesets/main.json
+id=$(gh api 'repos/{owner}/{repo}/rulesets' --jq '.[] | select(.name == "main") | .id')
+gh api -X PUT "repos/{owner}/{repo}/rulesets/$id" --input .github/rulesets/main.json
 ```
 
 ### Git hook
