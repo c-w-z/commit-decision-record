@@ -85,7 +85,7 @@ jobs:
       - run: >-
           git ls-files -z '*.md'
           | xargs -0 tools/markdown-links/node_modules/.bin/remark
-          --use ./tools/markdown-links/node_modules/remark-validate-links/index.js
+          --use ./tools/markdown-links/check-links.mjs
           --frail --quiet --no-stdout
 
   # Runs the tests of the script that the trace-decision skill uses, on each OS that a contributor can use.
