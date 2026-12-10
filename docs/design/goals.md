@@ -7,9 +7,8 @@ No change can break these goals. Only the maintainer can change a design goal. A
 ```mermaid
 flowchart BT
   J[A reader can judge a decision before changing it]
-  J1[A reader can find why it is as it is and which options were rejected] --> J
-  J2[A reader can tell a reason that a source gives from a reason that the writer infers] --> J
-  J3[A reader can tell a current decision from an overturned one] --> J
+  J1[A reader can find the current decision behind something: its reason and the options that it rejected] --> J
+  J2[A reader knows the source of each reason] --> J
   R[A reader takes the right meaning from what they read]
   R1[A reader needs no context that only the writer had] --> R
   R2[Each word and sentence has one reading] --> R
