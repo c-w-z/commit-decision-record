@@ -16,6 +16,11 @@ Docs show only the current state (see Current state only in `docs/doc-rules.md`)
    ```bash
    git log --format='%h %ad %s' --date=short -L '/^## <heading>/,/^## /:<file>'
    ```
+   If a run stops with an error, run it again with an empty end. Git then ends the range at the end of the file:
+   ```bash
+   git log --format='%h %ad %s' --date=short -L '/^## <heading>/,:<file>'
+   ```
+   Do not use the empty end in a run that has no error. For a section that is not the last section, the range then includes the next sections, and Git gives no error.
    If the heading changed or the section moved, search for a phrase in all files. Replace `<phrase>` with a quoted sentence from the section. `:(top)` makes the path start at the repo root:
    ```bash
    git log --format='%h %ad %s' --date=short -S <phrase> -- ':(top)docs'
