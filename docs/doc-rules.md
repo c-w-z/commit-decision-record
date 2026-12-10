@@ -50,7 +50,7 @@ Each section of the development doc answers "when must a contributor do what". I
 - Write behavior that tools handle automatically, with no action from the contributor, as a comment in the config file.
 - Write the reason for a setting as a config comment or in a design doc, in the order above.
 
-Design goals hold only the hub goals: the few goals that many rules, steps and settings serve. Write them as a mermaid graph with an edge from a goal to each goal that it serves. State a goal as the effect on a reader or a user, not as a property of a means. To find the goal of a means, ask: if this means were impossible, what would you still want?
+Design goals hold only hub goals. Write them as a mermaid graph with an edge from a goal to each goal that it serves. State a goal as the effect on a reader or a user, not as a property of a means. To find the goal of a means, ask: if this means were impossible, what would you still want?
 
 Text for AI assistants has layers by the time that the assistant loads it. A lower layer does not repeat a higher layer:
 
