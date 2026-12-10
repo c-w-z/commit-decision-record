@@ -60,12 +60,12 @@ Docs show only the current state (see Current state only in `docs/doc-rules.md`)
 - Keep the current reason and accepted costs (from the docs) separate from the reason and costs at that time (from commits).
 - Keep a reason from a commit inside a pull request separate from the reason of its landing commit. Say that it is a reason at a point inside the pull request.
 - For the reason of a pull request, say if it comes from the landing commit message or from the body.
-- If the question is about a downside, say if a design doc or a `Cost:` line lists it.
+- If the question is about a cost, say if a design doc or a `Cost:` line lists it.
 - Cite each reason and cost by source:
   - Design doc: link the section. For a code comment, give its file path and line.
   - Commit: give its hash and author date. Use the date in the collector output. If it is missing, use `git show -s --format=%ad --date=short <hash>` if the commit is local. Otherwise, say that the date is unknown.
   - Pull request or issue: link its URL. For an issue comment or review comment, link the URL of that comment, not the discussion page.
-- A commit can have no reason, no `Rejected:` line or no `Cost:` line. In that case, say that you did not find it. Do not conclude that the author considered no other option, or that the author accepted or missed a downside. Do not give a guess from the diff as a fact.
+- A commit can have no reason, no `Rejected:` line or no `Cost:` line. In that case, say that you did not find it. Do not conclude that the author considered no other option, or that the author accepted or missed a cost. Do not give a guess from the diff as a fact.
 - The reader must be able to tell a reason that a source gives from a reason that you infer. You can add a reason that no source states, as an inference after the sources. This also applies when a source gives a different reason:
   - Mark it with words that say that no source gives it, for example "My inference, no source gives this reason:".
   - Cite each fact that it uses, as for a reason.

@@ -12,7 +12,7 @@ This file gives the rules for commits, pull requests (PRs) and issues. People an
 The reader of a PR, an issue, a commit body, a comment or a design doc has only the repo and the text. The reader did not see the conversation that made the text. AI assistants often copy words from the conversation into the text. Obey these rules:
 
 - **Do not point to the conversation.** Do not write "as you said", "earlier", "the one above", "option B" or "this time". To point to earlier work, link an issue, a commit or a doc section.
-- **Do not use temporary names.** Names and abbreviations that the conversation made up do not go into the text. Write design terms as [docs/design/GLOSSARY.md](docs/design/GLOSSARY.md) gives them. Write other words in full the first time.
+- **Do not use temporary names.** Names and abbreviations that the conversation made up do not go into the text. Write terms as [docs/design/GLOSSARY.md](docs/design/GLOSSARY.md) gives them. Write other words in full the first time.
 - **Make the text complete.** With only the text, the diff and the repo, the reader knows what changed and why.
 
 ## Issues
@@ -35,7 +35,7 @@ Use a template in `.github/ISSUE_TEMPLATE/`. Complete all required fields. Compl
 
 ## Landing commit message
 
-A landing commit is a commit on the first-parent line of the default branch. The maintainer merges a PR with a squash merge or a merge commit. With both, the merge makes the landing commit of the PR. The PR title becomes its subject, and the PR body becomes its message.
+The maintainer merges a PR with a squash merge or a merge commit. With both, the merge makes the landing commit of the PR (see [docs/design/GLOSSARY.md](docs/design/GLOSSARY.md)). The PR title becomes its subject, and the PR body becomes its message.
 
 - **The PR body gives the reason of the PR.** A reason for a smaller choice can also be in a review thread.
 - **Write the reason when you make the decision.** After the conversation ends, nobody can find the reason again.
@@ -51,8 +51,8 @@ The message of a landing commit has this format:
 [- optional list of the changes, for large commits]
 
 Why: <the reason>                       (only when the diff does not show the reason)
-Rejected: <alternative> — <why not>     (one line for each alternative that you considered)
-Cost: <a downside of the chosen option> (one line for each known downside that you accept)
+Rejected: <option> — <why not>          (one line for each option that you considered)
+Cost: <a cost of the chosen option>     (one line for each known cost that you accept)
 Evidence: <a fact that supports Why>    (only when a fact outside the diff and CI supports Why)
 
 BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type)
@@ -67,14 +67,14 @@ BREAKING CHANGE: <what breaks and how to migrate>   (use with `!` after the type
 - Use `docs` to improve wording, examples, or formatting without changing expected behavior.
 - Write the message in English. Keep doc and section names as they are (`doc-rules#precedence`).
 - `Evidence` gives facts that the diff and CI do not show. Examples are a measurement, an experiment or the behavior of an external program. Do not write build or test results, or the results of a grep or a link check. CI checks them.
-- `Cost` gives a downside that the chosen option keeps. A later reader then knows that the downside was accepted and not missed. To remove an accepted downside, first overturn the decision.
-- Write each fact in one field only. A common mistake is to give the reason against an alternative in `Why` and again in `Rejected`. Another is to give a downside of the chosen option in `Why` and not in `Cost`.
+- `Cost` gives a cost of the chosen option. A later reader then knows that the cost was accepted and not missed. To remove an accepted cost, first overturn the decision.
+- Write each fact in one field only. A common mistake is to give the reason against a rejected option in `Why` and again in `Rejected`. Another is to give a cost of the chosen option in `Why` and not in `Cost`.
 - For an overturned decision, give a `Rejected` line that says why the change does not keep it.
 
 Write the PR body with [.github/pull_request_template.md](.github/pull_request_template.md). The body holds only the record of the PR. Delete the comments of the template.
 
 - **Title:** `<type>[!]: <imperative summary>`. Follow the type rules above for the PR as a whole. Do not base the title type on the types of its commits.
-- **Why:** State the problem and why it is a problem. Give a source for each statement (see [Sources of the reason](#sources-of-the-reason)). If the main decision has rejected options, accepted downsides or evidence, add the `Rejected:`, `Cost:` and `Evidence:` lines after the text. These lines then stay in Git also after a squash merge.
+- **Why:** State the problem and why it is a problem. Give a source for each statement (see [Sources of the reason](#sources-of-the-reason)). If the main decision has rejected options, costs or evidence, add the `Rejected:`, `Cost:` and `Evidence:` lines after the text. These lines then stay in Git also after a squash merge.
 - **Summary:** Name each change at the level of behavior: which rule, step, command or output changes. Do not repeat what the diff shows, for example the text of a rule, in your own words or not. Do not give the reason for a detail. Do not list every commit.
 - **Breaking change:** A change is breaking when the users of the project must change their files, settings or code to take it. Then add `!` after the type in the title. In this section, state what breaks and how to migrate. Otherwise delete the section.
 - **Before the merge:** Make the body agree with the final diff. A review can change the PR after you write the body. The maintainer checks it again (see [Merging](#merging)).
@@ -87,7 +87,7 @@ The reason follows these rules:
   - A link, when a public source supports the statement. For an issue or a PR of this repo, write `#<number>`. For a comment, write its URL with no link text. GitHub shows it as `#<number> (comment)`.
   - The GitHub account of the decision maker, for example `(@octocat)`, only when the words of that person in the conversation are the only source.
   - `(agent)`, only for the reason that an agent wrote when it made the choice with no person in the session.
-- A `Rejected` line needs a source that shows that the decision maker did not take the option, and the reason. A `Cost` line needs a source that shows that the decision maker accepted the downside. A condition (`— holds while <condition>`) needs a source that says that the reason holds only under it.
+- A `Rejected` line needs a source that shows that the decision maker did not take the option, and the reason. A `Cost` line needs a source that shows that the decision maker accepted the cost. A condition (`— holds while <condition>`) needs a source that says that the reason holds only under it.
 - A statement that only the conversation supports uses the words of the decision maker. This also applies to the Rejected and Costs of an issue that an agent drafted. The `pull-request` skill gives the steps.
 - A field with no source has no line and no note.
 - No statement repeats what the diff shows. The Summary of the PR gives what the PR changes.

@@ -62,10 +62,10 @@ If one of these steps fails, move the finding to Dismissed.
 
 ## 6. Sort the findings
 
+Put each finding in Act on or Consider (see `docs/design/GLOSSARY.md`), or in one of these groups:
+
 |Group|Meaning|
 |---|---|
-|Act on|The change must not merge before the author fixes this. Examples: a bug, a broken rule, docs that do not agree with code.|
-|Consider|The problem is real, but the user must decide if the fix is worth the cost. Give the trade-off.|
 |Noted|True, but not worth work now.|
 |Dismissed|Wrong, or the check in step 5 failed. Give the reason. The user can overturn it.|
 

@@ -13,7 +13,7 @@ Other skills start from a different place:
 - `review-architecture` starts from the module structure.
 - This skill starts from symptoms that share a cause.
 
-Before you start, read the Vocabulary and the Principles in `.agents/skills/review-architecture/SKILL.md`. Use the words `module`, `interface`, `depth` and `seam` as it defines them. Use the words in `docs/design/GLOSSARY.md` for the domain.
+Before you start, read the Principles in `.agents/skills/review-architecture/SKILL.md`. Use the words in `docs/design/GLOSSARY.md`, for example `module`, `interface`, `depth` and `seam`.
 
 ## 1. Collect the symptoms
 

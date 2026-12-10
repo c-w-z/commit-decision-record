@@ -19,7 +19,7 @@ Each fact has one source. Put the source where a change to the fact always touch
 |---|---|---|---|---|
 | Design goals | [Design goals](design/goals.md) | All | The hub goals that no change can break | The rules, steps and settings that give a goal, how they are enforced, details of mechanisms |
 | Design | `docs/design/` | Contributors | Mechanisms, decisions, current reasons, accepted costs, rejected options | Methods, fields, call sequences |
-| Glossary | [Glossary](design/GLOSSARY.md) | All | Design terms and their code names | Explanations of mechanisms |
+| Glossary | [Glossary](design/GLOSSARY.md) | All | Terms that two or more files use, and their code names | Explanations of mechanisms |
 | Usage | `README.md` | Users | — | Architecture, development process |
 | Development | `docs/development.md` | Contributors and AI | What a contributor must do by hand: complete commands to build, run and check, the folder map, how to reproduce and fix a failed CI job, the branch protection setup | Design reasons, content that a config file or script already gives, behavior that tools handle automatically |
 | Parameters | The `--help` text of programs and scripts | Contributors and AI | What each parameter does, its default value, examples | — |
@@ -50,7 +50,7 @@ Each section of the development doc answers "when must a contributor do what". I
 - Write behavior that tools handle automatically, with no action from the contributor, as a comment in the config file.
 - Write the reason for a setting as a config comment or in a design doc, in the order above.
 
-Design goals hold only the hub goals: the few goals that many rules, steps and settings serve. Write them as a mermaid graph with an edge from a goal to each goal that it serves.
+Design goals hold only the hub goals: the few goals that many rules, steps and settings serve. Write them as a mermaid graph with an edge from a goal to each goal that it serves. State a goal as the effect on a reader or a user, not as a property of a means. To find the goal of a means, ask: if this means were impossible, what would you still want?
 
 Text for AI assistants has layers by the time that the assistant loads it. A lower layer does not repeat a higher layer:
 
@@ -73,7 +73,7 @@ Only the maintainer can decide to change a design goal. If a doc and the code do
 - **Current state only**: Write the current decisions, reasons and evidence. Do not write how they changed, for example "removed", "changed to", "no longer" or "originally". Old content in a doc goes into the context of AI assistants. Git holds the history.
 - **Rejected options**: Keep only options that somebody can still propose under the current conditions, with the reason. Delete options that are no longer relevant.
 - **Evidence**: For a measurement or a check, give the environment, the method and the numbers. Put them next to the decision.
-- **Names**: Design docs can name folders, projects and files to show where a structure is. Write design terms as the [glossary](design/GLOSSARY.md) gives them. Add a new term to the glossary first.
+- **Names**: Design docs can name folders, projects and files to show where a structure is. Add a term to the [glossary](design/GLOSSARY.md) when two or more files use it with one meaning that differs from plain English or that picks one of several words. Define a term that only one file uses in that file. When a second file starts to use it, move the definition to the glossary. Write each term as the glossary or its file gives it.
 - **Commands**:
   - Do not write a local path of any person.
   - In a doc for people, give complete commands that a reader can copy and run. Put other paths in a variable first. Use the variable in the commands after it.
@@ -94,7 +94,7 @@ Only the maintainer can decide to change a design goal. If a doc and the code do
   - Do not join sentences with a semicolon. Write two sentences.
   - Say who does what, for example "the program draws the frame". Use the active voice.
   - Use a list for three or more steps or conditions.
-  - Use one term for one thing from start to end, as the [glossary](design/GLOSSARY.md) gives it. Do not alternate synonyms.
+  - Use one term for one thing from start to end, as its definition gives it. Do not alternate synonyms.
   - Do not stack hedges, for example "may possibly help". State a fact directly. Keep one "can" or "possibly" for a fact that is not certain.
   - Do not use marketing adjectives, for example powerful, seamless or efficient. Give a number or a behavior.
   - One paragraph has one topic.
