@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// Lists the landing commits that changed a path, for step 1 of the review-design skill. See --help.
+// Lists the commits on a first-parent line that changed a path, for step 1 of the review-design skill. See --help.
 import { spawnSync } from 'node:child_process';
 
 const HELP = `Usage: node tools/review-design/fix-history.mjs <path>
 
-Prints each landing commit (see docs/design/GLOSSARY.md) that changed <path>, newest first.
-The script reads the first-parent line of origin/HEAD as of the last fetch. If origin/HEAD is
-not set, the script reads the first-parent line of HEAD. Then on a branch other than the default
-branch, the list can hold commits that are not landing commits. The script reads the line up to
-its root or a shallow boundary.
+Prints each commit on the first-parent line of origin/HEAD, as of the last fetch, that changed
+<path>, newest first. These commits are the landing commits (see docs/design/GLOSSARY.md). If
+origin/HEAD is not set, the script reads the first-parent line of HEAD. Then on a branch other
+than the default branch, a listed commit can be a commit that has not landed. The script reads
+the line up to its root or a shallow boundary.
 
   <path>  Path of a file or a folder, from the repo root. It can be a deleted path.
   --help  Print this text.
@@ -16,20 +16,20 @@ its root or a shallow boundary.
 Output:
   The first line "--- first-parent line: <ref>" names the ref that the script read.
   When the first-parent line stops at a shallow boundary, the first line ends with
-  ", not read in full: shallow clone stops at <hash>", and the script lists only the landing
-  commits newer than that boundary commit.
-  Then, for each landing commit, a line "<hash> <subject>", then one --numstat line for each
+  ", not read in full: shallow clone stops at <hash>", and the script lists only the commits
+  newer than that boundary commit.
+  Then, for each listed commit, a line "<hash> <subject>", then one --numstat line for each
   changed file under <path>: "<added> <deleted> <file>". For a merge commit, the --numstat lines
   are the diff against its first parent, so they hold all changes of its pull request.
   The commits inside a pull request are not in the list. The subject of a merge commit or a
   squash commit names its pull request, for example "(#12)".
 
 Exit codes:
-  0  At least one landing commit changed <path>, and the script read the whole first-parent line.
-  1  Wrong input: no landing commit changed <path> in a complete history, a wrong argument, or no Git repo.
+  0  At least one commit on the line changed <path>, and the script read the whole line.
+  1  Wrong input: no commit on the line changed <path> in a complete history, a wrong argument, or no Git repo.
      The script prints the error and nothing on stdout.
   2  The first-parent line stops at a shallow boundary, so older commits on the line are
-     missing. The first line says "not read in full", and the output keeps any landing commits
+     missing. The first line says "not read in full", and the output keeps any listed commits
      newer than the boundary. When no commit is listed and <path> is not in the boundary tree,
      stderr notes the missing path. To read the whole line, fetch the full history from the
      remote, for example \`git fetch --unshallow origin\`.
@@ -103,7 +103,7 @@ function main(args) {
   if (boundary === undefined) return;
 
   const range = boundary ? `${boundary.hash}..${ref}` : ref;
-  // --first-parent keeps only the landing commits, and --diff-merges=first-parent gives a merge commit
+  // --first-parent keeps only the first-parent line, and --diff-merges=first-parent gives a merge commit
   // the diff against its first parent. Without them, Git leaves out a merge commit whose <path>
   // matches one of its parents. Without quotePath=false, Git quotes paths with non-ASCII characters.
   const log = git([
@@ -127,7 +127,7 @@ function main(args) {
     return;
   }
   if (log.trim() === '') {
-    fail(`No landing commit on ${ref} changed ${path}. Check the path. It starts at the repo root.`);
+    fail(`No commit on the first-parent line of ${ref} changed ${path}. Check the path. It starts at the repo root.`);
     return;
   }
   process.stdout.write(`--- first-parent line: ${ref}\n${log}`);

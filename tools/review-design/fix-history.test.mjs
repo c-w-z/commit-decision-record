@@ -178,7 +178,7 @@ test('a commit that origin/HEAD does not have is not listed', () => {
   const local = run(dir, 'src/local.txt');
   assert.equal(local.status, 1);
   assert.equal(local.stdout, '');
-  assert.match(local.stderr, /No landing commit on origin\/main changed src\/local\.txt\./);
+  assert.match(local.stderr, /No commit on the first-parent line of origin\/main changed src\/local\.txt\./);
 });
 
 test('without origin/HEAD, the script reads HEAD', () => {
@@ -211,7 +211,7 @@ test('a path that no commit changed is an error', () => {
   const result = run(dir, 'src/missing.txt');
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
-  assert.match(result.stderr, /No landing commit on origin\/main changed src\/missing\.txt\. Check the path\./);
+  assert.match(result.stderr, /No commit on the first-parent line of origin\/main changed src\/missing\.txt\. Check the path\./);
 });
 
 test('a path from the current folder, not from the repo root, is an error', () => {

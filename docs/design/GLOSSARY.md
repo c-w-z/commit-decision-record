@@ -56,6 +56,6 @@ Terms that two or more files use with one meaning, and their names in code. Name
 
 | Term | Code name | Meaning |
 |---|---|---|
-| status line | `status` | A line of the output of `tools/trace-decision/collect.mjs`. The `--help` of the script defines it. |
-| candidate pull request | — | A block of the output of `tools/trace-decision/collect.mjs`. The `--help` of the script defines it. |
-| design doc diff | — | A part of the output of `tools/trace-decision/collect.mjs`. The `--help` of the script defines it. |
+| status line | `status` | A line in the output of `tools/trace-decision/collect.mjs` that says if the script read a source. The `--help` of the script gives its format and the statuses. |
+| candidate pull request | — | A pull request that `tools/trace-decision/collect.mjs` found for a commit but could not confirm. The `--help` of the script gives its block. |
+| design doc diff | — | The part of the diff of a commit or a pull request in `docs/design/`, which `tools/trace-decision/collect.mjs` prints. The `--help` of the script gives where. |
