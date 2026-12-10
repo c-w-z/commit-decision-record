@@ -4,10 +4,10 @@ import { spawnSync } from 'node:child_process';
 
 const HELP = `Usage: node tools/review-design/fix-history.mjs <path>
 
-Prints each landing commit that changed <path>, newest first. A landing commit is a commit on
-the first-parent line of origin/HEAD: a merge commit or a squash commit of a pull request, or a
-commit pushed directly. The script reads origin/HEAD as of the last fetch. If origin/HEAD is not
-set, the script uses HEAD. It reads the first-parent line up to its root or a shallow boundary.
+Prints each landing commit (see docs/design/GLOSSARY.md) that changed <path>, newest first.
+The script reads the first-parent line of origin/HEAD as of the last fetch. If origin/HEAD is
+not set, the script uses HEAD. It reads the first-parent line up to its root or a shallow
+boundary.
 
   <path>  Path of a file or a folder, from the repo root. It can be a deleted path.
   --help  Print this text.
