@@ -24,7 +24,7 @@ Design docs are in `docs/design/`.
 
 - Write messages and reports to the user in the language that the user uses in the conversation. Write docs, code, commits, PRs and issues in English (see Languages in `docs/doc-rules.md`).
 - Make every commit with the `commit` skill.
-- Ask the user before you push or do a different remote action.
+- Ask the user before you do an action that changes something outside the local clone, for example a push, a merge or a GitHub comment.
 
 <!-- TEMPLATE: Add the hard conventions of the project that no tool can enforce. Examples: the folder layout, environment variables for tool paths, processes that must not be stopped. -->
 

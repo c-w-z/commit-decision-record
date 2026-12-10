@@ -26,13 +26,11 @@ Terms that two or more files use with one meaning, and their names in code. Name
 | source mark | — | The mark at the end of a statement of a reason that names its source. [Sources of the reason in CONTRIBUTING.md](../../CONTRIBUTING.md#sources-of-the-reason) gives the marks. |
 | overturn | — | To make a decision that replaces an earlier decision. The earlier decision is then an overturned decision. |
 
-## People and actions
+## People
 
 | Term | Code name | Meaning |
 |---|---|---|
 | decision maker | — | The person who made the choice that a text records, or the agent that made it with no person in the session. For example, the author of an issue, or the person who gives an agent the choice in a conversation. |
-| remote action | — | An action that changes something outside the local clone, for example a push, a merge or a GitHub comment. |
-| comment for the reviewer | — | A comment on a PR for its reviewer. [Pull requests in CONTRIBUTING.md](../../CONTRIBUTING.md#pull-requests) says what it holds. |
 
 ## Code structure
 

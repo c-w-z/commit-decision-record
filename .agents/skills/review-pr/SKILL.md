@@ -5,7 +5,7 @@ description: Use when the user asks you to review a PR, a branch or a commit.
 
 # Review a PR
 
-The deliverable is a verdict in the conversation. Do not edit code. A GitHub comment is a remote action (see `AGENTS.md`).
+The deliverable is a verdict in the conversation. Do not edit code. Ask the user before you post a GitHub comment (see `AGENTS.md`).
 
 ## What you do not check
 
