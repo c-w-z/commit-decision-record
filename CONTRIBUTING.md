@@ -51,7 +51,7 @@ The message of a landing commit has this format:
 [- optional list of the changes, for large commits]
 
 Why: <the reason>                       (only when the diff does not show the reason)
-Rejected: <option> — <why not>          (one line for each option that you considered)
+Rejected: <option> — <why not>          (one line for each rejected option)
 Cost: <a cost of the chosen option>     (one line for each known cost that you accept)
 Evidence: <a fact that supports Why>    (only when a fact outside the diff and CI supports Why)
 
