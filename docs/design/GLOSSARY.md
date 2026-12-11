@@ -8,25 +8,25 @@ Terms that two or more files use with one meaning, and their names in code. Name
 
 | Term | Code name | Meaning |
 |---|---|---|
-| goal | — | An effect that a replacement means must still give. |
+| goal | — | An effect that must stay when somebody replaces the way that gives it. |
 | means | — | A rule, a step, a setting, code or a goal that gives a goal. |
 | design goal | — | A goal in [docs/design/goals.md](goals.md). |
-
-## Decision record
-
-| Term | Code name | Meaning |
-|---|---|---|
-| landing commit | `landing` | The commit on the first-parent line of the default branch that brought a change into that branch. [Landing commit message in CONTRIBUTING.md](../../CONTRIBUTING.md#landing-commit-message) gives its message. |
-| first-parent line | `firstParent` | The commits that you reach from a ref when you follow only the first parent of each commit. |
-| rejected option | — | An option that the decision maker did not take. |
-| cost | — | A bad effect of an option. |
-| source mark | — | The mark at the end of a statement of a reason that names its source. [Sources of the reason in CONTRIBUTING.md](../../CONTRIBUTING.md#sources-of-the-reason) gives the marks. |
 
 ## People
 
 | Term | Code name | Meaning |
 |---|---|---|
 | decision maker | — | The person or the agent that made the choice that a text records. |
+
+## Decision record
+
+| Term | Code name | Meaning |
+|---|---|---|
+| first-parent line | `firstParent` | The commits that you reach from a ref when you follow only the first parent of each commit. |
+| landing commit | `landing` | The commit on the first-parent line of the default branch that brought a change into that branch. [Landing commit message in CONTRIBUTING.md](../../CONTRIBUTING.md#landing-commit-message) gives its message. |
+| rejected option | — | An option that the decision maker did not take. |
+| cost | — | A bad effect of an option. |
+| source mark | — | The mark at the end of a statement of a reason that names its source. [Sources of the reason in CONTRIBUTING.md](../../CONTRIBUTING.md#sources-of-the-reason) gives the marks. |
 
 ## Code structure
 

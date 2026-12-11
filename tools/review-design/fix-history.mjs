@@ -6,9 +6,8 @@ const HELP = `Usage: node tools/review-design/fix-history.mjs <path>
 
 Prints each commit on the first-parent line of origin/HEAD, as of the last fetch, that changed
 <path>, newest first. These commits are the landing commits (see docs/design/GLOSSARY.md). If
-origin/HEAD is not set, the script reads the first-parent line of HEAD. Then on a branch other
-than the default branch, a listed commit can be a commit that has not landed. The script reads
-the line up to its root or a shallow boundary.
+origin/HEAD is not set, the script reads the first-parent line of HEAD and does not check that a
+listed commit has landed. The script reads the line up to its root or a shallow boundary.
 
   <path>  Path of a file or a folder, from the repo root. It can be a deleted path.
   --help  Print this text.
