@@ -16,7 +16,7 @@ Terms that two or more files use with one meaning, and their names in code. Name
 
 | Term | Code name | Meaning |
 |---|---|---|
-| landing commit | `landing` | A commit on the first-parent line of the default branch: the merge commit or the squash commit of a PR, or a commit pushed directly (see [Landing commit message in CONTRIBUTING.md](../../CONTRIBUTING.md#landing-commit-message)). The landing commit of a commit is the commit itself when it is on that line, or else the merge commit on that line that brought it in. |
+| landing commit | `landing` | The commit on the first-parent line of the default branch that brought a change into that branch. [Landing commit message in CONTRIBUTING.md](../../CONTRIBUTING.md#landing-commit-message) gives its message. |
 | first-parent line | `firstParent` | The commits that you reach from a ref when you follow only the first parent of each commit. |
 | rejected option | — | An option that the decision maker did not take. |
 | cost | — | A bad effect of an option. |
@@ -26,7 +26,7 @@ Terms that two or more files use with one meaning, and their names in code. Name
 
 | Term | Code name | Meaning |
 |---|---|---|
-| decision maker | — | The person who made the choice that a text records, or the agent that made it with no person in the session. For example, the author of an issue, or the person who gives an agent the choice in a conversation. |
+| decision maker | — | The person or the agent that made the choice that a text records. |
 
 ## Code structure
 
@@ -38,13 +38,13 @@ Terms that two or more files use with one meaning, and their names in code. Name
 
 | Term | Code name | Meaning |
 |---|---|---|
-| Act on | — | A group of findings: the change must not merge before the author fixes them. Examples are a bug, a broken rule and docs that do not agree with code. |
-| Consider | — | A group of findings: the problem is real, but the user decides if the fix is worth the work. The finding gives the trade-off. |
+| Act on | — | A group of findings that the author must fix before the change merges. |
+| Consider | — | A group of findings whose fix the user decides on. |
 
 ## Output of trace-decision
 
 | Term | Code name | Meaning |
 |---|---|---|
-| status line | `status` | A line in the output of `tools/trace-decision/collect.mjs` that says if the script read a source. The `--help` of the script gives its format and the statuses. |
-| candidate pull request | — | A pull request that `tools/trace-decision/collect.mjs` found for a commit but could not confirm. The `--help` of the script gives its block. |
-| design doc diff | — | The part of the diff of a commit or a pull request in `docs/design/`, which `tools/trace-decision/collect.mjs` prints. The `--help` of the script gives where. |
+| status line | `status` | A line in the output of `tools/trace-decision/collect.mjs` that gives the status of one source. The `--help` of the script gives its format and the statuses. |
+| candidate pull request | — | A pull request that `tools/trace-decision/collect.mjs` reports for a commit but could not confirm. |
+| design doc diff | — | The part of a diff in `docs/design/`, which `tools/trace-decision/collect.mjs` prints. |

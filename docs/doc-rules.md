@@ -19,7 +19,7 @@ Each fact has one source. Put the source where a change to the fact always touch
 |---|---|---|---|---|
 | Design goals | [Design goals](design/goals.md) | All | The goals that many rules, steps and settings serve, and that no change can break | The rules, steps and settings that give a goal, how they are enforced, details of mechanisms |
 | Design | `docs/design/` | Contributors | Mechanisms, decisions, current reasons, accepted costs, rejected options | Methods, fields, call sequences |
-| Glossary | [Glossary](design/GLOSSARY.md) | All | Terms that two or more files use, and their code names | Explanations of mechanisms |
+| Glossary | [Glossary](design/GLOSSARY.md) | All | Terms that two or more files use, their code names, and in one sentence what each term is | Cases, exceptions and mechanisms: point to the file that gives them |
 | Usage | `README.md` | Users | — | Architecture, development process |
 | Development | `docs/development.md` | Contributors and AI | What a contributor must do by hand: complete commands to build, run and check, the folder map, how to reproduce and fix a failed CI job, the branch protection setup | Design reasons, content that a config file or script already gives, behavior that tools handle automatically |
 | Parameters | The `--help` text of programs and scripts | Contributors and AI | What each parameter does, its default value, examples | — |

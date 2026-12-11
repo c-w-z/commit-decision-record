@@ -62,7 +62,7 @@ If one of these steps fails, move the finding to Dismissed.
 
 ## 6. Sort the findings
 
-Put each finding in Act on or Consider (see `docs/design/GLOSSARY.md`), or in one of these groups:
+Put each finding in Act on or Consider (see `docs/design/GLOSSARY.md`), or in one of these groups. Act on holds, for example, a bug, a broken rule and docs that do not agree with code. For a Consider finding, give the trade-off.
 
 |Group|Meaning|
 |---|---|
