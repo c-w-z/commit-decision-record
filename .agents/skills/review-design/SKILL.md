@@ -13,17 +13,17 @@ Other skills start from a different place:
 - `review-architecture` starts from the module structure.
 - This skill starts from symptoms that share a cause.
 
-Before you start, read the Vocabulary and the Principles in `.agents/skills/review-architecture/SKILL.md`. Use the words `module`, `interface`, `depth` and `seam` as it defines them. Use the words in `docs/design/GLOSSARY.md` for the domain.
+Before you start, read the Vocabulary and the Principles in `.agents/skills/review-architecture/SKILL.md`. Use the words in `docs/design/GLOSSARY.md` and in that Vocabulary.
 
 ## 1. Collect the symptoms
 
 Use these sources:
 
 - Findings from `review-pr` (Act on and Consider), review threads and issues.
-- Fix history of the paths. Run the script below. It lists landing commits that changed the path.
+- Fix history of the paths. Run the script below. It lists the commits on the first-parent line that changed the path.
   Read commits with the `fix` type first. Do not exclude commits with other types.
   Read the change before you count a commit as a fix. A fix that adds many lines can point to a design problem.
-  `<path>` starts at the repo root. It can also be a deleted path. The `--help` text gives the output and exit codes:
+  `<path>` starts at the repo root. It can also be a deleted path. The `--help` text says when the listed commits are landing commits, and gives the output and exit codes:
   ```bash
   node "$(git rev-parse --show-toplevel)/tools/review-design/fix-history.mjs" <path>
   ```
@@ -37,7 +37,7 @@ Write each symptom as one line with its `file:line`.
 
 ## 2. State the goals and the premise
 
-First write the goals once for the whole input. Number them G1, G2 and so on. A goal is an effect that the code must give. A goal must have an authority: a person or a doc that can decide what the product must do. Accept only these:
+First write the goals once for the whole input. Number them G1, G2 and so on. Use the meaning of a goal that `docs/design/GLOSSARY.md` gives. A goal must have an authority: a person or a doc that can decide what the product must do. Accept only these:
 
 - The request: the issue, the user's words, or the intent of the PR in one sentence.
 - A doc in Precedence in `docs/doc-rules.md`.

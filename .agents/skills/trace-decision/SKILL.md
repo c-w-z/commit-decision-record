@@ -38,7 +38,7 @@ Docs show only the current state (see Current state only in `docs/doc-rules.md`)
       ```
       If the script exits with 1, fix the input. If it exits with 2, each status line `--- <source>: not read` marks one source that you did not read. A line `--- <source>: not read in full` marks a source that you read only in part. A line `--- pull request: not confirmed` means that the script could not confirm which pull request contains the commit. The evidence of such a pull request can still be in a `candidate pull request` block. A line `--- github: not read` means that the script read only Git. Only these status lines give the status. The text from Git and GitHub has 4 spaces before each line. The other sources in the same block are read.
       If the line `--- references: not read` names a reference that can explain the decision, run the script again with a larger `--max-references`.
-      The line `--- first-parent line: read, <ref>` names the ref of the landing commits. If it is `HEAD`, the repo has no `origin/HEAD`. Then on a branch other than the default branch, the landing commits can be wrong. Say so if you give a reason from them. `git remote set-head origin --auto` sets `origin/HEAD`.
+      The line `--- first-parent line: read, <ref>` names the ref of the landing commits. If it is `HEAD`, the repo has no `origin/HEAD`, and the script did not check that the landing commits have landed. Say so if you give a reason from them. `git remote set-head origin --auto` sets `origin/HEAD`.
    3. Judge each block, the landing commits first. The reason of a pull request is in two places: the message of its landing commit, and its body in the pull request block. With the merge setting `PR_BODY`, the merge copies the body into the landing commit message.
       - The two places belong to the same pull request only if the block `=== pull request of commit <landing commit>` has the line `--- pull request: read, #<n>, merged as this commit`. Otherwise they can belong to different pull requests, for example when a stack of pull requests merges as one merge commit. Then report them as separate sources, and do not compare them. The next three rules apply only to the same pull request.
       - If the landing commit message has only a subject, the body gives the reason of the pull request. The body can have changed after the merge.
@@ -60,12 +60,12 @@ Docs show only the current state (see Current state only in `docs/doc-rules.md`)
 - Keep the current reason and accepted costs (from the docs) separate from the reason and costs at that time (from commits).
 - Keep a reason from a commit inside a pull request separate from the reason of its landing commit. Say that it is a reason at a point inside the pull request.
 - For the reason of a pull request, say if it comes from the landing commit message or from the body.
-- If the question is about a downside, say if a design doc or a `Cost:` line lists it.
+- If the question is about a cost, say if a design doc or a `Cost:` line lists it.
 - Cite each reason and cost by source:
   - Design doc: link the section. For a code comment, give its file path and line.
   - Commit: give its hash and author date. Use the date in the collector output. If it is missing, use `git show -s --format=%ad --date=short <hash>` if the commit is local. Otherwise, say that the date is unknown.
   - Pull request or issue: link its URL. For an issue comment or review comment, link the URL of that comment, not the discussion page.
-- A commit can have no reason, no `Rejected:` line or no `Cost:` line. In that case, say that you did not find it. Do not conclude that the author considered no other option, or that the author accepted or missed a downside. Do not give a guess from the diff as a fact.
+- A commit can have no reason, no `Rejected:` line or no `Cost:` line. In that case, say that you did not find it. Do not conclude that the author considered no other option, or that the author accepted or missed a cost. Do not give a guess from the diff as a fact.
 - The reader must be able to tell a reason that a source gives from a reason that you infer. You can add a reason that no source states, as an inference after the sources. This also applies when a source gives a different reason:
   - Mark it with words that say that no source gives it, for example "My inference, no source gives this reason:".
   - Cite each fact that it uses, as for a reason.

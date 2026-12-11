@@ -8,12 +8,12 @@ export const HELP = `Usage: node tools/trace-decision/collect.mjs [--no-github] 
 Prints the commits that last changed lines <start> to <end> of <file>.
 It follows unchanged lines across files when Git detects a move.
 For each local commit, it prints the author date, full message and design doc diff (docs/design/).
-It also prints the landing commit of each commit. This is the commit on the first-parent line
-of origin/HEAD that brought the commit in. If origin/HEAD is not set, the script uses HEAD.
-A commit on that line, for example a squash commit, is its own landing commit. A merge commit on
-that line is the landing commit of the commits that it merged. A landing commit that is not a
-commit of the lines gets its own block. For a merge commit on that line, the design doc diff is
-against its first parent.
+It also prints the landing commit of each commit (see docs/design/GLOSSARY.md). The script reads
+the first-parent line of origin/HEAD. If origin/HEAD is not set, the script reads HEAD and does
+not check that a commit has landed. The script follows commits, not changes: a commit that is not
+in the history of that line has no landing commit, also when the line has the same change.
+A landing commit that is not a commit of the lines gets its own block. For a merge commit on that
+line, the design doc diff is against its first parent.
 It uses gh to read the pull request of each commit and landing commit. This includes the body,
 the commit messages and author dates, and the design doc diff. It also includes the issues and
 comments that the pull request and its commits name. A pull request belongs to a commit if the
@@ -320,7 +320,7 @@ function readLocalCommit(git, hash, base, out, status) {
   return message;
 }
 
-// The landing commits are on the first-parent line of the default branch: origin/HEAD if it is set, else HEAD.
+// The script reads the first-parent line of origin/HEAD if it is set, else of HEAD.
 // Returns the ref, the position of each commit on the line, the newest first, and the merge commits on the line.
 function readFirstParentLine(git) {
   let ref = 'HEAD';

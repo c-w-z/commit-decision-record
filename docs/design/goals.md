@@ -2,7 +2,7 @@
 
 No change can break these goals. Only the maintainer can change a design goal. An edge goes from a goal to a goal that it serves.
 
-<!-- TEMPLATE: Keep the goals of the template. Add the hub goals of the project. Where to write in `docs/doc-rules.md` says how to write them. -->
+<!-- TEMPLATE: Keep the goals of the template. Add the design goals of the project. Where to write in `docs/doc-rules.md` says how to write them. -->
 
 ```mermaid
 flowchart BT
