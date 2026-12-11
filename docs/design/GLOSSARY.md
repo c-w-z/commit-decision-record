@@ -8,7 +8,7 @@ Terms that two or more files use with one meaning, and their names in code. Name
 
 | Term | Code name | Meaning |
 |---|---|---|
-| goal | — | An effect that must stay when somebody replaces the way that gives it. |
+| goal | — | An effect that you still want if you change how you get it. |
 | means | — | A rule, a step, a setting, code or a goal that gives a goal. |
 | design goal | — | A goal in [docs/design/goals.md](goals.md). |
 
