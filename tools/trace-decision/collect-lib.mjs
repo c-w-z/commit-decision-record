@@ -10,8 +10,10 @@ It follows unchanged lines across files when Git detects a move.
 For each local commit, it prints the author date, full message and design doc diff (docs/design/).
 It also prints the landing commit of each commit (see docs/design/GLOSSARY.md). The script reads
 the first-parent line of origin/HEAD. If origin/HEAD is not set, the script reads HEAD and does
-not check that a commit has landed. A landing commit that is not a commit of the lines gets its
-own block. For a merge commit on that line, the design doc diff is against its first parent.
+not check that a commit has landed. The script follows commits, not changes: a commit that is not
+in the history of that line has no landing commit, also when the line has the same change.
+A landing commit that is not a commit of the lines gets its own block. For a merge commit on that
+line, the design doc diff is against its first parent.
 It uses gh to read the pull request of each commit and landing commit. This includes the body,
 the commit messages and author dates, and the design doc diff. It also includes the issues and
 comments that the pull request and its commits name. A pull request belongs to a commit if the
