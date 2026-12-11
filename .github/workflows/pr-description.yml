@@ -1,6 +1,6 @@
 name: PR description
 
-# Optional. Fails when the PR body gives no reason. See CI in docs/development.md.
+# Optional. Fails when the PR body has no "## Summary" section with text. See CI in docs/development.md.
 # It is a separate workflow, because only this check must run again when the PR body changes (edited).
 # synchronize: GitHub needs the result of a required check for each new head commit of a PR.
 # To make the check required, add pr-description to required_status_checks in .github/rulesets/main.json.

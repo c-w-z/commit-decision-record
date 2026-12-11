@@ -92,7 +92,7 @@ Use ADRs if people must read the decisions without Git, for example on a website
 
 1. In `.github/workflows/ci.yml`, remove the comment marks from the `build-and-test` job. Add the setup step for your language. Add `build-and-test` to `required_status_checks` in `.github/rulesets/main.json`.
 
-   Optional: `.github/workflows/pr-description.yml` fails when the PR body gives no reason. The PR body becomes the commit message, and people often leave it empty. Add `pr-description` to `required_status_checks` only if your project requires a written reason for every PR. To drop the check, first remove `pr-description` from `required_status_checks` if you added it, and apply the ruleset again (see [Ruleset in docs/development.md](docs/development.md#ruleset)). GitHub waits for each required check, also when no workflow reports it. Then delete the workflow and `tools/pr-description/`. `git grep -n pr-description` then lists the text that still names them. Remove that text too.
+   Optional: `.github/workflows/pr-description.yml` fails when the PR body has no `## Summary` section with text. The PR body becomes the commit message, and people often leave it empty. In a project where people write most PRs, add `pr-description` to `required_status_checks`. To drop the check, first remove `pr-description` from `required_status_checks` if you added it, and apply the ruleset again (see [Ruleset in docs/development.md](docs/development.md#ruleset)). GitHub waits for each required check, also when no workflow reports it. Then delete the workflow and `tools/pr-description/`. `git grep -n pr-description` then lists the text that still names them. Remove that text too.
 
 2. Rename the default labels and create the other labels that the issue templates use:
 
