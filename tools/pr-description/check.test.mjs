@@ -55,10 +55,12 @@ test('a body with CRLF line ends passes', () => {
   assert.equal(result.status, 0, result.stdout);
 });
 
-test('an empty body and the default body of gh stack fail', () => {
-  const stack =
+test('the gh stack footer does not count as Summary text', () => {
+  const footer =
     '<sub>Stack created with <a href="https://github.com/github/gh-stack">GitHub Stacks CLI</a> • <a href="https://gh.io/stacks-feedback">Give Feedback 💬</a></sub>';
-  for (const body of ['', stack]) assert.equal(check(body).status, 1, body);
+  const withWhy = template.replace(/^## Why\r?\n/m, '## Why\n\nThe body becomes the commit message.\n');
+  for (const body of ['', footer, `${withWhy}\n\n---\n\n${footer}`]) assert.equal(check(body).status, 1, body);
+  assert.equal(check(`${withSummary('- Adds the check.')}\n\n---\n\n${footer}`).status, 0);
 });
 
 test('a missing PR_BODY is an error', () => {

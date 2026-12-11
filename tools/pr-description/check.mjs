@@ -7,8 +7,9 @@ Input: the PR body in the environment variable PR_BODY. The script takes no argu
 Example, with pr set to the PR number:
   body="$(gh pr view "$pr" --json body --jq .body)" && PR_BODY="$body" node tools/pr-description/check.mjs
 
-HTML comments and lines that only name issues, for example "Closes #12", do not count. So the PR
-template alone, and a body whose headings an editor removed, fail.
+HTML comments, lines that only name issues, for example "Closes #12", and the footer that
+gh stack submit adds do not count. So the PR template alone, a body whose headings an editor
+removed, and an empty Summary section before the gh stack footer fail.
 
 Exit codes:
   0  The Summary section has text.
@@ -32,9 +33,13 @@ if (body === undefined) {
   process.exit(2);
 }
 
-// HTML comments and lines that only name issues do not count, so the PR template alone fails.
+// HTML comments, lines that only name issues and the gh stack footer do not count, so the PR
+// template alone fails. gh stack submit adds the footer at the end, after a "---" line when the
+// body has text.
+const ghStackFooter = /(?:^|\n+ {0,3}-{3,}[ \t]*\n+)<sub>Stack created with [^\n]*<\/sub>\s*$/;
 const lines = body
   .replace(/\r\n?/g, '\n')
+  .replace(ghStackFooter, '')
   .replace(/<!--[\s\S]*?-->/g, '')
   .split('\n');
 const onlyIssues = /^\s*(?:[A-Za-z]+\s+)?#\d*(?:\s*,\s*#\d+)*\s*$/;

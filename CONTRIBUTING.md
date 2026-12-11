@@ -37,7 +37,7 @@ Use a template in `.github/ISSUE_TEMPLATE/`. Complete all required fields. Compl
 
 The maintainer merges a PR with a squash merge or a merge commit. With both, the merge makes the landing commit of the PR (see [docs/design/GLOSSARY.md](docs/design/GLOSSARY.md)). The PR title becomes its subject, and the PR body becomes its message.
 
-- **The PR body gives the reason of the PR.** A reason for a smaller choice can also be in a review thread.
+- **A reason for the PR goes in its body.** A reason for a smaller choice can also be in a review thread.
 - **Write the reason when you make the decision.** After the conversation ends, nobody can find the reason again.
 - **Name the old place of moved text.** If a PR renames a file, splits a file or moves a section, its body names the old and the new place. `git log --follow` follows a renamed file, but `git log -L` does not follow a section to a different file.
 
@@ -114,7 +114,7 @@ The reason follows these rules:
 The maintainer merges. The merge copies the PR body into the landing commit (see [Landing commit message](#landing-commit-message)), and nobody can change that commit later.
 
 1. For each PR that the merge includes, read the PR body and the final diff. The body must agree with the diff. If the body is wrong, edit the body before the merge.
-   - Make sure that a review checked the sources of the final `## Why`. If a statement or its source changed after the review, check that statement again.
+   - Make sure that a review checked the sources of the reason in the final body. If a statement or its source changed after the review, check that statement again.
    - A statement with a GitHub account or `(agent)` has no source that you can see. Accept it, or ask for a change.
 2. Do not change the commit subject or message at the merge: not in the merge dialog, and not with `--subject`, `--body`, `--body-file` or **Edit commit message** of `gh pr merge`. The subject ends with the PR number, which `trace-decision` uses to find the PR. If the message needs a change, edit the PR title or body instead, so that the change stays visible on the PR.
 3. Before you confirm the merge, make sure that the subject will be the PR title with the PR number, and the message will hold the PR body. GitHub wraps the lines of the PR body at 72 characters. This is not a change of the message.
