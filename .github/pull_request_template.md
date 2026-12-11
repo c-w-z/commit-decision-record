@@ -2,7 +2,7 @@
 
 ## Why
 
-<!-- Why is this change needed? Then, why this solution? Give a source for each statement. -->
+<!-- Why is this change needed? Why this solution? Leave out what the diff shows. -->
 
 Closes #
 

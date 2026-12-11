@@ -48,9 +48,9 @@ The message of a landing commit has this format:
 ```text
 <type>[!]: <imperative summary>
 
-## Why                 (a direct push can leave it out when the diff shows the reason)
+## Why                 (only when the diff does not show the reason)
 
-<why the change is needed, then why it takes this solution>
+<why the change is needed or why you chose this solution, or both>
 
 ## Rejected            (only for the main decision)
 
@@ -83,7 +83,7 @@ Each item is a `##` section. Leave out a section that does not apply.
   This includes changes to what docs and skills require or recommend.
 - Use `docs` to improve wording, examples, or formatting without changing expected behavior.
 - Write the message in English. Keep doc and section names as they are (`doc-rules#precedence`).
-- **Why:** First say why the change is needed. Then say why the change takes this solution. Give a source for each statement (see [Sources of the reason](#sources-of-the-reason)).
+- **Why:** Say why the change is needed before you say why you chose this solution. Give a source for each statement (see [Sources of the reason](#sources-of-the-reason)).
 - **Rejected, Cost and Evidence:** Each one holds a list with one item for each rejected option, accepted cost or fact.
   - `## Cost` gives a cost of the chosen option. A later reader then knows that the cost was accepted and not missed. To remove an accepted cost, first overturn the decision.
   - `## Evidence` gives facts that the diff and CI do not show. Examples are a measurement, an experiment or the behavior of an external program. Do not write build or test results, or the results of a grep or a link check. CI checks them.
@@ -113,7 +113,7 @@ The reason follows these rules:
 
 The maintainer merges. The merge copies the PR body into the landing commit (see [Landing commit message](#landing-commit-message)), and nobody can change that commit later.
 
-1. For each PR that the merge includes, read the PR body and the final diff. The body must give the reason of the PR, and it must agree with the diff. If the body is wrong, edit the body before the merge.
+1. For each PR that the merge includes, read the PR body and the final diff. The body must agree with the diff. If the body is wrong, edit the body before the merge.
    - Make sure that a review checked the sources of the final `## Why`. If a statement or its source changed after the review, check that statement again.
    - A statement with a GitHub account or `(agent)` has no source that you can see. Accept it, or ask for a change.
 2. Do not change the commit subject or message at the merge: not in the merge dialog, and not with `--subject`, `--body`, `--body-file` or **Edit commit message** of `gh pr merge`. The subject ends with the PR number, which `trace-decision` uses to find the PR. If the message needs a change, edit the PR title or body instead, so that the change stays visible on the PR.
