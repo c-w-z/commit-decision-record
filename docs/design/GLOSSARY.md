@@ -16,15 +16,11 @@ Terms that two or more files use with one meaning, and their names in code. Name
 
 | Term | Code name | Meaning |
 |---|---|---|
-| design doc | — | A doc that the Design row of [Where to write in docs/doc-rules.md](../doc-rules.md#where-to-write) gives. |
 | landing commit | `landing` | A commit on the first-parent line of the default branch: the merge commit or the squash commit of a PR, or a commit pushed directly (see [Landing commit message in CONTRIBUTING.md](../../CONTRIBUTING.md#landing-commit-message)). The landing commit of a commit is the commit itself when it is on that line, or else the merge commit on that line that brought it in. |
 | first-parent line | `firstParent` | The commits that you reach from a ref when you follow only the first parent of each commit. |
-| field | — | A named part of the reason in a landing commit message. [Message format in CONTRIBUTING.md](../../CONTRIBUTING.md#message-format) gives the fields. |
-| `<field>` line | — | One line of a field, for example a `Rejected` line. |
 | rejected option | — | An option that the decision maker did not take. |
 | cost | — | A bad effect of an option. |
 | source mark | — | The mark at the end of a statement of a reason that names its source. [Sources of the reason in CONTRIBUTING.md](../../CONTRIBUTING.md#sources-of-the-reason) gives the marks. |
-| overturn | — | To make a decision that replaces an earlier decision. The earlier decision is then an overturned decision. |
 
 ## People
 
@@ -45,7 +41,6 @@ Terms that two or more files use with one meaning, and their names in code. Name
 
 | Term | Code name | Meaning |
 |---|---|---|
-| finding | — | A problem that a review reports. |
 | Act on | — | A group of findings: the change must not merge before the author fixes them. Examples are a bug, a broken rule and docs that do not agree with code. |
 | Consider | — | A group of findings: the problem is real, but the user decides if the fix is worth the work. The finding gives the trade-off. |
 
