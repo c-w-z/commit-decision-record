@@ -43,7 +43,7 @@ The maintainer merges a PR with a squash merge or a merge commit. With both, the
 
 ### Message format
 
-The message of a landing commit has this format. The PR body and a commit that the maintainer pushes directly to `main` use the same format:
+The message of a landing commit has this format:
 
 ```text
 <type>[!]: <imperative summary>
@@ -76,14 +76,13 @@ The message of a landing commit has this format. The PR body and a commit that t
 Each item is a `##` section. Leave out a section that does not apply.
 
 - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `ci`, `chore`.
-- Choose the type by the main effect of the change, not by the files it touches.
+- Choose the type by the main effect of the change, not by the files it touches. For a PR, do not choose it by the types of its commits.
 - Use `fix` when the main effect is to correct behavior that does not meet an existing goal.
   This includes incorrect instructions in docs and skills. Use `fix` even if another type also applies.
 - Use `feat` to add a capability or intentionally change expected behavior.
   This includes changes to what docs and skills require or recommend.
 - Use `docs` to improve wording, examples, or formatting without changing expected behavior.
 - Write the message in English. Keep doc and section names as they are (`doc-rules#precedence`).
-- **Title:** `<type>[!]: <imperative summary>`. For a PR, follow the type rules above for the PR as a whole. Do not base the title type on the types of its commits.
 - **Why:** First say why the change is needed. Then say why the change takes this solution. Give a source for each statement (see [Sources of the reason](#sources-of-the-reason)).
 - **Rejected, Cost and Evidence:** Each one holds a list with one item for each rejected option, accepted cost or fact.
   - `## Cost` gives a cost of the chosen option. A later reader then knows that the cost was accepted and not missed. To remove an accepted cost, first overturn the decision.
@@ -150,6 +149,6 @@ The maintainer merges. The merge copies the PR body into the landing commit (see
 | Do not repeat in the landing commit message a reason that a doc gives | A commit message is dated history and does not change. The doc gives the current reason, so the two do not compete. [Message format](#message-format) gives the landing commit message the `## Rejected` and `## Cost` sections, and the [`trace-decision`](.agents/skills/trace-decision/SKILL.md) skill reads them there |
 | A `Supersedes` field or section that names the overturned decision | The author must know that the change overturns a decision, so a missing field can also mean that the author did not notice. The docs give only the current decision, so a reader does not need a marker to avoid an old decision. An item of `## Rejected` says why the change does not keep the earlier approach |
 | An item of `## Rejected` with no reason, for an option that the decision maker rejected without a reason | A later reader cannot judge if the rejection still holds. The item does not stop a later proposal of the option. An agent can also read it as a ban, and then not take the option when nothing stands against it any more |
-| A field line for an item of the landing commit message, for example `Rejected: <option>` | A field line does not show where an item with paragraphs or a list ends, and the PR page shows it as a paragraph. The PR body and a direct push use one format, so each item has one form |
+| A field line for an item of the landing commit message, for example `Rejected: <option>` | A field line does not show where an item with paragraphs or a list ends, and the PR page shows it as a paragraph. Each item has one form |
 | The decision maker approves each reason that an agent drafted | A person often accepts a wrong reason that an AI proposes. The reason then looks like a reason of the person |
 | Only statements with a public link | The reasons that the decision maker gives in the conversation get lost |
