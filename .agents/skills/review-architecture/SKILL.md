@@ -9,10 +9,13 @@ Find modules that are hard to change or to test. Propose refactors that make the
 
 ## Vocabulary
 
-Use these words for the architecture: `module`, `interface`, `depth` and `seam` as `docs/design/GLOSSARY.md` gives them, and the words below. Do not use "component", "service", "API" or "boundary".
+Use these words for the architecture: `module` as `docs/design/GLOSSARY.md` gives it, and the words below. Do not use "component", "service", "API" or "boundary".
 
 | Word | Meaning |
 |---|---|
+| interface | All that a caller of a module must know: types, invariants, call order, errors, settings. |
+| seam | The place where the interface of a module is. You can change behavior there and not edit the callers. |
+| depth | The quantity of behavior behind the interface of a module. Deep: small interface, much behavior. Shallow: the interface is almost as large as the implementation. |
 | adapter | A concrete thing that satisfies the interface at a seam. |
 | leverage | What callers get from depth: more behavior for each thing that they learn. |
 | locality | What maintainers get from depth: a change, a bug and its test stay in one place. |

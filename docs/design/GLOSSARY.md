@@ -33,9 +33,6 @@ Terms that two or more files use with one meaning, and their names in code. Name
 | Term | Code name | Meaning |
 |---|---|---|
 | module | — | A thing with an interface and an implementation: a function, a class, a project. |
-| interface | — | All that a caller of a module must know: types, invariants, call order, errors, settings. |
-| seam | — | The place where the interface of a module is. You can change behavior there and not edit the callers. |
-| depth | — | The quantity of behavior behind the interface of a module. Deep: small interface, much behavior. Shallow: the interface is almost as large as the implementation. |
 
 ## Reviews
 
