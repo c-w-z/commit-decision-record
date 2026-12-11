@@ -35,9 +35,9 @@ test('a Why section with only an issue line gives no reason', () => {
   assert.equal(result.status, 1, result.stdout);
 });
 
-test('a Why: line in Message format gives a reason', () => {
-  const result = check('Add the check\n\nWhy: The body becomes the commit message.\nCost: One more CI job');
-  assert.equal(result.status, 0, result.stdout);
+test('a Why: line gives no reason', () => {
+  const result = check('Add the check\n\nWhy: The body becomes the commit message.');
+  assert.equal(result.status, 1, result.stdout);
 });
 
 test('text after the Why section does not count', () => {

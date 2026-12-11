@@ -22,7 +22,7 @@ This template keeps each reason in the commit that makes the change. The docs sh
 
 ### A commit holds its reason
 
-An excerpt of a real commit from this repo, [80dc651](https://github.com/c-w-z/commit-decision-record/commit/80dc651). It shows two of the decision fields:
+An excerpt of a real commit from this repo, [80dc651](https://github.com/c-w-z/commit-decision-record/commit/80dc651). It gives a rejected option and an accepted cost of the decision:
 
 ```text
 docs: add a Cost field for the accepted downsides of a decision

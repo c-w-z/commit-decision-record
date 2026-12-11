@@ -7,7 +7,7 @@ Input: the PR body in the environment variable PR_BODY. The script takes no argu
 Example, with pr set to the PR number:
   body="$(gh pr view "$pr" --json body --jq .body)" && PR_BODY="$body" node tools/pr-description/check.mjs
 
-The body gives a reason if it has a "Why" heading section with text, or a "Why:" line with text.
+The body gives a reason if it has a "Why" heading section with text.
 HTML comments and lines that only name issues, for example "Closes #12", do not count.
 
 Exit codes:
@@ -32,9 +32,8 @@ if (body === undefined) {
   process.exit(2);
 }
 
-// The reason is the text of a "Why" heading section, or of a "Why:" line in Message format, which
-// `gh pr create --fill` copies from a commit. HTML comments and lines that only name issues do not
-// count, so the PR template alone gives no reason.
+// The reason is the text of a "Why" heading section. HTML comments and lines that only name issues
+// do not count, so the PR template alone gives no reason.
 const lines = body
   .replace(/\r\n?/g, '\n')
   .replace(/<!--[\s\S]*?-->/g, '')
@@ -51,14 +50,12 @@ for (const line of lines) {
     if (level === 0 && /^why$/i.test(heading[2] ?? '')) level = depth;
     continue;
   }
-  const field = /^\s*Why:\s*(.*)$/i.exec(line);
   if (level > 0) reason.push(line);
-  else if (field) reason.push(field[1]);
 }
 
 if (reason.every((line) => line.trim() === '' || onlyIssues.test(line))) {
   console.log(
-    '::error::The PR body gives no reason. Write it in the "## Why" section, or in a "Why:" line. ' +
+    '::error::The PR body gives no reason. Write it in the "## Why" section. ' +
       'HTML comments and lines that only name issues, for example "Closes #12", do not count.',
   );
   process.exit(1);

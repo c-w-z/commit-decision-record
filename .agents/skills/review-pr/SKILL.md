@@ -26,7 +26,7 @@ If CI failed, report the failed job. Do not do the work of that job.
 
 ## 2. State the intent
 
-Write one paragraph: what the change must do. Use the PR body, the `Why` lines of the commits, and the linked issue or design section. If the intent is not clear, ask the user before you continue.
+Write one paragraph: what the change must do. Use the PR body, the reasons in the commit messages, and the linked issue or design section. If the intent is not clear, ask the user before you continue.
 
 You judge how well the change does the intent. You do not judge the intent.
 

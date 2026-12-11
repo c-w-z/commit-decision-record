@@ -1,15 +1,11 @@
-<!-- See [Message format in CONTRIBUTING.md](../CONTRIBUTING.md#message-format) for what to write and what to remove before you submit. -->
+<!-- See [Message format in CONTRIBUTING.md](../CONTRIBUTING.md#message-format) for what to write and what to remove before you submit. After `## Why`, add `## Rejected`, `## Cost` or `## Evidence` when it applies. With `!` in the title, add `## Breaking change` after `## Summary`. -->
 
 ## Why
 
-<!-- What problem does this PR solve? Why does it matter? Where can readers find more context? -->
+<!-- Why is this change needed? Then, why this solution? Give a source for each statement. -->
 
 Closes #
 
 ## Summary
 
 <!-- What changes when this PR lands? -->
-
-## Breaking change
-
-<!-- What breaks? How do users migrate? -->

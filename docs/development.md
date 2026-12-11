@@ -141,8 +141,11 @@ gh api -X PUT "repos/{owner}/{repo}/rulesets/$id" --input .github/rulesets/main.
 git config core.hooksPath .githooks
 ```
 
-If the maintainer must push directly to `main`, set this option in their clone. The hook still blocks a push that deletes or rewrites `main`. The option goes only into the local `.git/config`:
+If the maintainer must push directly to `main`, set these options in their clone. The hook still blocks a push that deletes or rewrites `main`. It also blocks a push to `main` of a commit whose message has no line that starts with `## `. The options go only into the local `.git/config`:
 
 ```sh
 git config --bool workflow.allowMainPush true
+git config commit.cleanup scissors
 ```
+
+When `git commit` opens an editor, its default cleanup removes every line that starts with `#`, and so the `##` sections of [Message format](../CONTRIBUTING.md#message-format). With `scissors`, it removes only the text below the scissors line that Git adds.
