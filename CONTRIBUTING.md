@@ -140,10 +140,10 @@ The maintainer merges. The merge copies the PR body into the landing commit (see
 
 | Approach | Why not |
 |---|---|
-| Each commit inside a PR as the unit of the decision record | It needs a rewrite of PR branches, a check of the commit structure and one merge method. The problems that these rules prevent did not occur, and their costs did |
+| Each commit inside a PR as the unit of the decision record | It needs a rewrite of PR branches, a check of the commit structure and one merge method |
 | Rebase merge | It puts each commit of a PR on the first-parent line of `main` without the PR body. Then the landing commits do not hold the reason of the PR |
 | One default merge method | With the PR body as the commit message, a squash merge and a merge commit both put the PR body on the landing commit. A project that wants one method turns the other off |
-| Require a squash merge for a stack of PRs | CI does not see the merge method that the person who merges selects, so the rule would have no check. A stack is rare, and a merge commit of a stack loses only the bodies of the lower PRs from Git |
+| Require a squash merge for a stack of PRs | CI does not see the merge method that the person who merges selects, so the rule would have no check. A merge commit of a stack loses only the bodies of the lower PRs from Git |
 | An empty merge commit message | The reason of the PR then stays only on GitHub. The landing commit in `main` is the record that a review saw, the cheapest entry, and the one that an agent with no network can read |
 | `Design: <doc>#<section>` line in the landing commit message | Nobody can change the line after the commit, but a heading can change, so the link breaks. A comment next to the code links the design section, and anybody can fix the comment when the heading changes. Without a comment link, the [`trace-decision`](.agents/skills/trace-decision/SKILL.md) skill goes from the lines to their commits |
 | Do not repeat in the landing commit message a reason that a doc gives | A commit message is dated history and does not change. The doc gives the current reason, so the two do not compete. [Message format](#message-format) gives the landing commit message the `## Rejected` and `## Cost` sections, and the [`trace-decision`](.agents/skills/trace-decision/SKILL.md) skill reads them there |
