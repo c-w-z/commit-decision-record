@@ -32,9 +32,11 @@ Docs show only the current state (see Current state only in `docs/doc-rules.md`)
    1. Read the comments next to the code. If a comment links a design section, follow it with step 2 (Find the history of a doc section).
    2. Collect the sources of all lines of the decision. The lines of one decision can come from more than one commit. The script prints each commit with its lines, its full message and its design doc diff.
       For each commit, it also gives the landing commit that brought the commit in (see [Landing commit message in CONTRIBUTING.md](../../../CONTRIBUTING.md#landing-commit-message)). Examples are a squash commit and a merge commit. A `landing commit` block holds a landing commit that is not a commit of the lines.
-      Through `gh`, the script also prints the pull request of each commit and landing commit. This includes the body, the other commits and the design doc diff. It also prints the issues and comments that they name. Its `--help` text gives the parameters and the exit codes. The command finds the script from the repo root, and `<file>` is a path from the current directory:
+      Through `gh`, the script also prints the pull request of each commit and landing commit. This includes the body, the other commits and the design doc diff. It also prints the issues and comments that they name. Its `--help` text gives the parameters and the exit codes.
+      Resolve [scripts/collect.mjs](scripts/collect.mjs) from the directory of this `SKILL.md`. Replace `<script>` with its absolute path.
+      Run the command in the target repo. `<file>` is relative to the working directory:
       ```bash
-      node "$(git rev-parse --show-toplevel)/.agents/skills/trace-decision/scripts/collect.mjs" <file> <start> <end>
+      node "<script>" <file> <start> <end>
       ```
       If the script exits with 1, fix the input. If it exits with 2, each status line `--- <source>: not read` marks one source that you did not read. A line `--- <source>: not read in full` marks a source that you read only in part. A line `--- pull request: not confirmed` means that the script could not confirm which pull request contains the commit. The evidence of such a pull request can still be in a `candidate pull request` block. A line `--- github: not read` means that the script read only Git. Only these status lines give the status. The text from Git and GitHub has 4 spaces before each line. The other sources in the same block are read.
       If the line `--- references: not read` names a reference that can explain the decision, run the script again with a larger `--max-references`.
