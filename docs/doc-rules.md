@@ -109,5 +109,4 @@ Only the maintainer can decide to change a design goal. If a doc and the code do
 | Editor-specific vault settings and syntax | Not every contributor uses the same editor. A wikilink is not a link on GitHub. Standard Markdown works in every editor |
 | Change proposals with an archive (for example OpenSpec) | The design docs are the specification. An archive keeps history |
 | Process docs: plans, audits, logs, retrospectives | Git and the commits cover them. Write the cause of a bug that is not clear as a comment next to the fix |
-| Folders by reader type: tutorials, how-to, reference, explanation | Too few docs. Use this split only to choose between the usage doc, the development doc and the parameter help |
 | Commands that a reader can copy and run, also in skills | The AI assistant replaces the placeholders. The variables add lines, and they do not stop a command that ends with empty output |
