@@ -81,7 +81,7 @@ Only the maintainer can decide to change a design goal. If a doc and the code do
 - **Commands and scripts in skills**: The goal is that an AI assistant that follows a skill does not misjudge a result. The AI assistant knows how complete each result is, and whether the result answers its query.
   - A command can have a placeholder, for example `<hash>`. The AI assistant replaces it.
   - A command or a script must fail with an error when its input is wrong, for example a path that does not exist or a placeholder that stays.
-  - A command can give a wrong or incomplete result and not say so. Do not handle such a case in the skill text. Handle it in a script in `tools/` with tests. Examples of such text are an error branch, a check after the command, and a second run with other options.
+  - A command can give a wrong or incomplete result and not say so. Do not handle such a case in the skill text. Handle it in a script with tests. If only one skill runs the script, put it and its tests in that skill's `scripts/` folder. Otherwise, put them in `tools/`. Examples of such text are an error branch, a check after the command, and a second run with other options.
 - **Languages**:
   - Write code, comments, docs, commits, PRs and issues in English.
   - AI assistants write explanations and reports in the conversation in the language that the user uses.

@@ -23,9 +23,11 @@ Use these sources:
 - Fix history of the paths. Run the script below. It lists the commits on the first-parent line that changed the path.
   Read commits with the `fix` type first. Do not exclude commits with other types.
   Read the change before you count a commit as a fix. A fix that adds many lines can point to a design problem.
-  `<path>` starts at the repo root. It can also be a deleted path. The `--help` text says when the listed commits are landing commits, and gives the output and exit codes:
+  `<path>` starts at the repo root. It can also be a deleted path. The `--help` text says when the listed commits are landing commits, and gives the output and exit codes.
+  Resolve [scripts/fix-history.mjs](scripts/fix-history.mjs) from the directory of this `SKILL.md`. Replace `<script>` with its absolute path.
+  Run the command in the target repo:
   ```bash
-  node "$(git rev-parse --show-toplevel)/tools/review-design/fix-history.mjs" <path>
+  node "<script>" <path>
   ```
 - For a branch or a PR, also read its own commits. A later commit that rewrites an earlier commit in the same branch is fix history too:
   ```bash

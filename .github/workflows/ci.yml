@@ -26,7 +26,13 @@ jobs:
         run: |
           # No pipefail: grep -q can exit before printf finishes writing.
           set -eu
-          set_outputs() { echo "code=$1" >> "$GITHUB_OUTPUT"; echo "docs=$2" >> "$GITHUB_OUTPUT"; echo "tools=$3" >> "$GITHUB_OUTPUT"; echo "review-design=$4" >> "$GITHUB_OUTPUT"; }
+          set_outputs() {
+            local tools=$3 review_design=$4
+            # Skip an absent skill, but let a missing test fail if the skill remains.
+            if [ ! -d .agents/skills/trace-decision ]; then tools=false; fi
+            if [ ! -d .agents/skills/review-design ]; then review_design=false; fi
+            printf 'code=%s\ndocs=%s\ntools=%s\nreview-design=%s\n' "$1" "$2" "$tools" "$review_design" >> "$GITHUB_OUTPUT"
+          }
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             base='HEAD^1'
           elif git rev-parse -q --verify 'HEAD^2' > /dev/null; then
@@ -49,11 +55,11 @@ jobs:
           code=false; docs=false; tools=false; review_design=false
           # Files that the build and the tests do not read. A file type that is not listed counts as code.
           # TEMPLATE: Add the paths of your project that the build and the tests do not read.
-          noncode='\.md$|^\.github/ISSUE_TEMPLATE/|^\.github/rulesets/|^docs/|^tools/markdown-links/|^tools/trace-decision/|^tools/review-design/|^tools/pr-description/|^\.githooks/|^\.gitignore$|^LICENSE$'
+          noncode='\.md$|^\.github/ISSUE_TEMPLATE/|^\.github/rulesets/|^\.agents/skills/(trace-decision|review-design)/scripts/|^docs/|^tools/markdown-links/|^tools/pr-description/|^\.githooks/|^\.gitignore$|^LICENSE$'
           if printf '%s' "$changed" | grep -qvE "$noncode"; then code=true; fi
           if printf '%s' "$changed" | grep -qE '\.md$|^tools/markdown-links/|^\.github/workflows/' || [ -n "$removed" ]; then docs=true; fi
-          if printf '%s' "$changed" | grep -qE '^tools/trace-decision/|^\.github/workflows/'; then tools=true; fi
-          if printf '%s' "$changed" | grep -qE '^tools/review-design/|^\.github/workflows/'; then review_design=true; fi
+          if printf '%s' "$changed" | grep -qE '^\.agents/skills/trace-decision/scripts/|^\.github/workflows/'; then tools=true; fi
+          if printf '%s' "$changed" | grep -qE '^\.agents/skills/review-design/scripts/|^\.github/workflows/'; then review_design=true; fi
           set_outputs "$code" "$docs" "$tools" "$review_design"
 
   # TEMPLATE: Remove the comment marks, and add the setup step for your language.
@@ -101,10 +107,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tools/trace-decision/collect.test.mjs
+      - run: node --test .agents/skills/trace-decision/scripts/collect.test.mjs
 
   # The ruleset requires a check with a fixed name. The matrix job above gives one check for each OS.
-  # This job fails when a test fails on one OS. It is skipped, and counts as passed, when the script did not change.
+  # This job fails when a test fails on one OS. It is skipped when the changes job does not select the skill.
   trace-decision-tool:
     needs: [changes, trace-decision-tool-os]
     if: ${{ !cancelled() && needs.changes.outputs.tools == 'true' }}
@@ -127,10 +133,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tools/review-design/fix-history.test.mjs
+      - run: node --test .agents/skills/review-design/scripts/fix-history.test.mjs
 
   # The ruleset requires a check with a fixed name. The matrix job above gives one check for each OS.
-  # This job fails when a test fails on one OS. It is skipped, and counts as passed, when the script did not change.
+  # This job fails when a test fails on one OS. It is skipped when the changes job does not select the skill.
   review-design-tool:
     needs: [changes, review-design-tool-os]
     if: ${{ !cancelled() && needs.changes.outputs.review-design == 'true' }}

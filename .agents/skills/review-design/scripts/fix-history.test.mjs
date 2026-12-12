@@ -230,7 +230,7 @@ test('a folder outside a Git repo is an error', () => {
 test('--help prints the usage, and a wrong argument is an error', () => {
   const help = run(dir, '--help');
   assert.equal(help.status, 0);
-  assert.match(help.stdout, /^Usage: node tools\/review-design\/fix-history\.mjs <path>/);
+  assert.match(help.stdout, /^Usage: node "<script>" <path>/);
   for (const args of [[], ['src/a.txt', 'src/gone.txt'], ['--max', '30'], ['']]) {
     const wrong = run(dir, ...args);
     assert.equal(wrong.status, 1, JSON.stringify(args));
