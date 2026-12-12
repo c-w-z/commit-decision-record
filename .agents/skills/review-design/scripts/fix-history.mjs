@@ -2,7 +2,7 @@
 // Lists the commits on a first-parent line that changed a path, for step 1 of the review-design skill. See --help.
 import { spawnSync } from 'node:child_process';
 
-const HELP = `Usage: node tools/review-design/fix-history.mjs <path>
+const HELP = `Usage: node .agents/skills/review-design/scripts/fix-history.mjs <path>
 
 Prints each commit on the first-parent line of origin/HEAD, as of the last fetch, that changed
 <path>, newest first. These commits are the landing commits (see docs/design/GLOSSARY.md). If
@@ -34,7 +34,7 @@ Exit codes:
      remote, for example \`git fetch --unshallow origin\`.
 
 Example:
-  node tools/review-design/fix-history.mjs .agents/skills/review-design/SKILL.md
+  node .agents/skills/review-design/scripts/fix-history.mjs .agents/skills/review-design/SKILL.md
 `;
 
 function fail(message) {

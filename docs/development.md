@@ -35,8 +35,8 @@ Install, settings and general use are in the [README](../README.md). The rules f
 |---|---|
 | `docs/design/` | Design docs |
 | `tools/markdown-links/` | Markdown link check (see [CI](#ci)) |
-| `tools/trace-decision/` | The script that the `trace-decision` skill runs to collect the commits of code lines (see [CI](#ci)) |
-| `tools/review-design/` | The script that the `review-design` skill runs to list the landing commits that changed a path (see [CI](#ci)) |
+| `.agents/skills/trace-decision/scripts/` | The script that the `trace-decision` skill runs to collect the commits of code lines (see [CI](#ci)) |
+| `.agents/skills/review-design/scripts/` | The script that the `review-design` skill runs to list the landing commits that changed a path (see [CI](#ci)) |
 | `tools/pr-description/` | The optional check of the PR body (see [CI](#ci)) |
 
 ## CI
@@ -49,8 +49,8 @@ When a job fails, reproduce and fix it on your computer:
 
 - `build-and-test`: Run the commands in [Build and test](#build-and-test).
 - `markdown-links`: A relative link points to a missing file, or an anchor matches no heading. Run the link check below, and fix the links that it shows.
-- `trace-decision-tool`: A test of `tools/trace-decision/` fails on one OS. The failed `trace-decision-tool-os` job names the OS. Run the tests below, and fix the script or the test.
-- `review-design-tool`: A test of `tools/review-design/` fails on one OS. The failed `review-design-tool-os` job names the OS. Run the tests below, and fix the script or the test.
+- `trace-decision-tool`: A test of `.agents/skills/trace-decision/scripts/` fails on one OS. The failed `trace-decision-tool-os` job names the OS. Run the tests below, and fix the script or the test.
+- `review-design-tool`: A test of `.agents/skills/review-design/scripts/` fails on one OS. The failed `review-design-tool-os` job names the OS. Run the tests below, and fix the script or the test.
 - `pr-description`: The PR body has no `## Summary` section with text, or a test of `tools/pr-description/` fails. To check a PR body on your computer, set `pr` to the PR number and run `body="$(gh pr view "$pr" --json body --jq .body)" && PR_BODY="$body" node tools/pr-description/check.mjs`. The `&&` stops the check if `gh` fails. Its `--help` text gives the rule. A test can fail after a change to `.github/pull_request_template.md`, because a test reads the template. Run the tests below, and fix the template, the script or the test.
 
 The link check tool is in `tools/markdown-links/`. To run it on your computer, install [Node.js](https://nodejs.org/). Then run:
@@ -64,18 +64,18 @@ Without an `origin` remote, the command still checks relative file links and hea
 
 To upgrade the tool, change the versions in `tools/markdown-links/package.json`. Run `npm install --prefix tools/markdown-links`. Commit `package.json` and `package-lock.json` together.
 
-The tests of `tools/trace-decision/` need Node.js and Git, and no packages. Run them after a change to the script:
+The tests of `trace-decision` need Node.js and Git, and no packages. Run them after a change to the script:
 
 ```sh
-node --test tools/trace-decision/collect.test.mjs
+node --test .agents/skills/trace-decision/scripts/collect.test.mjs
 ```
 
 The parameters of the script are in its `--help` text.
 
-The tests of `tools/review-design/` need Node.js and Git, and no packages. Run them after a change to the script:
+The tests of `review-design` need Node.js and Git, and no packages. Run them after a change to the script:
 
 ```sh
-node --test tools/review-design/fix-history.test.mjs
+node --test .agents/skills/review-design/scripts/fix-history.test.mjs
 ```
 
 The parameters and the exit codes of the script are in its `--help` text.

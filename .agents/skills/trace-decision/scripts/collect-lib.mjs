@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 
 const DEFAULT_MAX_REFERENCES = 30;
 
-export const HELP = `Usage: node tools/trace-decision/collect.mjs [--no-github] [--max-references <n>] <file> <start> <end>
+export const HELP = `Usage: node .agents/skills/trace-decision/scripts/collect.mjs [--no-github] [--max-references <n>] <file> <start> <end>
 
 Prints the commits that last changed lines <start> to <end> of <file>.
 It follows unchanged lines across files when Git detects a move.
@@ -63,7 +63,7 @@ Exit codes:
      The output keeps the evidence that the script read.
 
 Example:
-  node tools/trace-decision/collect.mjs .githooks/pre-push 3 32
+  node .agents/skills/trace-decision/scripts/collect.mjs .githooks/pre-push 3 32
 `;
 
 // Git gives this name to lines that are not committed.

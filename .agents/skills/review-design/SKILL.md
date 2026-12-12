@@ -25,7 +25,7 @@ Use these sources:
   Read the change before you count a commit as a fix. A fix that adds many lines can point to a design problem.
   `<path>` starts at the repo root. It can also be a deleted path. The `--help` text says when the listed commits are landing commits, and gives the output and exit codes:
   ```bash
-  node "$(git rev-parse --show-toplevel)/tools/review-design/fix-history.mjs" <path>
+  node "$(git rev-parse --show-toplevel)/.agents/skills/review-design/scripts/fix-history.mjs" <path>
   ```
 - For a branch or a PR, also read its own commits. A later commit that rewrites an earlier commit in the same branch is fix history too:
   ```bash
