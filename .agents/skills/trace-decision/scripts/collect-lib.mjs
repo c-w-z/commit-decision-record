@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 
 const DEFAULT_MAX_REFERENCES = 30;
 
-export const HELP = `Usage: node .agents/skills/trace-decision/scripts/collect.mjs [--no-github] [--max-references <n>] <file> <start> <end>
+export const HELP = `Usage: node "<script>" [--no-github] [--max-references <n>] <file> <start> <end>
 
 Prints the commits that last changed lines <start> to <end> of <file>.
 It follows unchanged lines across files when Git detects a move.
@@ -29,6 +29,10 @@ messages. It does not follow references inside those sources.
 If gh cannot reach the GitHub repo of the current directory, for example because gh is not
 installed or not logged in, the script prints one "--- github: not read" line and reads only Git.
 
+Run the command in the target repo.
+
+  <script>              Resolve scripts/collect.mjs from the directory of this skill's SKILL.md.
+                        Use the absolute path.
   <file>                Path of the file, from the current directory.
   <start>               First line, 1 or more.
   <end>                 Last line, <start> or more.
@@ -63,7 +67,7 @@ Exit codes:
      The output keeps the evidence that the script read.
 
 Example:
-  node .agents/skills/trace-decision/scripts/collect.mjs .githooks/pre-push 3 32
+  node "<script>" --no-github README.md 1 1
 `;
 
 // Git gives this name to lines that are not committed.

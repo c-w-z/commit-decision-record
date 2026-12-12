@@ -2,15 +2,19 @@
 // Lists the commits on a first-parent line that changed a path, for step 1 of the review-design skill. See --help.
 import { spawnSync } from 'node:child_process';
 
-const HELP = `Usage: node .agents/skills/review-design/scripts/fix-history.mjs <path>
+const HELP = `Usage: node "<script>" <path>
 
 Prints each commit on the first-parent line of origin/HEAD, as of the last fetch, that changed
 <path>, newest first. These commits are the landing commits (see docs/design/GLOSSARY.md). If
 origin/HEAD is not set, the script reads the first-parent line of HEAD and does not check that a
 listed commit has landed. The script reads the line up to its root or a shallow boundary.
 
-  <path>  Path of a file or a folder, from the repo root. It can be a deleted path.
-  --help  Print this text.
+Run the command in the target repo.
+
+  <script>  Resolve scripts/fix-history.mjs from the directory of this skill's SKILL.md.
+            Use the absolute path.
+  <path>    Path of a file or a folder, from the repo root. It can be a deleted path.
+  --help    Print this text.
 
 Output:
   The first line "--- first-parent line: <ref>" names the ref that the script read.
@@ -34,7 +38,7 @@ Exit codes:
      remote, for example \`git fetch --unshallow origin\`.
 
 Example:
-  node .agents/skills/review-design/scripts/fix-history.mjs .agents/skills/review-design/SKILL.md
+  node "<script>" README.md
 `;
 
 function fail(message) {
