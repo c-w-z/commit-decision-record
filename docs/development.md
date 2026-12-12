@@ -141,7 +141,7 @@ gh api -X PUT "repos/{owner}/{repo}/rulesets/$id" --input .github/rulesets/main.
 git config core.hooksPath .githooks
 ```
 
-If the maintainer must push directly to `main`, set these options in their clone. The hook still blocks a push that deletes or rewrites `main`. It also blocks a push to `main` of a commit whose message has no line that starts with `## `. The options go only into the local `.git/config`:
+If the maintainer must push directly to `main`, set these options in their clone. The hook still blocks a push that deletes or rewrites `main`. It also blocks a push that adds to the first-parent line of `main` a commit whose message has no line that starts with `## `. This check needs Git 2.38 or later. The options go only into the local `.git/config`:
 
 ```sh
 git config --bool workflow.allowMainPush true

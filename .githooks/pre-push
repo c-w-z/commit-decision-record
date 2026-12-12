@@ -42,11 +42,19 @@ do
     # Each new commit on the first-parent line of main has a "## " section line (see Message format
     # in CONTRIBUTING.md). When git commit opens an editor, its default cleanup removes every line
     # that starts with "#", so a message without such a line can have lost its sections.
-    # A commit is new on main unless it is on main of a remote, also when a feature branch has it.
+    # A commit is new unless it is already on the first-parent line of main on a remote. A commit
+    # that a feature branch or the second parent of a merge has is new.
     if is_zero "$remote_sha"; then
-        commits=$(git rev-list --first-parent "$local_sha" --not --glob='refs/remotes/*/main')
+        exclude="--glob=refs/remotes/*/main"
     else
-        commits=$(git rev-list --first-parent "$remote_sha..$local_sha")
+        exclude="$remote_sha"
+    fi
+    if ! commits=$(git rev-list --first-parent "$local_sha" --exclude-first-parent-only --not "$exclude"); then
+        echo ""
+        echo "ERROR: git rev-list failed, so the hook cannot find the new commits on main."
+        echo "The hook needs Git 2.38 or later."
+        echo ""
+        exit 1
     fi
     for commit in $commits; do
         if ! git log -1 --format=%B "$commit" | grep -q '^## '; then
