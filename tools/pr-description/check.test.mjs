@@ -45,6 +45,10 @@ test('a body whose headings an editor removed fails', () => {
   assert.equal(result.status, 1, result.stdout);
 });
 
+test('a Summary heading of another level fails', () => {
+  for (const mark of ['#', '###']) assert.equal(check(`${mark} Summary\n\n- Adds the check.`).status, 1, mark);
+});
+
 test('text after the Summary section does not count', () => {
   const result = check('## Summary\n\n## Breaking change\n\nThe check fails more bodies.');
   assert.equal(result.status, 1, result.stdout);

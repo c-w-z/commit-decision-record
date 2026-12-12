@@ -1,6 +1,6 @@
 const HELP = `Usage: PR_BODY=<body> node tools/pr-description/check.mjs
 
-Checks that a PR body is not empty: its "Summary" heading section has text. With the merge setting
+Checks that a PR body is not empty: its "## Summary" section has text. With the merge setting
 PR_BODY, the body becomes the message of the commit that goes into the base branch.
 
 Input: the PR body in the environment variable PR_BODY. The script takes no arguments.
@@ -12,8 +12,8 @@ gh stack submit adds do not count. So the PR template alone, a body whose headin
 removed, and an empty Summary section before the gh stack footer fail.
 
 Exit codes:
-  0  The Summary section has text.
-  1  The body has no Summary section with text.
+  0  The "## Summary" section has text.
+  1  The body has no "## Summary" section with text.
   2  Wrong input: PR_BODY is not set, or an argument other than --help.
 `;
 
@@ -44,17 +44,16 @@ const lines = body
   .split('\n');
 const onlyIssues = /^\s*(?:[A-Za-z]+\s+)?#\d*(?:\s*,\s*#\d+)*\s*$/;
 const summary = [];
-// The heading level of the open Summary section, or 0 outside it.
-let level = 0;
+// True inside the "## Summary" section. A heading of level 1 or 2 ends it.
+let inSummary = false;
 for (const line of lines) {
   const heading = /^ {0,3}(#{1,6})(?:\s+(.*?))?(?:\s+#+)?\s*$/.exec(line);
   if (heading) {
     const depth = heading[1].length;
-    if (depth <= level) level = 0;
-    if (level === 0 && /^summary$/i.test(heading[2] ?? '')) level = depth;
+    if (depth <= 2) inSummary = depth === 2 && /^summary$/i.test(heading[2] ?? '');
     continue;
   }
-  if (level > 0) summary.push(line);
+  if (inSummary) summary.push(line);
 }
 
 if (summary.every((line) => line.trim() === '' || onlyIssues.test(line))) {
