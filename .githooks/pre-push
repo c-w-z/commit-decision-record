@@ -38,6 +38,34 @@ do
         echo ""
         exit 1
     fi
+
+    # Each new commit on the first-parent line of main has a "## " section line (see Message format
+    # in CONTRIBUTING.md). When git commit opens an editor, its default cleanup removes every line
+    # that starts with "#", so a message without such a line can have lost its sections.
+    # A commit is new unless it is already on the first-parent line of main on a remote. A commit
+    # that a feature branch or the second parent of a merge has is new.
+    if is_zero "$remote_sha"; then
+        exclude="--glob=refs/remotes/*/main"
+    else
+        exclude="$remote_sha"
+    fi
+    if ! commits=$(git rev-list --first-parent "$local_sha" --exclude-first-parent-only --not "$exclude"); then
+        echo ""
+        echo "ERROR: git rev-list failed, so the hook cannot find the new commits on main."
+        echo "The hook needs Git 2.38 or later."
+        echo ""
+        exit 1
+    fi
+    for commit in $commits; do
+        if ! git log -1 --format=%B "$commit" | grep -q '^## '; then
+            echo ""
+            echo "ERROR: The message of commit $(git rev-parse --short "$commit") has no line that starts with \"## \"."
+            echo "Write the message as Message format in CONTRIBUTING.md says."
+            echo "If git commit removed the sections, run git config commit.cleanup scissors and write the message again."
+            echo ""
+            exit 1
+        fi
+    done
 done
 
 exit 0

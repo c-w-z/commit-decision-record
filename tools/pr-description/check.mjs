@@ -1,18 +1,19 @@
 const HELP = `Usage: PR_BODY=<body> node tools/pr-description/check.mjs
 
-Checks that a PR body gives the reason of the PR. With the merge setting PR_BODY, the body
-becomes the message of the commit that goes into the base branch.
+Checks that a PR body is not empty: its "## Summary" section has text. With the merge setting
+PR_BODY, the body becomes the message of the commit that goes into the base branch.
 
 Input: the PR body in the environment variable PR_BODY. The script takes no arguments.
 Example, with pr set to the PR number:
   body="$(gh pr view "$pr" --json body --jq .body)" && PR_BODY="$body" node tools/pr-description/check.mjs
 
-The body gives a reason if it has a "Why" heading section with text, or a "Why:" line with text.
-HTML comments and lines that only name issues, for example "Closes #12", do not count.
+HTML comments, lines that only name issues, for example "Closes #12", and the footer that
+gh stack submit adds do not count. So the PR template alone, a body whose headings an editor
+removed, and an empty Summary section before the gh stack footer fail.
 
 Exit codes:
-  0  The body gives a reason.
-  1  The body gives no reason.
+  0  The "## Summary" section has text.
+  1  The body has no "## Summary" section with text.
   2  Wrong input: PR_BODY is not set, or an argument other than --help.
 `;
 
@@ -32,35 +33,34 @@ if (body === undefined) {
   process.exit(2);
 }
 
-// The reason is the text of a "Why" heading section, or of a "Why:" line in Message format, which
-// `gh pr create --fill` copies from a commit. HTML comments and lines that only name issues do not
-// count, so the PR template alone gives no reason.
+// HTML comments, lines that only name issues and the gh stack footer do not count, so the PR
+// template alone fails. gh stack submit adds the footer at the end, after a "---" line when the
+// body has text.
+const ghStackFooter = /(?:^|\n+ {0,3}-{3,}[ \t]*\n+)<sub>Stack created with [^\n]*<\/sub>\s*$/;
 const lines = body
   .replace(/\r\n?/g, '\n')
+  .replace(ghStackFooter, '')
   .replace(/<!--[\s\S]*?-->/g, '')
   .split('\n');
 const onlyIssues = /^\s*(?:[A-Za-z]+\s+)?#\d*(?:\s*,\s*#\d+)*\s*$/;
-const reason = [];
-// The heading level of the open Why section, or 0 outside it.
-let level = 0;
+const summary = [];
+// True inside the "## Summary" section. A heading of level 1 or 2 ends it.
+let inSummary = false;
 for (const line of lines) {
   const heading = /^ {0,3}(#{1,6})(?:\s+(.*?))?(?:\s+#+)?\s*$/.exec(line);
   if (heading) {
     const depth = heading[1].length;
-    if (depth <= level) level = 0;
-    if (level === 0 && /^why$/i.test(heading[2] ?? '')) level = depth;
+    if (depth <= 2) inSummary = depth === 2 && /^summary$/i.test(heading[2] ?? '');
     continue;
   }
-  const field = /^\s*Why:\s*(.*)$/i.exec(line);
-  if (level > 0) reason.push(line);
-  else if (field) reason.push(field[1]);
+  if (inSummary) summary.push(line);
 }
 
-if (reason.every((line) => line.trim() === '' || onlyIssues.test(line))) {
+if (summary.every((line) => line.trim() === '' || onlyIssues.test(line))) {
   console.log(
-    '::error::The PR body gives no reason. Write it in the "## Why" section, or in a "Why:" line. ' +
+    '::error::The PR body has no "## Summary" section with text. ' +
       'HTML comments and lines that only name issues, for example "Closes #12", do not count.',
   );
   process.exit(1);
 }
-console.log('The PR body gives a reason.');
+console.log('The Summary section of the PR body has text.');

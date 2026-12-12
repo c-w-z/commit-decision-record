@@ -14,46 +14,57 @@ function check(body, args = []) {
   return spawnSync(process.execPath, [script, ...args], { env, encoding: 'utf8' });
 }
 
-// The PR template with a reason after its Why heading.
-function withReason(reason) {
-  return template.replace(/^## Why\r?\n/m, `## Why\n\n${reason}\n`);
+// The PR template with text after its Summary heading.
+function withSummary(text) {
+  return template.replace(/^## Summary\r?\n/m, `## Summary\n\n${text}\n`);
 }
 
-test('the PR template with no text gives no reason', () => {
+test('the PR template with no text fails', () => {
   const result = check(template);
   assert.equal(result.status, 1, result.stdout);
-  assert.match(result.stdout, /^::error::The PR body gives no reason\./m);
+  assert.match(result.stdout, /^::error::The PR body has no "## Summary" section with text\./m);
 });
 
-test('a Why section with text gives a reason', () => {
-  const result = check(withReason('The check fails on an empty body.'));
+test('a Summary section with text passes, also with no text under Why', () => {
+  const result = check(withSummary('- Adds the check.'));
   assert.equal(result.status, 0, result.stdout);
 });
 
-test('a Why section with only an issue line gives no reason', () => {
-  const result = check(template.replace(/^Closes #.*$/m, 'Closes #58'));
+test('a Why section with text and an empty Summary section fail', () => {
+  const result = check(template.replace(/^## Why\r?\n/m, '## Why\n\nThe body becomes the commit message.\n'));
   assert.equal(result.status, 1, result.stdout);
 });
 
-test('a Why: line in Message format gives a reason', () => {
-  const result = check('Add the check\n\nWhy: The body becomes the commit message.\nCost: One more CI job');
-  assert.equal(result.status, 0, result.stdout);
-});
-
-test('text after the Why section does not count', () => {
-  const result = check('## Why\n\nCloses #58\n\n## Summary\n\nAdds the check.');
+test('a Summary section with only an issue line fails', () => {
+  const result = check('## Summary\n\nCloses #58');
   assert.equal(result.status, 1, result.stdout);
 });
 
-test('a body with CRLF line ends gives a reason', () => {
-  const result = check(withReason('The check fails on an empty body.').replace(/\r?\n/g, '\r\n'));
+test('a body whose headings an editor removed fails', () => {
+  const result = check('The body becomes the commit message.\n\n- Adds the check.');
+  assert.equal(result.status, 1, result.stdout);
+});
+
+test('a Summary heading of another level fails', () => {
+  for (const mark of ['#', '###']) assert.equal(check(`${mark} Summary\n\n- Adds the check.`).status, 1, mark);
+});
+
+test('text after the Summary section does not count', () => {
+  const result = check('## Summary\n\n## Breaking change\n\nThe check fails more bodies.');
+  assert.equal(result.status, 1, result.stdout);
+});
+
+test('a body with CRLF line ends passes', () => {
+  const result = check(withSummary('- Adds the check.').replace(/\r?\n/g, '\r\n'));
   assert.equal(result.status, 0, result.stdout);
 });
 
-test('an empty body and the default body of gh stack give no reason', () => {
-  const stack =
+test('the gh stack footer does not count as Summary text', () => {
+  const footer =
     '<sub>Stack created with <a href="https://github.com/github/gh-stack">GitHub Stacks CLI</a> • <a href="https://gh.io/stacks-feedback">Give Feedback 💬</a></sub>';
-  for (const body of ['', stack]) assert.equal(check(body).status, 1, body);
+  const withWhy = template.replace(/^## Why\r?\n/m, '## Why\n\nThe body becomes the commit message.\n');
+  for (const body of ['', footer, `${withWhy}\n\n---\n\n${footer}`]) assert.equal(check(body).status, 1, body);
+  assert.equal(check(`${withSummary('- Adds the check.')}\n\n---\n\n${footer}`).status, 0);
 });
 
 test('a missing PR_BODY is an error', () => {
@@ -66,7 +77,7 @@ test('--help prints the usage, and another argument is an error', () => {
   const help = check(undefined, ['--help']);
   assert.equal(help.status, 0);
   assert.match(help.stdout, /^Usage: PR_BODY=/);
-  const wrong = check('Why: reason', ['--body', 'x']);
+  const wrong = check('## Summary\n\n- Adds the check.', ['--body', 'x']);
   assert.equal(wrong.status, 2);
   assert.match(wrong.stderr, /Unknown argument/);
 });

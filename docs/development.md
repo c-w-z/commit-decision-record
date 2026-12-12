@@ -51,7 +51,7 @@ When a job fails, reproduce and fix it on your computer:
 - `markdown-links`: A relative link points to a missing file, or an anchor matches no heading. Run the link check below, and fix the links that it shows.
 - `trace-decision-tool`: A test of `tools/trace-decision/` fails on one OS. The failed `trace-decision-tool-os` job names the OS. Run the tests below, and fix the script or the test.
 - `review-design-tool`: A test of `tools/review-design/` fails on one OS. The failed `review-design-tool-os` job names the OS. Run the tests below, and fix the script or the test.
-- `pr-description`: The PR body gives no reason, or a test of `tools/pr-description/` fails. To check a PR body on your computer, set `pr` to the PR number and run `body="$(gh pr view "$pr" --json body --jq .body)" && PR_BODY="$body" node tools/pr-description/check.mjs`. The `&&` stops the check if `gh` fails. Its `--help` text gives the rule. A test can fail after a change to `.github/pull_request_template.md`, because a test reads the template. Run the tests below, and fix the template, the script or the test.
+- `pr-description`: The PR body has no `## Summary` section with text, or a test of `tools/pr-description/` fails. To check a PR body on your computer, set `pr` to the PR number and run `body="$(gh pr view "$pr" --json body --jq .body)" && PR_BODY="$body" node tools/pr-description/check.mjs`. The `&&` stops the check if `gh` fails. Its `--help` text gives the rule. A test can fail after a change to `.github/pull_request_template.md`, because a test reads the template. Run the tests below, and fix the template, the script or the test.
 
 The link check tool is in `tools/markdown-links/`. To run it on your computer, install [Node.js](https://nodejs.org/). Then run:
 
@@ -141,8 +141,11 @@ gh api -X PUT "repos/{owner}/{repo}/rulesets/$id" --input .github/rulesets/main.
 git config core.hooksPath .githooks
 ```
 
-If the maintainer must push directly to `main`, set this option in their clone. The hook still blocks a push that deletes or rewrites `main`. The option goes only into the local `.git/config`:
+If the maintainer must push directly to `main`, set these options in their clone. The hook still blocks a push that deletes or rewrites `main`. It also blocks a push that adds to the first-parent line of `main` a commit whose message has no line that starts with `## `. This check needs Git 2.38 or later. The options go only into the local `.git/config`:
 
 ```sh
 git config --bool workflow.allowMainPush true
+git config commit.cleanup scissors
 ```
+
+When `git commit` opens an editor, its default cleanup removes every line that starts with `#`, and so the `##` sections of [Message format](../CONTRIBUTING.md#message-format). With `scissors`, it removes only the text below the scissors line that Git adds.
