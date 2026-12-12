@@ -72,7 +72,7 @@ Only the maintainer can decide to change a design goal. If a doc and the code do
 
 - **Current state only**: Write the current decisions, reasons and evidence. Do not write how they changed, for example "removed", "changed to", "no longer" or "originally". Old content in a doc goes into the context of AI assistants. Git holds the history.
 - **Rejected options**: Keep only options that somebody can still propose under the current conditions, with the reason. Delete options that are no longer relevant.
-- **Scope of reasons**: In a rule that the template gives to other projects, state the conditions that limit a reason. Omit a reason that applies only to the template repository.
+- **Scope of reasons**: State the conditions that limit a reason. Do not use a reason that applies to only one project to justify a rule for several projects.
 - **Evidence**: For a measurement or a check, give the environment, the method and the numbers. Put them next to the decision.
 - **Names**: Design docs can name folders, projects and files to show where a structure is. Add a term to the [glossary](design/GLOSSARY.md) when two or more files use it with one meaning that differs from plain English or that picks one of several words. Put it in the section of the terms that it is near to, after the terms that its meaning uses. Define a term that only one file uses in that file. When a second file starts to use it, move the definition to the glossary. Write each term as the glossary or its file gives it.
 - **Commands**:
