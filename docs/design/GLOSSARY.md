@@ -1,6 +1,6 @@
 # Glossary
 
-Terms that readers need at more than one entry point, and their names in code. Names in [Writing style in docs/doc-rules.md](../doc-rules.md#writing-style) says where to define each term.
+Definitions of shared terms and their names in code. See Names in [Writing style](../doc-rules.md#writing-style) for where to define a term.
 
 <!-- TEMPLATE: Keep the sections of the template. Add a section for the terms of the project after them. -->
 

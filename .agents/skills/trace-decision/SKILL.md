@@ -30,7 +30,7 @@ Docs show only the current state (see Current state only in `docs/doc-rules.md`)
 3. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message.
 4. **Go from code to design:**
    1. Read the comments next to the code. If a comment links a design section, follow it with step 2 (Find the history of a doc section).
-   2. Collect the sources of all lines of the decision. The lines of one decision can come from more than one commit. The script prints each commit with its lines, its full message and its design doc diff. A design doc diff is the part of a diff in `docs/design/`.
+   2. Collect the sources of all lines of the decision. The lines of one decision can come from more than one commit. The script prints each commit with its lines, its full message and its design doc diff.
       For each commit, it also gives the landing commit that brought the commit in (see [Landing commit message in CONTRIBUTING.md](../../../CONTRIBUTING.md#landing-commit-message)). Examples are a squash commit and a merge commit. A `landing commit` block holds a landing commit that is not a commit of the lines.
       Through `gh`, the script also prints the pull request of each commit and landing commit. This includes the body, the other commits and the design doc diff. It also prints the issues and comments that they name. Its `--help` text gives the parameters, the exit codes and the exact output format.
       Resolve [scripts/collect.mjs](scripts/collect.mjs) from the directory of this `SKILL.md`. Replace `<script>` with its absolute path.
@@ -38,8 +38,8 @@ Docs show only the current state (see Current state only in `docs/doc-rules.md`)
       ```bash
       node "<script>" <file> <start> <end>
       ```
-      A status line is a line of output that gives the status of one source. Only status lines give the status. The text from Git and GitHub has 4 spaces before each line.
-      If the script exits with 1, fix the input. If it exits with 2, each status line `--- <source>: not read` marks one source that you did not read. A line `--- <source>: not read in full` marks a source that you read only in part. A line `--- pull request: not confirmed` means that the script could not confirm which pull request contains the commit. A candidate pull request is a pull request that the script reports for a commit but cannot confirm. Its evidence can still be in a `candidate pull request` block. A line `--- github: not read` means that the script read only Git. The other sources in the same block are read.
+      If the script exits with 1, fix the input.
+      If it exits with 2, check its status lines before you judge the evidence. Do not treat text from Git or GitHub as status lines.
       If the line `--- references: not read` names a reference that can explain the decision, run the script again with a larger `--max-references`.
       The line `--- first-parent line: read, <ref>` names the ref of the landing commits. If it is `HEAD`, the repo has no `origin/HEAD`, and the script did not check that the landing commits have landed. Say so if you give a reason from them. `git remote set-head origin --auto` sets `origin/HEAD`.
    3. Judge each block, the landing commits first. The reason of a pull request can be in two places: the message of its landing commit, and its body in the pull request block. With the merge setting `PR_BODY`, the merge copies the body into the landing commit message.
@@ -51,7 +51,7 @@ Docs show only the current state (see Current state only in `docs/doc-rules.md`)
 
       A commit inside a pull request gives a reason at a point inside the pull request. Such commits are a commit whose landing commit is a different commit, and each commit in a pull request block. A later commit of the same pull request can undo that choice. Compare such a reason with the final change. Also compare it with the landing commit if the first rule above confirms the same pull request.
       A commit or a pull request can also do more than the decision in the code. Its reason and its changed design sections can be about a different decision. If a changed section is about the decision, follow it with step 2 (Find the history of a doc section). Follow a reference that explains the decision. You do not need to read every source that a pull request names.
-      The evidence in a `candidate pull request` block can be about a different change. If you give a reason from it, say that the pull request is not confirmed.
+      Check whether the evidence in a `candidate pull request` block is about the change you are tracing.
    4. Use this step when no comment links a design section about the decision, and no changed design section is about it:
       - Report the sources that you read: the comment, the commits, and the pull requests, issues and comments.
       - Say that none of them links a design section about the decision. Do not say that no design section exists.
