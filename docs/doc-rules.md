@@ -19,7 +19,7 @@ Each fact has one source. Put the source where a change to the fact always touch
 |---|---|---|---|---|
 | Design goals | [Design goals](design/goals.md) | All | The goals that many rules, steps and settings serve, and that no change can break | The rules, steps and settings that give a goal, how they are enforced, details of mechanisms |
 | Design | `docs/design/` | Contributors | Mechanisms, decisions, current reasons, accepted costs, rejected options | Methods, fields, call sequences |
-| Glossary | [Glossary](design/GLOSSARY.md) | All | Terms that two or more files use, their code names, and in one sentence what each term is | Cases, exceptions and mechanisms: point to the file that gives them |
+| Glossary | [Glossary](design/GLOSSARY.md) | All | Shared terms (see [Names](#writing-style)), their code names, and in one sentence what each term is | Cases, exceptions and mechanisms: point to the file that gives them |
 | Usage | `README.md` | Users | — | Architecture, development process |
 | Development | `docs/development.md` | Contributors and AI | What a contributor must do by hand: complete commands to build, run and check, the folder map, how to reproduce and fix a failed CI job, the branch protection setup | Design reasons, content that a config file or script already gives, behavior that tools handle automatically |
 | Parameters | The `--help` text of programs and scripts | Contributors and AI | What each parameter does, its default value, examples | — |
@@ -74,7 +74,11 @@ Only the maintainer can decide to change a design goal. If a doc and the code do
 - **Rejected options**: Keep only options that somebody can still propose under the current conditions, with the reason. Delete options that are no longer relevant.
 - **Scope of reasons**: State the conditions that limit a reason. Do not use a reason that applies to only one project to justify a rule for several projects.
 - **Evidence**: For a measurement or a check, give the environment, the method and the numbers. Put them next to the decision.
-- **Names**: Design docs can name folders, projects and files to show where a structure is. Add a term to the [glossary](design/GLOSSARY.md) when two or more files use it with one meaning that differs from plain English or that picks one of several words. Put it in the section of the terms that it is near to, after the terms that its meaning uses. Define a term that only one file uses in that file. When a second file starts to use it, move the definition to the glossary. Write each term as the glossary or its file gives it.
+- **Names**: Design docs can name folders, projects and files to show where a structure is.
+  - Define a term with a meaning that differs from plain English. Also define a term that you choose from several terms for the same thing.
+  - Put the definition where readers start the work that uses the term. A standalone file and a skill each have their own entry point. The files in a skill directory share the skill's entry point.
+  - Use the [glossary](design/GLOSSARY.md) when readers at more than one entry point need the same definition. Put the term with related terms, after the terms that its definition uses.
+  - Write each term as its definition gives it.
 - **Commands**:
   - Do not write a local path of any person.
   - In a doc for people, give complete commands that a reader can copy and run. Put other paths in a variable first. Use the variable in the commands after it.
