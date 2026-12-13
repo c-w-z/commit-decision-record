@@ -3,7 +3,7 @@
 A GitHub template repository for projects that people and AI coding agents build together. The docs show only the current decisions. The reason for each decision is in the commit that makes it.
 
 > [!WARNING]
-> This template is new and changes often. A change can remove or replace a rule, a check or a setup step. A repo that you make from the template does not get later changes ([#18](https://github.com/c-w-z/commit-decision-record/issues/18)). Note the commit that you copied. Before you take a later change, read the PRs that have `!` after the type in the title, for example `docs!:`.
+> This template is new and changes often. A change can remove or replace a rule, a check or a setup step. A repo that you make from the template does not get later changes ([#18](https://github.com/c-w-z/commit-decision-record/issues/18)). Record the commit that you copied in `.template-source` (see [Quick start](#quick-start)). Before you take a later change, read the PRs that have `!` after the type in the title, for example `docs!:`.
 
 If you like this template, please give it a ⭐. Stars show me that it is useful, and help others find it.
 
@@ -78,6 +78,17 @@ Use ADRs if people must read the decisions without Git, for example on a website
    | `{{REPO}}` | The repository name |
    | `{{BUILD_COMMAND}}` | The command that builds the project |
    | `{{TEST_COMMAND}}` | The command that runs the tests |
+   | `{{TEMPLATE_COMMIT}}` | The full hash of the template commit that the repository is based on, in `.template-source` |
+
+   The first commit of a repository from **Use this template** has the same files as one template commit. To print the hash of that template commit, run:
+
+   ```sh
+   git fetch https://github.com/c-w-z/commit-decision-record.git main
+   root_tree=$(git rev-parse "$(git rev-list --max-parents=0 HEAD)^{tree}")
+   git log --format='%H %T' FETCH_HEAD | awk -v tree="$root_tree" '$2 == tree { print $1; exit }'
+   ```
+
+   If you copied the files in another way, use the hash of the template commit that you copied.
 
    To find the places that remain, run:
 
@@ -130,3 +141,4 @@ The template gives:
 - `.agents/skills/`: procedures for AI assistants (commit, PR, reviews, decision history).
 - `.github/`: issue templates, the PR template, the CI workflow and an optional check of the PR body (`pr-description.yml`).
 - `.github/rulesets/main.json` and `.githooks/pre-push`: two methods to protect `main`. A project keeps one of them.
+- `.template-source`: the template commit that the repository is based on.

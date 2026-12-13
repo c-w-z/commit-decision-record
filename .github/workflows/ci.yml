@@ -55,7 +55,7 @@ jobs:
           code=false; docs=false; tools=false; review_design=false
           # Files that the build and the tests do not read. A file type that is not listed counts as code.
           # TEMPLATE: Add the paths of your project that the build and the tests do not read.
-          noncode='\.md$|^\.github/ISSUE_TEMPLATE/|^\.github/rulesets/|^\.agents/skills/(trace-decision|review-design)/scripts/|^docs/|^tools/markdown-links/|^tools/pr-description/|^\.githooks/|^\.gitignore$|^LICENSE$'
+          noncode='\.md$|^\.github/ISSUE_TEMPLATE/|^\.github/rulesets/|^\.agents/skills/(trace-decision|review-design)/scripts/|^docs/|^tools/markdown-links/|^tools/pr-description/|^\.githooks/|^\.gitignore$|^LICENSE$|^\.template-source$'
           if printf '%s' "$changed" | grep -qvE "$noncode"; then code=true; fi
           if printf '%s' "$changed" | grep -qE '\.md$|^tools/markdown-links/|^\.github/workflows/' || [ -n "$removed" ]; then docs=true; fi
           if printf '%s' "$changed" | grep -qE '^\.agents/skills/trace-decision/scripts/|^\.github/workflows/'; then tools=true; fi
