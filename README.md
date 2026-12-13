@@ -85,7 +85,7 @@ Use ADRs if people must read the decisions without Git, for example on a website
    ```sh
    git fetch https://github.com/c-w-z/commit-decision-record.git main
    root_tree=$(git rev-parse "$(git rev-list --max-parents=0 HEAD)^{tree}")
-   git log --format='%H %T' FETCH_HEAD | awk -v tree="$root_tree" '$2 == tree { print $1; exit }'
+   git log --first-parent --format='%H %T' FETCH_HEAD | awk -v tree="$root_tree" '$2 == tree { print $1; exit }'
    ```
 
    If you copied the files in another way, use the hash of the template commit that you copied.
