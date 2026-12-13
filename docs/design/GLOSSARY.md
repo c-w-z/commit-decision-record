@@ -1,6 +1,6 @@
 # Glossary
 
-Terms that two or more files use with one meaning, and their names in code. Names in [Writing style in docs/doc-rules.md](../doc-rules.md#writing-style) says which terms go here.
+Terms that readers need at more than one entry point, and their names in code. Names in [Writing style in docs/doc-rules.md](../doc-rules.md#writing-style) says where to define each term.
 
 <!-- TEMPLATE: Keep the sections of the template. Add a section for the terms of the project after them. -->
 
@@ -40,11 +40,3 @@ Terms that two or more files use with one meaning, and their names in code. Name
 |---|---|---|
 | Act on | — | A group of findings that the author must fix before the change merges. |
 | Consider | — | A group of findings whose fix the user decides on. |
-
-## Output of trace-decision
-
-| Term | Code name | Meaning |
-|---|---|---|
-| status line | `status` | A line in the output of `.agents/skills/trace-decision/scripts/collect.mjs` that gives the status of one source. The `--help` of the script gives its format and the statuses. |
-| candidate pull request | — | A pull request that `.agents/skills/trace-decision/scripts/collect.mjs` reports for a commit but could not confirm. |
-| design doc diff | — | The part of a diff in `docs/design/`, which `.agents/skills/trace-decision/scripts/collect.mjs` prints. |
