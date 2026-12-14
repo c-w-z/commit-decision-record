@@ -373,6 +373,46 @@ test('prints the "## Breaking change" section of each landing commit with "!" af
   assert.doesNotMatch(breaking, /A reason|A summary|Not breaking/);
 });
 
+test('with log.showSignature, the report still prints the "## Breaking change" section of a signed commit', () => {
+  const template = makeTemplate();
+  const project = makeProject(template);
+  setup(project, gitIn(template, 'rev-parse', 'HEAD'));
+  const key = join(template, '..', `${template.split(/[\\/]/).pop()}-key`);
+  temps.push(key, `${key}.pub`);
+  execFileSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-f', key]);
+  write(template, 'docs/b.md', 'b changed\n');
+  gitIn(template, 'add', '-A');
+  gitIn(template, '-c', 'gpg.format=ssh', '-c', `user.signingkey=${key}`, 'commit', '-q', '-S', '-m',
+    'feat!: rename the label\n\n## Breaking change\n\nRename the label in the settings.\n');
+  gitIn(project, 'config', 'log.showSignature', 'true');
+
+  const result = run(project, fetch(project, template));
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /feat!: rename the label\n {4}Rename the label in the settings\.\n/);
+});
+
+test('an untracked file that Git ignores at a path that the update writes stops the script, and the file stays', () => {
+  const template = makeTemplate();
+  const project = makeProject(template);
+  setup(project, gitIn(template, 'rev-parse', 'HEAD'), () => {
+    gitIn(project, 'rm', '-q', '--cached', '.template-source');
+    write(project, '.gitignore', '.template-source\nlocal.env\n');
+  });
+  write(project, 'local.env', 'secret of the project\n');
+  write(template, 'local.env', 'template\n');
+  commit(template, 'feat: add local.env');
+
+  const result = run(project, fetch(project, template));
+
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stderr, /Untracked files are at paths that the update writes: [^\n]*\.template-source/);
+  assert.match(result.stderr, /Untracked files are at paths that the update writes: [^\n]*local\.env/);
+  assert.equal(read(project, 'local.env'), 'secret of the project\n');
+  assert.match(read(project, '.template-source'), /\[path "README\.md"\]/);
+  assert.equal(gitIn(project, 'status', '--porcelain'), '');
+});
+
 test('--help prints the usage, and wrong input is an error', () => {
   const template = makeTemplate();
   const project = makeProject(template);

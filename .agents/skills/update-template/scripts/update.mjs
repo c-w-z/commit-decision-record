@@ -2,7 +2,7 @@
 // Merges the template changes since the recorded template commit into the repository. See --help.
 // The README of the template runs this file from a fetched template commit, so it imports no other file of the template.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -23,7 +23,8 @@ Merges the template changes from the base commit to <latest> into the files of t
 The script changes the working tree and the index. It does not commit.
 
 Run the command in the repository that came from the template. Tracked files must have no
-changes in the working tree or the index. The script needs Git 2.40 or later.
+changes in the working tree or the index. No untracked file, also no file that Git ignores, can
+be at a path that the update writes. The script needs Git 2.40 or later.
 
   <script>          The path of this file.
   <latest>          The template commit to update to, for example FETCH_HEAD after
@@ -170,6 +171,10 @@ function pathSections(config, label) {
   return sections;
 }
 
+const onDisk = (path) => lstatSync(path, { throwIfNoEntry: false }) !== undefined;
+const isFile = (path) => lstatSync(path, { throwIfNoEntry: false })?.isDirectory() === false;
+const parents = (path) => [...path.matchAll(/\//g)].map((match) => path.slice(0, match.index));
+
 const ruleText = (rule) => (rule ? (rule.skip ? 'skip = true' : `local = ${rule.local}`) : undefined);
 
 // A three-way merge of the [path] sections, one section at a time. A section that the repository did not change
@@ -226,7 +231,7 @@ const sameFile = (a, b) => a.mode === b.mode && a.oid === b.oid;
 function findBaseFromFirstCommit(latest) {
   const first = git(['rev-list', '--first-parent', '--max-parents=0', 'HEAD']).trim();
   const tree = git(['rev-parse', `${first}^{tree}`]).trim();
-  for (const line of git(['log', '--first-parent', '--format=%H %T', latest]).split('\n')) {
+  for (const line of git(['log', '--first-parent', '--no-show-signature', '--format=%H %T', latest]).split('\n')) {
     const [hash, commitTree] = line.split(' ');
     if (commitTree === tree) return hash;
   }
@@ -304,7 +309,9 @@ function parseMergeTree(output) {
 
 function breakingChanges(base, latest) {
   const result = [];
-  const parts = git(['log', '--first-parent', '--reverse', '--format=%h %s%x00%B%x00', `${base}..${latest}`]).split('\0');
+  // With log.showSignature, Git writes the signature check before each record.
+  const parts = git(['log', '--first-parent', '--reverse', '--no-show-signature', '--format=%h %s%x00%B%x00', `${base}..${latest}`])
+    .split('\0');
   for (let i = 0; i + 1 < parts.length; i += 2) {
     const head = parts[i].replace(/^\n/, '');
     const subject = head.slice(head.indexOf(' ') + 1);
@@ -474,6 +481,18 @@ function update({ base: baseArg, latest: latestArg }) {
       .filter((path) => path !== '' && changes.get(path) !== null);
     if (deleted.length > 0) {
       throw new Failure(`The merge would delete files that it does not report: ${deleted.join(', ')}. The script changed nothing.`);
+    }
+    // read-tree -u overwrites an untracked file that Git ignores, so the script checks the paths that it writes.
+    const tracked = (path) => headFiles.has(path) || (path === RECORD && recordInHead);
+    const untracked = [...record]
+      .filter(([path, file]) => file !== null && !tracked(path))
+      .flatMap(([path]) => [path, ...parents(path).filter((parent) => !tracked(parent) && isFile(parent))])
+      .filter((path, index, all) => onDisk(path) && all.indexOf(path) === index);
+    if (untracked.length > 0) {
+      throw new Failure(
+        `Untracked files are at paths that the update writes: ${untracked.join(', ')}. ` +
+          'Move them, then run the script again. The script changed nothing.',
+      );
     }
     git(['read-tree', '-m', '-u', 'HEAD', target]);
   } finally {
