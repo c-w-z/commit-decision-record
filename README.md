@@ -93,7 +93,7 @@ Use ADRs if people must read the decisions without Git, for example on a website
    To find the places that remain, run:
 
    ```sh
-   git grep -n -e '{{' -e 'TEMPLATE:' -- ':!README.md'
+   git grep -n --untracked -e '{{' -e 'TEMPLATE:' -- ':!README.md'
    ```
 
 3. Do the other setup steps.
@@ -130,9 +130,9 @@ Use ADRs if people must read the decisions without Git, for example on a website
 
 ## Add to an existing repository
 
-Do these steps in the root of the existing repository. Then do Quick start steps 2 and 3.
+Do these steps in the root of the existing repository. Then do Quick start steps 2 and 3. In step 3, skip the step that replaces this README: step 3 below keeps the README of the repository.
 
-Copy all files of one template commit. A later template update compares your files with that commit ([#18](https://github.com/c-w-z/commit-decision-record/issues/18)). A file that you leave out, or text that you reword, then shows as a difference, also where the template did not change.
+Copy all files of one template commit. The files refer to each other. For example, `AGENTS.md` sends readers to `docs/doc-rules.md` and to the skills, and the skills refer to sections of `CONTRIBUTING.md`.
 
 1. Clone the template, and print the hash of its commit:
 
@@ -163,7 +163,7 @@ Copy all files of one template commit. A later template update compares your fil
    - `.gitignore`, `.gitattributes` and `.editorconfig`: keep the file of the repository. Add the lines of the template file that it does not have.
    - Another file: use the template file. If the file of the repository has other content, stop. Ask the user which one to keep.
    - If a rule or a setting of the repository does not agree with the template, stop. Ask the user which one to keep.
-4. Do not change the wording of the template text. Change only the placeholders and the `TEMPLATE:` sections, and the text that a setup step names. Write the rules of your project in the `TEMPLATE:` sections.
+4. Do not change the wording of the template text. Change only the placeholders and the `TEMPLATE:` sections, and the text that a setup step names. Write the rules of your project in the `TEMPLATE:` sections. A later template update merges the template changes into your files ([#18](https://github.com/c-w-z/commit-decision-record/issues/18)). Each line that you reword conflicts when the template changes it.
 
 ## Contents
 
