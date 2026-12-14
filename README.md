@@ -68,7 +68,7 @@ Use ADRs if people must read the decisions without Git, for example on a website
 
 ## Quick start
 
-1. On GitHub, click **Use this template** and make a new repository. Clone it.
+1. On GitHub, click **Use this template** and make a new repository. Clone it. To add the template to a repository that exists, do the steps in [Add to an existing repository](#add-to-an-existing-repository) instead.
 2. Replace each placeholder in the table. Then delete the `TEMPLATE:` comments after you fill their sections.
 
    | Placeholder | Value |
@@ -88,12 +88,12 @@ Use ADRs if people must read the decisions without Git, for example on a website
    git log --first-parent --format='%H %T' FETCH_HEAD | awk -v tree="$root_tree" '$2 == tree { print $1; exit }'
    ```
 
-   If you copied the files in another way, use the hash of the template commit that you copied.
+   If you added the template to an existing repository, use the hash that step 1 of [Add to an existing repository](#add-to-an-existing-repository) printed.
 
    To find the places that remain, run:
 
    ```sh
-   git grep -n -e '{{' -e 'TEMPLATE:' -- ':!README.md'
+   git grep -n --untracked -e '{{' -e 'TEMPLATE:' -- ':!README.md'
    ```
 
 3. Do the other setup steps.
@@ -124,9 +124,53 @@ Use ADRs if people must read the decisions without Git, for example on a website
    - For a public repository, enable **Private vulnerability reporting** in **Settings** → **Advanced Security**.
    - If the feature is unavailable, replace the reporting instructions in [`SECURITY.md`](SECURITY.md) with a private contact method.
 6. Replace this README with the usage docs of your project (see Where to write in [docs/doc-rules.md](docs/doc-rules.md)).
-7. Replace `LICENSE` if your project uses a different license or copyright holder.
+7. Replace `LICENSE` if your project uses a different license or copyright holder. Keep `THIRD_PARTY_NOTICES.md`. It holds the license of the files that came from the template.
 
 </details>
+
+## Add to an existing repository
+
+Do these steps in the root of the existing repository. Then do Quick start steps 2 and 3, with these changes:
+
+- If the repository had a `README.md` before step 2 below, skip the step that replaces this README. Step 3 below keeps the README of the repository.
+- Before you change a GitHub setting, for example the merge settings or the labels, compare it with the current setting of the repository. If they do not agree, stop. Ask the user which one to keep.
+
+Copy all files of one template commit. The files refer to each other. For example, `AGENTS.md` sends readers to `docs/doc-rules.md` and to the skills, and the skills refer to sections of `CONTRIBUTING.md`.
+
+1. Clone the template, and print the hash of its commit:
+
+   ```sh
+   template_dir=$(mktemp -d)
+   git clone https://github.com/c-w-z/commit-decision-record.git "$template_dir"
+   git -C "$template_dir" rev-parse HEAD
+   ```
+
+2. Copy each template file that the repository does not have. The loop prints the paths that the repository already has. It adds each executable template file, for example `.githooks/pre-push`, to Git with the executable mode. A plain `git add` on Windows stages mode `100644`, and Git on Linux then ignores the hook:
+
+   ```sh
+   git -C "$template_dir" ls-files -s | while read -r mode _ _ path; do
+     if [ -e "$path" ]; then
+       echo "exists: $path"
+     else
+       mkdir -p "$(dirname "$path")"
+       cp "$template_dir/$path" "$path"
+       if [ "$mode" = 100755 ]; then
+         git add "$path"
+         git update-index --chmod=+x "$path"
+       fi
+     fi
+   done
+   ```
+
+3. Merge each path that the loop printed:
+   - `README.md` and `LICENSE`: keep the file of the repository.
+   - `THIRD_PARTY_NOTICES.md`: keep the file of the repository. Add the section of the template file to it. This section holds the license of the files that came from the template.
+   - `.github/pull_request_template.md`: use the template file. The PR body becomes the landing commit message, so it must have the template format (see [Message format in CONTRIBUTING.md](CONTRIBUTING.md#message-format)).
+   - A template file with `TEMPLATE:` comments: use the template file. Move the content of the repository file into its `TEMPLATE:` sections. If some content fits no `TEMPLATE:` section, for example a `schedule` trigger in `.github/workflows/ci.yml`, stop. Ask the user where to keep it.
+   - `.gitignore`, `.gitattributes` and `.editorconfig`: keep the file of the repository. Add the lines of the template file that it does not have.
+   - Another file: use the template file. If the file of the repository has other content, stop. Ask the user which one to keep.
+   - If a rule or a setting of the repository does not agree with the template, stop. Ask the user which one to keep.
+4. Do not change the wording of the template text. Change only the placeholders and the `TEMPLATE:` sections, and the text that a setup step names. Write the rules of your project in the `TEMPLATE:` sections. A later template update merges the template changes into your files (see [Update from the template](#update-from-the-template)). A line that you reword can conflict when the template changes it.
 
 ## Update from the template
 
@@ -158,6 +202,7 @@ The template gives:
 - `docs/development.md`: setup, build, test, CI and branch protection.
 - `docs/design/`: the design goals and the glossary.
 - `SECURITY.md`: how to report a vulnerability.
+- `THIRD_PARTY_NOTICES.md`: the license of the files that came from the template. Keep it with each file that you copy from the template.
 - `.agents/skills/`: procedures for AI assistants (commit, PR, reviews, decision history).
 - `.github/`: issue templates, the PR template, the CI workflow and an optional check of the PR body (`pr-description.yml`).
 - `.github/rulesets/main.json` and `.githooks/pre-push`: two methods to protect `main`. A project keeps one of them.
