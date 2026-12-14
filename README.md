@@ -124,7 +124,7 @@ Use ADRs if people must read the decisions without Git, for example on a website
    - For a public repository, enable **Private vulnerability reporting** in **Settings** → **Advanced Security**.
    - If the feature is unavailable, replace the reporting instructions in [`SECURITY.md`](SECURITY.md) with a private contact method.
 6. Replace this README with the usage docs of your project (see Where to write in [docs/doc-rules.md](docs/doc-rules.md)).
-7. Replace `LICENSE` if your project uses a different license or copyright holder.
+7. Replace `LICENSE` if your project uses a different license or copyright holder. Keep `THIRD_PARTY_NOTICES.md`. It holds the license of the files that came from the template.
 
 </details>
 
@@ -138,6 +138,7 @@ The template gives:
 - `docs/development.md`: setup, build, test, CI and branch protection.
 - `docs/design/`: the design goals and the glossary.
 - `SECURITY.md`: how to report a vulnerability.
+- `THIRD_PARTY_NOTICES.md`: the license of the files that came from the template.
 - `.agents/skills/`: procedures for AI assistants (commit, PR, reviews, decision history).
 - `.github/`: issue templates, the PR template, the CI workflow and an optional check of the PR body (`pr-description.yml`).
 - `.github/rulesets/main.json` and `.githooks/pre-push`: two methods to protect `main`. A project keeps one of them.
