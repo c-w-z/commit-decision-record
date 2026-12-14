@@ -130,7 +130,10 @@ Use ADRs if people must read the decisions without Git, for example on a website
 
 ## Add to an existing repository
 
-Do these steps in the root of the existing repository. Then do Quick start steps 2 and 3. In step 3, skip the step that replaces this README: step 3 below keeps the README of the repository.
+Do these steps in the root of the existing repository. Then do Quick start steps 2 and 3, with these changes:
+
+- If the repository had a `README.md` before step 2 below, skip the step that replaces this README. Step 3 below keeps the README of the repository.
+- Before you change a GitHub setting, for example the merge settings or the labels, compare it with the current setting of the repository. If they do not agree, stop. Ask the user which one to keep.
 
 Copy all files of one template commit. The files refer to each other. For example, `AGENTS.md` sends readers to `docs/doc-rules.md` and to the skills, and the skills refer to sections of `CONTRIBUTING.md`.
 
@@ -167,7 +170,7 @@ Copy all files of one template commit. The files refer to each other. For exampl
    - `.gitignore`, `.gitattributes` and `.editorconfig`: keep the file of the repository. Add the lines of the template file that it does not have.
    - Another file: use the template file. If the file of the repository has other content, stop. Ask the user which one to keep.
    - If a rule or a setting of the repository does not agree with the template, stop. Ask the user which one to keep.
-4. Do not change the wording of the template text. Change only the placeholders and the `TEMPLATE:` sections, and the text that a setup step names. Write the rules of your project in the `TEMPLATE:` sections. A later template update merges the template changes into your files ([#18](https://github.com/c-w-z/commit-decision-record/issues/18)). Each line that you reword conflicts when the template changes it.
+4. Do not change the wording of the template text. Change only the placeholders and the `TEMPLATE:` sections, and the text that a setup step names. Write the rules of your project in the `TEMPLATE:` sections. A later template update merges the template changes into your files ([#18](https://github.com/c-w-z/commit-decision-record/issues/18)). A line that you reword can conflict when the template changes it.
 
 ## Contents
 
