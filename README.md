@@ -3,7 +3,7 @@
 A GitHub template repository for projects that people and AI coding agents build together. The docs show only the current decisions. The reason for each decision is in the commit that makes it.
 
 > [!WARNING]
-> This template is new and changes often. A change can remove or replace a rule, a check or a setup step. A repo that you make from the template does not get later changes ([#18](https://github.com/c-w-z/commit-decision-record/issues/18)). Record the commit that you copied in `.template-source` (see [Quick start](#quick-start)). Before you take a later change, read the PRs that have `!` after the type in the title, for example `docs!:`.
+> This template is new and changes often. A change can remove or replace a rule, a check or a setup step. Record the commit that you copied in `.template-source` (see [Quick start](#quick-start)). To take later changes, see [Update from the template](#update-from-the-template).
 
 If you like this template, please give it a ⭐. Stars show me that it is useful, and help others find it.
 
@@ -128,6 +128,26 @@ Use ADRs if people must read the decisions without Git, for example on a website
 
 </details>
 
+## Update from the template
+
+The update script merges the template changes since the commit in `.template-source` into your files. It keeps the changes of your setup. It needs Git 2.40 or later and [Node.js](https://nodejs.org/).
+
+1. Commit or stash the changes to tracked files.
+2. Fetch the template, and run the script of the latest template commit:
+
+   ```sh
+   git fetch https://github.com/c-w-z/commit-decision-record.git main
+   script_dir=$(mktemp -d)
+   git show FETCH_HEAD:.agents/skills/update-template/scripts/update.mjs > "$script_dir/update.mjs"
+   node "$script_dir/update.mjs" FETCH_HEAD
+   ```
+
+3. Read the report of the script. Resolve each conflict, then run `git add <path>`.
+4. Do the steps of each breaking change in the report, for example a new label or a new required check.
+5. Review the staged changes, and commit them in one commit. `.template-source` then records the new template commit.
+
+The `[path]` sections of `.template-source` name the template files that your repository moved or does not take. The comments in the file give the settings. The `--help` text of the script gives the rule for each path.
+
 ## Contents
 
 The template gives:
@@ -141,4 +161,4 @@ The template gives:
 - `.agents/skills/`: procedures for AI assistants (commit, PR, reviews, decision history).
 - `.github/`: issue templates, the PR template, the CI workflow and an optional check of the PR body (`pr-description.yml`).
 - `.github/rulesets/main.json` and `.githooks/pre-push`: two methods to protect `main`. A project keeps one of them.
-- `.template-source`: the template commit that the repository is based on.
+- `.template-source`: the template commit that the repository is based on, and the template paths that the repository moved or does not take.
