@@ -545,7 +545,7 @@ function update({ base: baseArg, latest: latestArg }) {
       ) +
       list('Breaking changes. Do the steps that the files do not hold, for example labels and settings:', breaking) +
       `\n${RECORD} now records ${latest}. Review the staged changes, then commit them in one commit.\n` +
-      'The merge can bring new placeholders and template comments. Quick start step 2 of the template README gives the command that finds them.\n',
+      'The merge can bring new placeholders and template comments. Quick start step 2 of docs/template.md in the template gives the command that finds them.\n',
   );
   return conflicted.length > 0 ? 2 : 0;
 }
