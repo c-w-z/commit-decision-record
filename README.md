@@ -68,7 +68,7 @@ Use ADRs if people must read the decisions without Git, for example on a website
 
 ## Quick start
 
-1. On GitHub, click **Use this template** and make a new repository. Clone it.
+1. On GitHub, click **Use this template** and make a new repository. Clone it. To add the template to a repository that exists, do the steps in [Add to an existing repository](#add-to-an-existing-repository) instead.
 2. Replace each placeholder in the table. Then delete the `TEMPLATE:` comments after you fill their sections.
 
    | Placeholder | Value |
@@ -88,7 +88,7 @@ Use ADRs if people must read the decisions without Git, for example on a website
    git log --first-parent --format='%H %T' FETCH_HEAD | awk -v tree="$root_tree" '$2 == tree { print $1; exit }'
    ```
 
-   If you copied the files in another way, use the hash of the template commit that you copied.
+   If you added the template to an existing repository, use the hash that step 1 of [Add to an existing repository](#add-to-an-existing-repository) printed.
 
    To find the places that remain, run:
 
@@ -127,6 +127,43 @@ Use ADRs if people must read the decisions without Git, for example on a website
 7. Replace `LICENSE` if your project uses a different license or copyright holder. Keep `THIRD_PARTY_NOTICES.md`. It holds the license of the files that came from the template.
 
 </details>
+
+## Add to an existing repository
+
+Do these steps in the root of the existing repository. Then do Quick start steps 2 and 3.
+
+Copy all files of one template commit. A later template update compares your files with that commit ([#18](https://github.com/c-w-z/commit-decision-record/issues/18)). A file that you leave out, or text that you reword, then shows as a difference, also where the template did not change.
+
+1. Clone the template, and print the hash of its commit:
+
+   ```sh
+   template_dir=$(mktemp -d)
+   git clone https://github.com/c-w-z/commit-decision-record.git "$template_dir"
+   git -C "$template_dir" rev-parse HEAD
+   ```
+
+2. Copy each template file that the repository does not have. The loop prints the paths that the repository already has:
+
+   ```sh
+   git -C "$template_dir" ls-files | while IFS= read -r path; do
+     if [ -e "$path" ]; then
+       echo "exists: $path"
+     else
+       mkdir -p "$(dirname "$path")"
+       cp "$template_dir/$path" "$path"
+     fi
+   done
+   ```
+
+3. Merge each path that the loop printed:
+   - `README.md` and `LICENSE`: keep the file of the repository.
+   - `THIRD_PARTY_NOTICES.md`: keep the file of the repository. Add the section of the template file to it. This section holds the license of the files that came from the template.
+   - `.github/pull_request_template.md`: use the template file. The PR body becomes the landing commit message, so it must have the template format (see [Message format in CONTRIBUTING.md](CONTRIBUTING.md#message-format)).
+   - A template file with `TEMPLATE:` comments: use the template file. Move the content of the repository file into its `TEMPLATE:` sections.
+   - `.gitignore`, `.gitattributes` and `.editorconfig`: keep the file of the repository. Add the lines of the template file that it does not have.
+   - Another file: use the template file. If the file of the repository has other content, stop. Ask the user which one to keep.
+   - If a rule or a setting of the repository does not agree with the template, stop. Ask the user which one to keep.
+4. Do not change the wording of the template text. Change only the placeholders and the `TEMPLATE:` sections, and the text that a setup step names. Write the rules of your project in the `TEMPLATE:` sections.
 
 ## Contents
 
