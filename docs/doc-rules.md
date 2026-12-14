@@ -50,7 +50,7 @@ Each section of the development doc answers "when must a contributor do what". I
 - Write behavior that tools handle automatically, with no action from the contributor, as a comment in the config file.
 - Write the reason for a setting as a config comment or in a design doc, in the order above.
 
-Write the design goals as a mermaid graph with an edge from a goal to each goal that it serves. State a goal as the effect on a reader or a user, not as a property of a means. To find the goal of a means, ask: if this means were impossible, what would you still want?
+Write the design goals as a mermaid graph with an edge from a goal to each goal that it serves. Put each goal into the subgraph of the outcome that it describes (see [Design goals](design/goals.md)). State a goal as the effect on a reader or a user, not as a property of a means. To find the goal of a means, ask: if this means were impossible, what would you still want?
 
 Text for AI assistants has layers by the time that the assistant loads it. A lower layer does not repeat a higher layer:
 
@@ -65,6 +65,8 @@ Text for AI assistants has layers by the time that the assistant loads it. A low
 2. The design docs in `docs/design/`
 
 <!-- TEMPLATE: Add levels if you have them, for example "Data files are the source for values" or a plan doc. -->
+
+The goals of all subgraphs in [Design goals](design/goals.md) are at level 1. If two design goals do not agree, do not choose one. Stop and ask the maintainer.
 
 Only the maintainer can decide to change a design goal. If a doc and the code do not agree, do not choose a side. Stop and ask the maintainer. After the maintainer decides, correct the wrong side.
 
