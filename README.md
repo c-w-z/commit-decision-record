@@ -142,15 +142,19 @@ Copy all files of one template commit. The files refer to each other. For exampl
    git -C "$template_dir" rev-parse HEAD
    ```
 
-2. Copy each template file that the repository does not have. The loop prints the paths that the repository already has:
+2. Copy each template file that the repository does not have. The loop prints the paths that the repository already has. It adds each executable template file, for example `.githooks/pre-push`, to Git with the executable mode. A plain `git add` on Windows stages mode `100644`, and Git on Linux then ignores the hook:
 
    ```sh
-   git -C "$template_dir" ls-files | while IFS= read -r path; do
+   git -C "$template_dir" ls-files -s | while read -r mode _ _ path; do
      if [ -e "$path" ]; then
        echo "exists: $path"
      else
        mkdir -p "$(dirname "$path")"
        cp "$template_dir/$path" "$path"
+       if [ "$mode" = 100755 ]; then
+         git add "$path"
+         git update-index --chmod=+x "$path"
+       fi
      fi
    done
    ```
@@ -159,7 +163,7 @@ Copy all files of one template commit. The files refer to each other. For exampl
    - `README.md` and `LICENSE`: keep the file of the repository.
    - `THIRD_PARTY_NOTICES.md`: keep the file of the repository. Add the section of the template file to it. This section holds the license of the files that came from the template.
    - `.github/pull_request_template.md`: use the template file. The PR body becomes the landing commit message, so it must have the template format (see [Message format in CONTRIBUTING.md](CONTRIBUTING.md#message-format)).
-   - A template file with `TEMPLATE:` comments: use the template file. Move the content of the repository file into its `TEMPLATE:` sections.
+   - A template file with `TEMPLATE:` comments: use the template file. Move the content of the repository file into its `TEMPLATE:` sections. If some content fits no `TEMPLATE:` section, for example a `schedule` trigger in `.github/workflows/ci.yml`, stop. Ask the user where to keep it.
    - `.gitignore`, `.gitattributes` and `.editorconfig`: keep the file of the repository. Add the lines of the template file that it does not have.
    - Another file: use the template file. If the file of the repository has other content, stop. Ask the user which one to keep.
    - If a rule or a setting of the repository does not agree with the template, stop. Ask the user which one to keep.
