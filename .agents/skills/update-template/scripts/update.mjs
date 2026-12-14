@@ -65,8 +65,9 @@ Exit codes:
   0  The merge has no conflicts.
   1  Wrong input or a Git error. The script prints the error on stderr. An error before the
      script writes the merge result changes no file.
-  2  The merge has conflicts. The conflicted paths have conflict markers in the working tree and
-     are unmerged in the index. Resolve them, then run "git add".
+  2  The merge has conflicts. The conflicted paths are unmerged in the index. A file with a
+     content conflict has conflict markers. In a file/folder conflict, Git moves the file of one
+     side to a new path, and the report names it. Resolve each conflict, then run "git add".
 
 Example:
   git fetch https://github.com/c-w-z/commit-decision-record.git main
@@ -435,7 +436,8 @@ function update({ base: baseArg, latest: latestArg }) {
     merge = parseMergeTree(result.stdout);
     const merged = lsTree(merge.tree);
     const changes = new Map();
-    for (const path of new Set([...inputs.head.keys(), ...inputs.latest.keys()])) {
+    // merge-tree can write a path that no input has: in a file/folder conflict, it moves the file to a new path.
+    for (const path of new Set([...inputs.head.keys(), ...inputs.latest.keys(), ...merged.keys()])) {
       const before = inputs.head.get(path);
       const after = merged.get(path) ?? null;
       if (before && after && sameFile(before, after)) continue;

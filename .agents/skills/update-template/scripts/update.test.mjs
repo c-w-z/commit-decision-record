@@ -179,6 +179,24 @@ test('a template deletion of a file that the repository changed is a conflict, a
   assert.match(result.stdout, /modify\/delete[^\n]*docs\/c\.md/);
 });
 
+test('when the template replaces a changed file with a folder, the file of the repository stays in the working tree and the index', () => {
+  const template = makeTemplate();
+  const project = makeProject(template);
+  setup(project, gitIn(template, 'rev-parse', 'HEAD'), () => write(project, 'docs/c.md', 'c of the project\n'));
+  gitIn(template, 'rm', '-q', 'docs/c.md');
+  write(template, 'docs/c.md/index.md', 'c as a folder\n');
+  commit(template, 'refactor: make c a folder');
+
+  const result = run(project, fetch(project, template));
+
+  assert.equal(result.status, 2, result.stderr);
+  assert.equal(read(project, 'docs/c.md/index.md'), 'c as a folder\n');
+  const [moved] = gitIn(project, 'ls-files', '-u', '--', 'docs').split('\n').map((line) => line.split('\t')[1]);
+  assert.ok(moved?.startsWith('docs/c.md~'), moved);
+  assert.equal(read(project, moved), 'c of the project\n');
+  assert.match(result.stdout, new RegExp(moved.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+});
+
 test('a [path] section with local maps a template folder to the folder of the repository', () => {
   const template = makeTemplate({ '.agents/skills/a/SKILL.md': 'one\ntwo\nthree\n' });
   const project = makeProject(template);

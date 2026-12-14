@@ -136,10 +136,10 @@ The update script merges the template changes since the commit in `.template-sou
 2. Fetch the template, and run the script of the latest template commit:
 
    ```sh
-   git fetch https://github.com/c-w-z/commit-decision-record.git main
-   script_dir=$(mktemp -d)
-   git show FETCH_HEAD:.agents/skills/update-template/scripts/update.mjs > "$script_dir/update.mjs"
-   node "$script_dir/update.mjs" FETCH_HEAD
+   git fetch https://github.com/c-w-z/commit-decision-record.git main &&
+     script_dir=$(mktemp -d) &&
+     git show FETCH_HEAD:.agents/skills/update-template/scripts/update.mjs > "$script_dir/update.mjs" &&
+     node "$script_dir/update.mjs" FETCH_HEAD
    ```
 
 3. Read the report of the script. Resolve each conflict, then run `git add <path>`.
