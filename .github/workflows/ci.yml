@@ -29,10 +29,10 @@ jobs:
           set -eu
           set_outputs() {
             local tools=$3 review_design=$4 update_template=$5
-            # Skip an absent skill, but let a missing test fail if the skill remains.
+            # Skip an absent skill or tool, but let a missing test fail if the folder remains.
             if [ ! -d .agents/skills/trace-decision ]; then tools=false; fi
             if [ ! -d .agents/skills/review-design ]; then review_design=false; fi
-            if [ ! -d .agents/skills/update-template ]; then update_template=false; fi
+            if [ ! -d tools/update-template ]; then update_template=false; fi
             printf 'code=%s\ndocs=%s\ntools=%s\nreview-design=%s\nupdate-template=%s\n' "$1" "$2" "$tools" "$review_design" "$update_template" >> "$GITHUB_OUTPUT"
           }
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
@@ -57,12 +57,12 @@ jobs:
           code=false; docs=false; tools=false; review_design=false; update_template=false
           # Files that the build and the tests do not read. A file type that is not listed counts as code.
           # TEMPLATE: Add the paths of your project that the build and the tests do not read.
-          noncode='\.md$|^\.github/ISSUE_TEMPLATE/|^\.github/rulesets/|^\.agents/skills/(trace-decision|review-design|update-template)/scripts/|^docs/|^tools/markdown-links/|^tools/pr-description/|^\.githooks/|^\.gitignore$|^LICENSE$|^\.template-source$'
+          noncode='\.md$|^\.github/ISSUE_TEMPLATE/|^\.github/rulesets/|^\.agents/skills/(trace-decision|review-design)/scripts/|^docs/|^tools/markdown-links/|^tools/pr-description/|^tools/update-template/|^\.githooks/|^\.gitignore$|^LICENSE$|^\.template-source$'
           if printf '%s' "$changed" | grep -qvE "$noncode"; then code=true; fi
           if printf '%s' "$changed" | grep -qE '\.md$|^tools/markdown-links/|^\.github/workflows/' || [ -n "$removed" ]; then docs=true; fi
           if printf '%s' "$changed" | grep -qE '^\.agents/skills/trace-decision/scripts/|^\.github/workflows/'; then tools=true; fi
           if printf '%s' "$changed" | grep -qE '^\.agents/skills/review-design/scripts/|^\.github/workflows/'; then review_design=true; fi
-          if printf '%s' "$changed" | grep -qE '^\.agents/skills/update-template/scripts/|^\.github/workflows/'; then update_template=true; fi
+          if printf '%s' "$changed" | grep -qE '^tools/update-template/|^\.github/workflows/'; then update_template=true; fi
           set_outputs "$code" "$docs" "$tools" "$review_design" "$update_template"
 
   # TEMPLATE: Remove the comment marks, and add the setup step for your language.
@@ -162,7 +162,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test .agents/skills/update-template/scripts/update.test.mjs
+      - run: node --test tools/update-template/update.test.mjs
 
   # The ruleset requires a check with a fixed name. The matrix job above gives one check for each OS.
   # This job fails when a test fails on one OS. It is skipped when the changes job does not select the script.

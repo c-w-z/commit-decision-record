@@ -182,7 +182,7 @@ The update script merges the template changes since the commit in `.template-sou
    ```sh
    git fetch https://github.com/c-w-z/commit-decision-record.git main &&
      script_dir=$(mktemp -d) &&
-     git show FETCH_HEAD:.agents/skills/update-template/scripts/update.mjs > "$script_dir/update.mjs" &&
+     git show FETCH_HEAD:tools/update-template/update.mjs > "$script_dir/update.mjs" &&
      node "$script_dir/update.mjs" FETCH_HEAD
    ```
 
