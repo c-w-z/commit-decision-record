@@ -26,7 +26,6 @@ Use a template in `.github/ISSUE_TEMPLATE/`. Complete all required fields. Compl
 - Use a stack of PRs when a PR builds on another PR that is not merged, or when several PRs must land together. For the steps to create, update and merge a stack, see [Stacked pull requests](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests) in the GitHub docs.
 - One decision per commit, and moves in other commits than rewrites, make a PR easier to review. They are not required.
 - Write the PR title and the PR body as [Message format](#message-format) says.
-- To fix a conflict with `main`, merge `main` into the PR branch, or rebase the branch on `main`. After a rebase, update the PR with `git push --force-with-lease`.
 - Do not force-push `main`, and do not rewrite the commits that are in `main`.
 - **Comment for the reviewer:** After you open the PR, add a comment. Name the main files and the files that only follow the change. Give the checks that CI does not do, with the results that you saw, for example a manual test or a measurement. Do not write a result that you did not see.
   - Do not write build, test or link check results. CI shows them.
