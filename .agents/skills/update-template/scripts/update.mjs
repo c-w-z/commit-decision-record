@@ -54,7 +54,8 @@ Which template paths the script merges, after the [path] sections map them:
     merge it, and lists it if the template changed it.
   - A path in <latest> and not in the base: the script adds it if HEAD has the nearest folder
     above it that the base has. Otherwise, the script lists it and does not add it. If HEAD has
-    the path with other content, the script lists it and does not change it.
+    the path with other content, or a folder at the path, or a file at a parent folder of the path,
+    the script lists it and does not change the repository.
 
 Output:
   A report on stdout: the base and <latest>, the paths that the merge changed, the conflicts,
@@ -390,6 +391,7 @@ function update({ base: baseArg, latest: latestArg }) {
 
   const inputs = { base: new Map(), head: new Map(), latest: new Map() };
   const report = { skipped: [], notInHead: [], notAdded: [], differs: [] };
+  const added = [];
   for (const path of new Set([...baseFiles.keys(), ...latestFiles.keys()])) {
     const inBase = baseFiles.get(path);
     const inLatest = latestFiles.get(path);
@@ -415,10 +417,24 @@ function update({ base: baseArg, latest: latestArg }) {
     } else if (inHead) {
       if (!sameFile(inHead, inLatest)) report.differs.push(named);
     } else if (folderKept(path)) {
-      inputs.latest.set(local, inLatest);
+      added.push({ local, named, file: inLatest });
     } else {
       report.notAdded.push(named);
     }
+  }
+
+  // merge-tree sees only the files in its inputs. A new template file must not take the path of a folder or of a parent
+  // folder that holds only files of the repository, because writing it would delete those files.
+  const outside = [...headFiles.keys()].filter((path) => !inputs.head.has(path));
+  const outsideFiles = new Set(outside);
+  const outsideFolders = folders(outside);
+  for (const { local, named, file } of added) {
+    let collides = outsideFolders.has(local);
+    for (let slash = local.indexOf('/'); !collides && slash >= 0; slash = local.indexOf('/', slash + 1)) {
+      collides = outsideFiles.has(local.slice(0, slash));
+    }
+    if (collides) report.differs.push(named);
+    else inputs.latest.set(local, file);
   }
 
   const scratch = new Scratch();
@@ -451,6 +467,14 @@ function update({ base: baseArg, latest: latestArg }) {
       scratch.record(recordInHead ? 'HEAD' : recordInLatest ? latest : null, latest, sections.changes),
     );
     const target = scratch.treeOfHead(record, nullOid);
+    // The merge deletes only the paths that it plans to delete. Any other deletion is a bug of this script, and it
+    // would remove files of the repository without a report.
+    const deleted = git(['diff-tree', '-r', '-z', '--name-only', '--no-renames', '--diff-filter=D', 'HEAD', target])
+      .split('\0')
+      .filter((path) => path !== '' && changes.get(path) !== null);
+    if (deleted.length > 0) {
+      throw new Failure(`The merge would delete files that it does not report: ${deleted.join(', ')}. The script changed nothing.`);
+    }
     git(['read-tree', '-m', '-u', 'HEAD', target]);
   } finally {
     scratch.remove();
@@ -482,7 +506,7 @@ function update({ base: baseArg, latest: latestArg }) {
       ) +
       list('Not merged: the template changed these paths, and the repository does not have them:', report.notInHead) +
       list('Not added: new template files in a folder that the repository does not have:', report.notAdded) +
-      list('Not merged: new template files at a path where the repository has other content:', report.differs) +
+      list('Not merged: new template files at a path where the repository has other content, a folder or a file in a parent folder:', report.differs) +
       list(`Not merged: ${RECORD} skips these paths, and the template changed them:`, report.skipped) +
       list(
         `Changed [path] sections of ${RECORD}: the template changed them, and the repository did not:`,

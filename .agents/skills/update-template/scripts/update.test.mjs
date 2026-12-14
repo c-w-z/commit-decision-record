@@ -197,6 +197,26 @@ test('when the template replaces a changed file with a folder, the file of the r
   assert.match(result.stdout, new RegExp(moved.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 });
 
+test('a new template file at the path of a folder or a parent file that only the repository has is listed, and no file of the repository changes', () => {
+  const template = makeTemplate();
+  const project = makeProject(template);
+  setup(project, gitIn(template, 'rev-parse', 'HEAD'), () => {
+    write(project, 'docs/guide/index.md', 'guide of the project\n');
+    write(project, 'notes', 'notes of the project\n');
+  });
+  write(template, 'docs/guide', 'guide of the template\n');
+  write(template, 'notes/a.md', 'notes of the template\n');
+  commit(template, 'docs: add guide and notes');
+
+  const result = run(project, fetch(project, template));
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(read(project, 'docs/guide/index.md'), 'guide of the project\n');
+  assert.equal(read(project, 'notes'), 'notes of the project\n');
+  assert.deepEqual(staged(project), ['.template-source']);
+  assert.match(result.stdout, /other content[^\n]*\n {2}docs\/guide\n {2}notes\/a\.md\n/);
+});
+
 test('a [path] section with local maps a template folder to the folder of the repository', () => {
   const template = makeTemplate({ '.agents/skills/a/SKILL.md': 'one\ntwo\nthree\n' });
   const project = makeProject(template);
