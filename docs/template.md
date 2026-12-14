@@ -110,7 +110,7 @@ Copy all files of one template commit. The files refer to each other. For exampl
 
 ## Update from the template
 
-The update script merges the template changes since the commit in `.template-source` into your files. It keeps the changes of your setup. It needs Git 2.40 or later and [Node.js](https://nodejs.org/).
+The update script merges the template changes since the commit in `.template-source` into your files. It keeps the changes of your setup. It needs Git 2.40 or later and [Node.js](https://nodejs.org/). An AI assistant can do these steps with the [`update-template`](../.agents/skills/update-template/SKILL.md) skill.
 
 1. Commit or stash the changes to tracked files.
 2. Fetch the template, and run the script of the latest template commit:

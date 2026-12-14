@@ -40,6 +40,7 @@ Read `.agents/skills/<name>/SKILL.md` when the task matches:
 | `trace-decision` | The user asks for the reason for a decision or if it was different before, or you want to overturn a decision. Do not search history for other reasons |
 | `review-pr` | The user asks you to review a PR, a branch or a commit |
 | `review-design` | Review findings or fixes keep coming in the same area, `review-pr` finds 3 or more findings with one cause, or the user asks if the premise of a design is right |
+| `update-template` | The user asks to take the template changes into the repository |
 
 ## Before you finish
 

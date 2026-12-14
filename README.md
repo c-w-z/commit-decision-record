@@ -86,7 +86,7 @@ The template gives:
 - `docs/design/`: the design goals and the glossary.
 - `SECURITY.md`: how to report a vulnerability.
 - `THIRD_PARTY_NOTICES.md`: the license of the files that came from the template. Keep it with each file that you copy from the template.
-- `.agents/skills/`: procedures for AI assistants (commit, PR, reviews, decision history).
+- `.agents/skills/`: procedures for AI assistants (commit, PR, reviews, decision history, template update).
 - `.github/`: issue templates, the PR template, the CI workflow and an optional check of the PR body (`pr-description.yml`).
 - `.github/rulesets/main.json` and `.githooks/pre-push`: two methods to protect `main`. A project keeps one of them.
 - `.template-source`: the template commit that the repository is based on, and the template paths that the repository moved or does not take.
