@@ -190,7 +190,7 @@ The update script merges the template changes since the commit in `.template-sou
 4. Do the steps of each breaking change in the report, for example a new label or a new required check.
 5. Review the staged changes, and commit them in one commit. `.template-source` then records the new template commit.
 
-The `[path]` sections of `.template-source` name the template files that your repository moved or does not take. The comments in the file give the settings. The `--help` text of the script gives the rule for each path.
+The `[path]` sections of `.template-source` name the template files that your repository moved or does not take. The `--help` text of the script gives the settings and the rule for each path. To print it, run the command of step 2 with `--help` in place of `FETCH_HEAD`.
 
 ## Contents
 

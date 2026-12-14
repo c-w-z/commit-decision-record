@@ -82,7 +82,7 @@ node --test .agents/skills/review-design/scripts/fix-history.test.mjs
 
 The parameters and the exit codes of the script are in its `--help` text.
 
-The tests of the template update script need Node.js and Git 2.40 or later, and no packages. Run them after a change to the script:
+The tests of the template update script need Node.js, Git 2.40 or later and `ssh-keygen` of OpenSSH on `PATH`, and no packages. Run them after a change to the script:
 
 ```sh
 node --test tools/update-template/update.test.mjs

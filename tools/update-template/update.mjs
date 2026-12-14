@@ -54,9 +54,12 @@ Which template paths the script merges, after the [path] sections map them:
   - A path in the base and not in HEAD: the repository deleted or moved it. The script does not
     merge it, and lists it if the template changed it.
   - A path in <latest> and not in the base: the script adds it if HEAD has the nearest folder
-    above it that the base has. Otherwise, the script lists it and does not add it. If HEAD has
-    the path with other content, or a folder at the path, or a file at a parent folder of the path,
-    the script lists it and does not change the repository.
+    above it that the base has. Otherwise, the script lists it and does not add it. The script
+    also lists it and does not change the repository in these cases:
+      - HEAD has the path with other content.
+      - HEAD has a file under the path, or a file at a folder above the path, and the script
+        does not merge that file.
+    If the script merges the file at a folder above the path, the merge gives a conflict.
 
 Output:
   A report on stdout: the base and <latest>, the paths that the merge changed, the conflicts,
