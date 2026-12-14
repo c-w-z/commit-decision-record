@@ -171,8 +171,17 @@ function pathSections(config, label) {
   return sections;
 }
 
-const onDisk = (path) => lstatSync(path, { throwIfNoEntry: false }) !== undefined;
-const isFile = (path) => lstatSync(path, { throwIfNoEntry: false })?.isDirectory() === false;
+// On Linux and macOS, a file at a parent folder of the path gives ENOTDIR. On Windows, it gives ENOENT.
+const stat = (path) => {
+  try {
+    return lstatSync(path);
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return undefined;
+    throw error;
+  }
+};
+const onDisk = (path) => stat(path) !== undefined;
+const isFile = (path) => stat(path)?.isDirectory() === false;
 const parents = (path) => [...path.matchAll(/\//g)].map((match) => path.slice(0, match.index));
 
 const ruleText = (rule) => (rule ? (rule.skip ? 'skip = true' : `local = ${rule.local}`) : undefined);
