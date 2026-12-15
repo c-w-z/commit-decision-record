@@ -32,6 +32,8 @@ This file gives the steps to set up a repository from the template, to add the t
    git grep -n --untracked -e '{{' -e 'TEMPLATE:' -- ':!docs/template.md'
    ```
 
+   Act only on a match that is a placeholder of the table or a `TEMPLATE:` comment. The output has other matches, for example the `${{ }}` expressions in the workflows of GitHub Actions.
+
 3. Do the other setup steps.
 
 <details>
