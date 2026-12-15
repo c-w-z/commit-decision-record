@@ -14,7 +14,7 @@ The command, the requirements and the report of the script are in Update from th
 3. Act on the exit code:
    - `0`: the merge has no conflicts. Go to Check the result.
    - `2`: the merge has conflicts. Go to Resolve the conflicts.
-   - `1`: the script printed an error and did not change a file. Give the error to the user. If the error asks for a base, ask the user for the template commit that the repository is based on, and give it to the script with `--base <commit>`. Do not guess the commit.
+   - `1`: the script printed an error on stderr. An error before the script writes the merge result changes no file. A Git error after that point can leave the working tree changed. Run `git status -sb`, and do not assume that the working tree is as it was. Give the error to the user. If the error asks for a base, ask the user for the template commit that the repository is based on, and give it to the script with `--base <commit>`. Do not guess the commit.
 
 ## Resolve the conflicts
 
@@ -27,8 +27,8 @@ For each unmerged path:
 
 ## Check the result
 
-1. Run the placeholder check in step 2 of Quick start in `docs/template.md`. Each new placeholder and `TEMPLATE:` comment in the output needs a value or a section from the project. If you do not know it, ask the user.
-2. Go through the paths that the report lists as not merged. For each path, tell the user what the template changed, and ask whether to take the change by hand. Do not change the file without the answer.
+1. Run the placeholder check in step 2 of Quick start in `docs/template.md`. Act only on a match that is a placeholder or a template comment that the project must fill. A line that only names the text, for example a line of a skill or a doc that describes the check, is not one. Each placeholder and template comment that you act on needs a value or a section from the project. If you do not know it, ask the user.
+2. Go through the paths in the groups of the report that start with `Not merged` or `Not added`. For each path, tell the user what the template changed or added, and ask whether to take the change by hand. Do not change the file without the answer. Do the same for the `[path]` sections of `.template-source` that the report lists as changed.
 3. Read the breaking changes of the report. Each one can need a step outside the files, for example a label or a repository setting. Ask the user before you do a step that changes a GitHub setting. Give the steps that you did not do to the user.
 4. Run the checks in Before you commit in `CONTRIBUTING.md`.
 
