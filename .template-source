@@ -1,6 +1,6 @@
 # The template commit that this repository is based on, and the template paths that it moved or does not take.
 # Keep this file. The update script reads it and records the new template commit:
-# https://github.com/c-w-z/commit-decision-record#update-from-the-template
+# https://github.com/c-w-z/commit-decision-record/blob/main/docs/template.md#update-from-the-template
 # Git config format: git config --file .template-source template.commit <commit>
 [template]
 	url = https://github.com/c-w-z/commit-decision-record.git

@@ -21,6 +21,7 @@ Each fact has one source. Put the source where a change to the fact always touch
 | Design | `docs/design/` | Contributors | Mechanisms, decisions, current reasons, accepted costs, rejected options | Methods, fields, call sequences |
 | Glossary | [Glossary](design/GLOSSARY.md) | All | Shared terms (see [Names](#writing-style)), their code names, and in one sentence what each term is | Cases, exceptions and mechanisms: point to the file that gives them |
 | Usage | `README.md` | Users | — | Architecture, development process |
+| Template setup and update | [Template setup and update](template.md) | Maintainers of a repository from the template, and AI | The steps to set up the repository, to add the template to an existing repository and to take later template changes | Parameters of the update script (its `--help` gives them) |
 | Development | `docs/development.md` | Contributors and AI | What a contributor must do by hand: complete commands to build, run and check, the folder map, how to reproduce and fix a failed CI job, the branch protection setup | Design reasons, content that a config file or script already gives, behavior that tools handle automatically |
 | Parameters | The `--help` text of programs and scripts | Contributors and AI | What each parameter does, its default value, examples | — |
 | Contribution rules | `CONTRIBUTING.md` | Contributors and AI | Formats and procedures for commits, PRs and issues, the checks before a commit, and why its rules reject other options (Rejected approaches) | How to write docs (this file) |

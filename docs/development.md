@@ -38,7 +38,7 @@ Install, settings and general use are in the [README](../README.md). The rules f
 | `.agents/skills/trace-decision/scripts/` | The script that the `trace-decision` skill runs to collect the commits of code lines (see [CI](#ci)) |
 | `.agents/skills/review-design/scripts/` | The script that the `review-design` skill runs to list the landing commits that changed a path (see [CI](#ci)) |
 | `tools/pr-description/` | The optional check of the PR body (see [CI](#ci)) |
-| `tools/update-template/` | The script that merges the template changes into a repository from the template (see [Update from the template in README.md](../README.md#update-from-the-template) and [CI](#ci)) |
+| `tools/update-template/` | The script that merges the template changes into a repository from the template (see [Update from the template in template.md](template.md#update-from-the-template) and [CI](#ci)) |
 
 ## CI
 
