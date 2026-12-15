@@ -28,11 +28,14 @@ For each unmerged path:
 ## Check the result
 
 1. Run the placeholder check of Quick start in `docs/template.md`, and fill what its matches need from the project. If you do not know a value, ask the user.
-2. Go through the paths that the report lists as not merged or not added, and the `[path]` sections that it lists as changed. For each one, tell the user what the template changed or added, and ask whether to take the change by hand. Do not change the file without the answer.
-3. Do the step for breaking changes in Update from the template. Ask the user before you do a step that changes a GitHub setting. Give the user the steps that you did not do.
-4. Run the checks in Before you commit in `CONTRIBUTING.md`.
+2. Go through the paths that the report lists as not merged or not added:
+   - A path that the repository deleted, a path in a folder that the repository deleted, and a path that `.template-source` skips: the repository already chose not to take it. Tell the user what the template changed. Do not ask for a reason. If the user wants the change now, take it by hand.
+   - A new template file at a path where the repository has other content: tell the user what the template added, and ask whether to take it by hand. Do not change the file without the answer.
+3. The report lists the `[path]` sections of `.template-source` that the script changed. The script already applied and staged them, and they decided which files the script merged. Tell the user each one. If the user does not want one, stop, and ask the user whether to discard the update.
+4. Do the step for breaking changes in Update from the template. Ask the user before you do a step that changes a GitHub setting. Give the user the steps that you did not do.
+5. Run the checks in Before you commit in `CONTRIBUTING.md`.
 
 ## Commit
 
 - Do the step for the commit in Update from the template, with the `commit` skill.
-- For each template change that the user does not take, ask for the reason. Write it as an item of `## Rejected`, with the source that Sources of the reason in `CONTRIBUTING.md` gives.
+- For each template change that the user does not take in a conflict, or at a path where the repository has other content, ask for the reason. Write it as an item of `## Rejected` in the PR body, not in the commit message. The PR body becomes the landing commit message. The `pull-request` skill gives the steps and the source of the reason.
