@@ -35,10 +35,10 @@ be at a path that the update writes. The script needs Git 2.40 or later.
                     commit of the repository. A repository from "Use this template" has such a commit.
   --no-base         The repository has no template commit, for example a repository that exists
                     before it gets the template. The base has no files. The script adds each
-                    template file that the repository does not have, lists each path that the
-                    repository has with other content, and does not list breaking changes. The
-                    script stops if .template-source holds a template commit. Do not use it with
-                    --base.
+                    template file that the repository does not have, also a file that a [path]
+                    section skips, lists each path that the repository has with other content, and
+                    does not list breaking changes. The script stops if .template-source holds a
+                    template commit. Do not use it with --base.
   --help            Print this text.
 
 .template-source:
@@ -433,7 +433,9 @@ function update({ base: baseArg, noBase, latest: latestArg }) {
     const inBase = baseFiles.get(path);
     const inLatest = latestFiles.get(path);
     const changed = !(inBase && inLatest && sameFile(inBase, inLatest));
-    const local = mapPath(rules, path);
+    let local = mapPath(rules, path);
+    // With --no-base, skip protects a file that the repository has. A file that the repository does not have has nothing to protect.
+    if (local === null && base === null && !headFiles.has(path)) local = path;
     if (local === null) {
       if (changed) report.skipped.push(path);
       continue;

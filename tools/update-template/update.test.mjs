@@ -366,6 +366,31 @@ test('with --no-base, the script adds the template files that the repository doe
   assert.equal(recorded(project), latest);
 });
 
+test('with --no-base, a file that a [path] section skips is added when the repository does not have it, and kept when it has it', () => {
+  const template = makeTemplate({
+    LICENSE: 'license\n',
+    '.template-source': `${RECORD}[path "LICENSE"]\n\tskip = true\n`,
+  });
+  const bare = init('bare');
+  write(bare, 'docs/own.md', 'own\n');
+  commit(bare, 'Initial commit');
+  const withLicense = init('with-license');
+  write(withLicense, 'LICENSE', 'own license\n');
+  commit(withLicense, 'Initial commit');
+
+  const bareResult = run(bare, '--no-base', fetch(bare, template));
+  const licenseResult = run(withLicense, '--no-base', fetch(withLicense, template));
+
+  assert.equal(bareResult.status, 0, bareResult.stderr);
+  assert.equal(read(bare, 'README.md'), '# NAME\n');
+  assert.equal(read(bare, 'LICENSE'), 'license\n');
+  assert.doesNotMatch(bareResult.stdout, /skips these paths/);
+  assert.equal(licenseResult.status, 0, licenseResult.stderr);
+  assert.equal(read(withLicense, 'README.md'), '# NAME\n');
+  assert.equal(read(withLicense, 'LICENSE'), 'own license\n');
+  assert.match(licenseResult.stdout, /skips these paths[^\n]*\n {2}LICENSE\n/);
+});
+
 test('--no-base stops when .template-source holds a template commit, or when --base is also given, and changes nothing', () => {
   const template = makeTemplate();
   const project = makeProject(template);
