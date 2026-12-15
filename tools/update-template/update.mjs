@@ -17,7 +17,7 @@ const IDENTITY = {
   GIT_COMMITTER_EMAIL: 'template-update@localhost',
 };
 
-const HELP = `Usage: node "<script>" [--base <commit>] <latest>
+const HELP = `Usage: node "<script>" [--base <commit> | --no-base] <latest>
 
 Merges the template changes from the base commit to <latest> into the files of the repository.
 The script changes the working tree and the index. It does not commit.
@@ -33,6 +33,12 @@ be at a path that the update writes. The script needs Git 2.40 or later.
                     in .template-source. If that value is not a commit hash, the script uses the
                     commit on the first-parent line of <latest> that has the same tree as the first
                     commit of the repository. A repository from "Use this template" has such a commit.
+  --no-base         The repository has no template commit, for example a repository that exists
+                    before it gets the template. The base has no files. The script adds each
+                    template file that the repository does not have, lists each path that the
+                    repository has with other content, and does not list breaking changes. The
+                    script stops if .template-source holds a template commit. Do not use it with
+                    --base.
   --help            Print this text.
 
 .template-source:
@@ -99,11 +105,14 @@ const git = (args, options) => run(args, options).stdout;
 
 function parseArgs(args) {
   let base;
+  let noBase = false;
   const rest = [];
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--base') {
       if (i + 1 >= args.length) throw new Failure('--base needs a commit. Run the script with --help.');
       base = args[++i];
+    } else if (args[i] === '--no-base') {
+      noBase = true;
     } else if (args[i].startsWith('-')) {
       throw new Failure(`Unknown option ${args[i]}. Run the script with --help.`);
     } else {
@@ -111,7 +120,8 @@ function parseArgs(args) {
     }
   }
   if (rest.length !== 1) throw new Failure('Give one <latest>. Run the script with --help.');
-  return { base, latest: rest[0] };
+  if (noBase && base !== undefined) throw new Failure('Use --base or --no-base, not both. Run the script with --help.');
+  return { base, noBase, latest: rest[0] };
 }
 
 function checkGitVersion() {
@@ -345,7 +355,7 @@ function list(title, items) {
   return `\n${title}\n${items.map((item) => `  ${item}\n`).join('')}`;
 }
 
-function update({ base: baseArg, latest: latestArg }) {
+function update({ base: baseArg, noBase, latest: latestArg }) {
   checkGitVersion();
   process.chdir(git(['rev-parse', '--show-toplevel']).trim());
   commitOf('HEAD', 'HEAD');
@@ -361,13 +371,21 @@ function update({ base: baseArg, latest: latestArg }) {
   const latestConfig = recordInLatest ? readConfig(`${latest}:${RECORD}`) : [];
   const config = recordInHead ? readConfig(`HEAD:${RECORD}`) : latestConfig;
 
-  let base;
+  // With --no-base, the base is null: it has no files and no record.
+  let base = null;
   let baseFrom;
   const recorded = recordInHead ? config.find(([key]) => key === 'template.commit')?.[1] : undefined;
-  if (baseArg !== undefined) {
+  const hasRecordedCommit = recorded && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(recorded);
+  if (noBase) {
+    // The record would then say that the repository has all the changes of <latest>, but it has not merged them.
+    if (hasRecordedCommit) {
+      throw new Failure(`${RECORD} holds the template commit ${recorded}. Run the script without --no-base, to merge the changes since that commit.`);
+    }
+    baseFrom = '--no-base';
+  } else if (baseArg !== undefined) {
     base = commitOf(baseArg, '--base');
     baseFrom = '--base';
-  } else if (recorded && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(recorded)) {
+  } else if (hasRecordedCommit) {
     base = commitOf(recorded, `template.commit in ${RECORD}`);
     baseFrom = RECORD;
   } else {
@@ -379,18 +397,18 @@ function update({ base: baseArg, latest: latestArg }) {
     }
     baseFrom = 'the template commit with the files of the first commit of the repository';
   }
-  if (run(['merge-base', '--is-ancestor', base, latest], { codes: [0, 1] }).status !== 0) {
+  if (base !== null && run(['merge-base', '--is-ancestor', base, latest], { codes: [0, 1] }).status !== 0) {
     throw new Failure(`The base ${base} is not on the history of <latest> ${latest}.`);
   }
 
   const sections = mergeSections(
-    pathSections(hasPath(`${base}:${RECORD}`) ? readConfig(`${base}:${RECORD}`) : [], `${RECORD} of the base`),
+    pathSections(base !== null && hasPath(`${base}:${RECORD}`) ? readConfig(`${base}:${RECORD}`) : [], `${RECORD} of the base`),
     pathSections(latestConfig, `${RECORD} of <latest>`),
     pathSections(config, recordInHead ? RECORD : `${RECORD} of <latest>`),
   );
   const rules = [...sections.merged.values()].sort((a, b) => b.from.length - a.from.length);
 
-  const baseFiles = lsTree(base);
+  const baseFiles = base === null ? new Map() : lsTree(base);
   const latestFiles = lsTree(latest);
   const headFiles = lsTree('HEAD');
   const baseFolders = folders(baseFiles.keys());
@@ -524,11 +542,11 @@ function update({ base: baseArg, latest: latestArg }) {
     const mark = conflicted.includes(path) ? 'C' : !file ? 'D' : inputs.head.has(path) ? 'M' : 'A';
     return `${mark} ${path}`;
   });
-  const breaking = breakingChanges(base, latest).map(({ head, section }) =>
+  const breaking = (base === null ? [] : breakingChanges(base, latest)).map(({ head, section }) =>
     `${head}\n${(section ?? '(The commit has no "## Breaking change" section. Read its pull request.)').replace(/^/gm, '    ')}`,
   );
   process.stdout.write(
-    `Base: ${base} (from ${baseFrom})\nLatest: ${latest}\n` +
+    `Base: ${base ?? 'none'} (from ${baseFrom})\nLatest: ${latest}\n` +
       (base === latest ? 'The repository is based on <latest>. The template has no changes.\n' : '') +
       list('Changed by the merge (M changed, A added, D deleted, C conflict):', changed) +
       list(
