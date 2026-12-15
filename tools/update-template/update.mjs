@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Merges the template changes since the recorded template commit into the repository. See --help.
-// The README of the template runs this file from a fetched template commit, so it imports no other file of the template.
+// docs/template.md of the template runs this file from a fetched template commit, so it imports no other file of the template.
 import { spawnSync } from 'node:child_process';
 import { lstatSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
