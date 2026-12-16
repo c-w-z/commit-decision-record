@@ -26,6 +26,7 @@ Definitions of shared terms and their names in code. See Names in [Writing style
 | landing commit | `landing` | The commit on the first-parent line of the default branch that brought a commit into that branch. [Landing commit message in CONTRIBUTING.md](../../CONTRIBUTING.md#landing-commit-message) gives its message. |
 | rejected option | — | An option that the decision maker did not take. |
 | cost | — | A bad effect of an option. |
+| statement | — | The part of a reason that one source supports: one sentence, or consecutive sentences in one paragraph or list item. |
 | source mark | — | The mark at the end of a statement of a reason that names its source. [Sources of the reason in CONTRIBUTING.md](../../CONTRIBUTING.md#sources-of-the-reason) gives the marks. |
 
 ## Code structure
