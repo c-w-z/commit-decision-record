@@ -15,7 +15,7 @@
     {
       "type": "pull_request",
       "parameters": {
-        "allowed_merge_methods": ["merge"],
+        "allowed_merge_methods": ["merge", "squash"],
         "dismiss_stale_reviews_on_push": false,
         "require_code_owner_review": false,
         "require_last_push_approval": false,
@@ -31,7 +31,8 @@
           { "context": "changes", "integration_id": 15368 },
           { "context": "markdown-links", "integration_id": 15368 },
           { "context": "trace-decision-tool", "integration_id": 15368 },
-          { "context": "no-merge-commits", "integration_id": 15368 }
+          { "context": "review-design-tool", "integration_id": 15368 },
+          { "context": "update-template-tool", "integration_id": 15368 }
         ]
       }
     }

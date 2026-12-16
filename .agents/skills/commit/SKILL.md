@@ -5,7 +5,7 @@ description: Use for every commit in this repo (asked to commit, "/commit", or f
 
 # Commit
 
-The rules and the message format are in Commits in `CONTRIBUTING.md`. This skill gives the procedure.
+The rules and the message format are in Pull requests and Landing commit message in `CONTRIBUTING.md`. This skill gives the procedure.
 
 ## Before you commit
 
@@ -21,8 +21,9 @@ The rules and the message format are in Commits in `CONTRIBUTING.md`. This skill
 
 ## Write the message
 
-- Use the format in Message format in `CONTRIBUTING.md`.
-- Check the complete draft commit message against Message format and "Text for outside readers" in `CONTRIBUTING.md`.
+- Write the subject in the format of the first line in Message format in `CONTRIBUTING.md`, and choose the type with its type rules.
+- Check the complete draft commit message against "Text for outside readers" in `CONTRIBUTING.md`.
+- For a landing commit, also check the complete draft against Message format in `CONTRIBUTING.md`.
 - Give a multi-line message with a quoted heredoc: `git commit -F - <<'EOF' ... EOF`.
 
 ## Safety

@@ -32,7 +32,7 @@ body:
     id: direction
     attributes:
       label: Direction
-      description: How do you want to change the code? Which behaviors must stay the same (for example the [rules](https://github.com/{{OWNER}}/{{REPO}}/blob/main/docs/design/overview.md#rules))?
+      description: How do you want to change the code? Which behaviors must stay the same (for example the [design goals](https://github.com/{{OWNER}}/{{REPO}}/blob/main/docs/design/goals.md))?
     validations:
       required: true
   - type: textarea

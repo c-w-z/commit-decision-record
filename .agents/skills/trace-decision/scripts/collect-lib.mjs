@@ -3,20 +3,36 @@ import { execFileSync } from 'node:child_process';
 
 const DEFAULT_MAX_REFERENCES = 30;
 
-export const HELP = `Usage: node tools/trace-decision/collect.mjs [--no-github] [--max-references <n>] <file> <start> <end>
+export const HELP = `Usage: node "<script>" [--no-github] [--max-references <n>] <file> <start> <end>
 
 Prints the commits that last changed lines <start> to <end> of <file>.
 It follows unchanged lines across files when Git detects a move.
 For each local commit, it prints the author date, full message and design doc diff (docs/design/).
-It uses gh to read the pull request of each commit. This includes the body, the commit
-messages and author dates, the design doc diff, and the issues and comments that the pull
-request and its commits name. It prints links for pull requests, issues and comments.
+It also prints the landing commit of each commit (see docs/design/GLOSSARY.md). The script reads
+the first-parent line of origin/HEAD. If origin/HEAD is not set, the script reads HEAD and does
+not check that a commit has landed. The script follows commits, not changes: a commit that is not
+in the history of that line has no landing commit, also when the line has the same change.
+A landing commit that is not a commit of the lines gets its own block. For a merge commit on that
+line, the design doc diff is against its first parent.
+It uses gh to read the pull request of each commit and landing commit. This includes the body,
+the commit messages and author dates, and the design doc diff. It also includes the issues and
+comments that the pull request and its commits name. A pull request belongs to a commit if the
+commit is in its commit list. A pull request also belongs to a commit if it merged as that
+commit, for example as a squash commit. If that commit is a merge commit, its second parent
+must be the head of the pull request. A pull request can merge as the landing commit of a
+commit and not hold the commit in its commit list. The script then reports the pull request as
+not confirmed.
+It prints links for pull requests, issues and comments.
 By default, it reads at most ${DEFAULT_MAX_REFERENCES} references per run, in this order: the issues that the pull request
 closes, links to one comment, references in the pull request body, and references in commit
 messages. It does not follow references inside those sources.
 If gh cannot reach the GitHub repo of the current directory, for example because gh is not
 installed or not logged in, the script prints one "--- github: not read" line and reads only Git.
 
+Run the command in the target repo.
+
+  <script>              Resolve scripts/collect.mjs from the directory of this skill's SKILL.md.
+                        Use the absolute path.
   <file>                Path of the file, from the current directory.
   <start>               First line, 1 or more.
   <end>                 Last line, <start> or more.
@@ -26,17 +42,21 @@ installed or not logged in, the script prints one "--- github: not read" line an
   --help                Print this text.
 
 Output:
-  A line that starts with "=== " starts a block: a commit, the pull request of a commit, a pull
-  request or a reference. A pull request block is read once per run. A block named
+  A line that starts with "=== " starts a block: the first-parent line, a commit, a landing
+  commit, the pull request of a commit, a pull request or a reference. A commit block has a
+  line "landing commit: this commit", "landing commit: <hash>" or "landing commit: none, the
+  commit is not on <ref>". A pull request block is read once per run. A block named
   "candidate pull request" holds the evidence of a pull request that the script could not
   confirm for any commit. The script does not follow the references in a candidate block.
   A line "--- <source>: <status>" gives the status of one source: "read", "not read: <reason>",
   "not read in full: <reason>" or "not confirmed: <reason>". After "not read in full", the
   text is the part that the script read. The text from Git and GitHub follows its status line,
   with 4 spaces before each line, so that the text cannot look like a status line.
+  The line "--- pull request: read, #<n>, merged as this commit" means that pull request <n>
+  merged as the commit, for example as a squash commit or a merge commit.
   In a pull request body, the script leaves out the HTML comments, for example the hints of the
-  template, and the "## Checks" section of .github/pull_request_template.md. The status line
-  then names them.
+  template. It also leaves out the "## Checks" section, which earlier versions of
+  .github/pull_request_template.md had. The status line then names them.
 
 Exit codes:
   0  The script read all sources.
@@ -47,7 +67,7 @@ Exit codes:
      The output keeps the evidence that the script read.
 
 Example:
-  node tools/trace-decision/collect.mjs .githooks/pre-push 3 32
+  node "<script>" --no-github README.md 1 1
 `;
 
 // Git gives this name to lines that are not committed.
@@ -80,7 +100,7 @@ function indent(text) {
     .join('\n');
 }
 
-// HTML comments, for example the hints of the template, and the Checks section give no reason for a decision.
+// HTML comments, for example the hints of the template, and the Checks section of earlier PR templates give no reason for a decision.
 // Returns the body without them, and the names of the parts that it left out.
 export function trimBody(body) {
   let text = (body ?? '').replace(/\r/g, '');
@@ -211,6 +231,35 @@ function run(args, git, gh) {
     out.push(error ? `--- ${source}: not read: ${error}` : `--- ${source}: read`);
   };
 
+  let firstParent;
+  if ([...linesOfCommit.keys()].some((hash) => hash !== NOT_COMMITTED)) {
+    firstParent = readFirstParentLine(git);
+    out.push('=== first-parent line');
+    if (firstParent.error) status('first-parent line', firstParent.error);
+    else out.push(`--- first-parent line: read, ${firstParent.ref}`);
+    out.push('');
+  }
+
+  // The landing commit of each commit, and the lines and commits of each landing commit that merged other commits.
+  const landingOfCommit = new Map();
+  const landings = new Map();
+  for (const [hash, numbers] of linesOfCommit) {
+    if (hash === NOT_COMMITTED || firstParent.error) continue;
+    try {
+      const landing = landingOf(git, firstParent, hash);
+      landingOfCommit.set(hash, { landing });
+      if (landing === null || landing === hash) continue;
+      if (!landings.has(landing)) landings.set(landing, { numbers: [], merged: [] });
+      landings.get(landing).numbers.push(...numbers);
+      landings.get(landing).merged.push(hash);
+    } catch (error) {
+      landingOfCommit.set(hash, { error: errorText(error) });
+    }
+  }
+  // The diff of a merge commit on the first-parent line against its first parent holds the whole pull request.
+  // The combined diff of git show leaves out each file that matches one parent.
+  const base = (hash) => (firstParent.merges?.has(hash) ? `${hash}^1` : undefined);
+
   const commits = [];
   for (const [hash, numbers] of linesOfCommit) {
     numbers.sort((a, b) => a - b);
@@ -219,34 +268,94 @@ function run(args, git, gh) {
       continue;
     }
     out.push(`=== commit ${hash}`, `lines: ${ranges(numbers)}`);
-    let message = '';
-    try {
-      const [date, body] = git(['show', '-s', '--date=short', '--format=%ad%x00%B', hash]).split('\0');
-      message = body;
-      out.push(`date: ${date}`);
-      status('message');
-      out.push(indent(message));
-    } catch (error) {
-      status('message', errorText(error));
+    const found = landingOfCommit.get(hash);
+    if (found?.error) status('landing commit', found.error);
+    else if (found) {
+      const { landing } = found;
+      if (landing === hash) out.push('landing commit: this commit');
+      else if (landing === null) out.push(`landing commit: none, the commit is not on ${firstParent.ref}`);
+      else out.push(`landing commit: ${landing}`);
     }
-    try {
-      // :(top) makes the path start at the repo root, also when the script runs in a subdirectory.
-      const diff = git(['show', '--no-color', '--no-ext-diff', '--format=', hash, '--', ':(top)docs/design']);
-      if (diff.trim() === '') out.push('--- design doc diff: read, no change in docs/design/');
-      else {
-        status('design doc diff');
-        out.push(indent(diff));
-      }
-    } catch (error) {
-      status('design doc diff', errorText(error));
-    }
-    out.push('');
-    commits.push({ hash, message });
+    if (landings.has(hash)) out.push(`commits of the lines: ${landings.get(hash).merged.join(', ')}`);
+    commits.push({ hash, landing: found?.landing, message: readLocalCommit(git, hash, base(hash), out, status) });
   }
 
-  if (github && commits.length > 0 && readGitHub(gh, commits, out, maxReferences)) incomplete = true;
+  for (const [hash, { numbers, merged }] of landings) {
+    if (linesOfCommit.has(hash)) continue;
+    numbers.sort((a, b) => a - b);
+    out.push(`=== landing commit ${hash}`, `lines: ${ranges(numbers)}`, `commits of the lines: ${merged.join(', ')}`);
+    commits.push({ hash, landing: hash, message: readLocalCommit(git, hash, base(hash), out, status) });
+  }
+
+  if (github && commits.length > 0 && readGitHub(gh, git, commits, out, maxReferences)) incomplete = true;
 
   return { code: incomplete ? 2 : 0, stdout: out.join('\n'), stderr: '' };
+}
+
+// Adds the author date, the message and the design doc diff of a local commit to out, and returns the
+// message. With base, the diff is against base, for example against the first parent of a merge commit.
+function readLocalCommit(git, hash, base, out, status) {
+  let message = '';
+  try {
+    const [date, body] = git(['show', '-s', '--date=short', '--format=%ad%x00%B', hash]).split('\0');
+    message = body;
+    out.push(`date: ${date}`);
+    status('message');
+    out.push(indent(message));
+  } catch (error) {
+    status('message', errorText(error));
+  }
+  try {
+    const diff = git([
+      ...(base ? ['diff', '--no-color', '--no-ext-diff', base, hash] : ['show', '--no-color', '--no-ext-diff', '--format=', hash]),
+      // :(top) makes the path start at the repo root, also when the script runs in a subdirectory.
+      '--',
+      ':(top)docs/design',
+    ]);
+    if (diff.trim() === '') out.push('--- design doc diff: read, no change in docs/design/');
+    else {
+      status('design doc diff');
+      out.push(indent(diff));
+    }
+  } catch (error) {
+    status('design doc diff', errorText(error));
+  }
+  out.push('');
+  return message;
+}
+
+// The script reads the first-parent line of origin/HEAD if it is set, else of HEAD.
+// Returns the ref, the position of each commit on the line, the newest first, and the merge commits on the line.
+function readFirstParentLine(git) {
+  let ref = 'HEAD';
+  try {
+    ref = git(['symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD']).trim() || 'HEAD';
+  } catch {
+    // origin/HEAD is not set. The status line names the ref that the script used.
+  }
+  try {
+    // --parents prints each commit with its parents, so a line with more than two hashes is a merge commit.
+    const rows = lines(git(['rev-list', '--first-parent', '--parents', ref])).map((row) => row.split(' '));
+    return {
+      ref,
+      position: new Map(rows.map(([hash], i) => [hash, i])),
+      merges: new Set(rows.filter((row) => row.length > 2).map(([hash]) => hash)),
+    };
+  } catch (error) {
+    return { ref, error: errorText(error) };
+  }
+}
+
+// Returns the landing commit of hash: hash if it is on the line, else the oldest commit of the line
+// that has hash in its history, or null if no commit of the line has it.
+function landingOf(git, firstParent, hash) {
+  if (firstParent.position.has(hash)) return hash;
+  let landing = null;
+  for (const descendant of lines(git(['rev-list', '--ancestry-path', `${hash}..${firstParent.ref}`]))) {
+    const position = firstParent.position.get(descendant);
+    if (position !== undefined && (landing === null || position > firstParent.position.get(landing))) landing = descendant;
+  }
+  return landing;
 }
 
 // The three GitHub lists (pull requests of a commit, commits of a pull request, files of a pull
@@ -291,14 +400,32 @@ function readPullRequest(gh, repo, number) {
     const pr = JSON.parse(gh(['api', `repos/${repo}/pulls/${number}`]));
     const { rows, gap } = readList(gh, `repos/${repo}/pulls/${number}/commits`, '[.sha, .commit.author.date, .commit.message]', pr.commits, 'commits');
     const commits = rows.map(([sha, date, message]) => ({ sha, date, message }));
-    return { number, title: pr.title, url: pr.html_url, body: pr.body, files: pr.changed_files, commits, commitGap: gap };
+    // merge_commit_sha gives the commit that a merged pull request merged as. A squash commit is not in the commit list.
+    const landing = pr.merged_at ? pr.merge_commit_sha : undefined;
+    return { number, title: pr.title, url: pr.html_url, body: pr.body, files: pr.changed_files, commits, commitGap: gap, landing, head: pr.head?.sha };
   } catch (error) {
     return { number, error: errorText(error) };
   }
 }
 
+// Returns the second parent of a commit, which is the head of the branch that a merge commit merged.
+// The head is undefined for a commit with one parent or none, for example a squash commit.
+// A shallow clone shows a boundary commit without parents, so the script reads the parent headers of
+// the commit object.
+// Not tested (#75): the merge commits of a merge queue. GitHub makes them on temporary branches, from the
+// base branch, the pull requests before it in the queue and the pull request. If the second parent of
+// such a merge commit is not the head of its pull request, the script does not confirm the pull request.
+function mergedHead(git, hash) {
+  try {
+    const headers = git(['cat-file', 'commit', hash]).replace(/\r/g, '').split('\n\n')[0];
+    return { head: [...headers.matchAll(/^parent ([0-9a-f]+)$/gm)][1]?.[1] };
+  } catch (error) {
+    return { error: errorText(error) };
+  }
+}
+
 // Adds the GitHub blocks to out. Returns true if a source was not read or a pull request was not confirmed.
-function readGitHub(gh, commits, out, maxReferences) {
+function readGitHub(gh, git, commits, out, maxReferences) {
   let incomplete = false;
   const status = (source, error) => {
     if (error) incomplete = true;
@@ -328,7 +455,7 @@ function readGitHub(gh, commits, out, maxReferences) {
   // The texts in which the script looks for references, by kind. See rankReferences().
   const texts = { closing: [], bodies: [], messages: [] };
 
-  for (const { hash, message } of commits) {
+  for (const { hash, landing, message } of commits) {
     out.push(`=== pull request of commit ${hash}`);
     texts.messages.push(message);
     // A failed later page still gives the pull requests on the pages before it.
@@ -341,15 +468,27 @@ function readGitHub(gh, commits, out, maxReferences) {
 
     // GitHub also lists a pull request that has the commit only through its base branch.
     // The commit list of the pull request tells them apart. The exact SHA in the list proves
-    // membership also when the list is not complete.
+    // membership also when the list is not complete. A pull request that merged as the commit
+    // also has it.
+    // A stack of pull requests can merge as one merge commit. GitHub then gives each pull request of
+    // the stack that merge commit as merge_commit_sha. It lists the lowest pull request for each commit
+    // of the stack. Only the head of the top pull request is the second parent of the merge commit. The
+    // commit list of a lower pull request does not hold the commits of the pull requests above it.
     const contains = [];
     const unsure = lookup.gap ? [`the list of pull requests is not complete: ${lookup.gap}`] : [];
     for (const [number] of lookup.rows) {
       const pr = readOnce(number);
       if (pr.error) unsure.push(`#${number}: ${pr.error}`);
       else if (pr.commits.some((commit) => commit.sha === hash)) contains.push(number);
-      else if (pr.commitGap) unsure.push(`#${number}: ${pr.commitGap}, without this commit`);
-      else continue;
+      else if (pr.landing === hash) {
+        const merged = mergedHead(git, hash);
+        if (merged.error) unsure.push(`#${number}: ${merged.error}`);
+        else if (merged.head === undefined || merged.head === pr.head) contains.push(number);
+        else unsure.push(`#${number} merged as this commit, but the second parent of the commit, ${merged.head}, is not its head`);
+      } else if (pr.commitGap) unsure.push(`#${number}: ${pr.commitGap}, without this commit`);
+      else if (landing && landing !== hash && pr.landing === landing) {
+        unsure.push(`#${number} merged as the landing commit ${landing}, but its commit list does not hold this commit`);
+      } else continue;
       if (!pr.error) candidates.add(number);
     }
     if (contains.length > 1) unsure.push(`more than one pull request contains the commit: ${contains.map((n) => `#${n}`).join(', ')}`);
@@ -360,7 +499,8 @@ function readGitHub(gh, commits, out, maxReferences) {
       out.push('--- pull request: read, no pull request contains the commit', '');
     } else {
       confirmed.add(contains[0]);
-      out.push(`--- pull request: read, #${contains[0]}`, '');
+      const mergedAs = pulls.get(contains[0]).landing === hash ? ', merged as this commit' : '';
+      out.push(`--- pull request: read, #${contains[0]}${mergedAs}`, '');
     }
   }
 

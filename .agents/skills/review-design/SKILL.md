@@ -13,16 +13,21 @@ Other skills start from a different place:
 - `review-architecture` starts from the module structure.
 - This skill starts from symptoms that share a cause.
 
-Before you start, read the Vocabulary and the Principles in `.agents/skills/review-architecture/SKILL.md`. Use the words `module`, `interface`, `depth` and `seam` as it defines them. Use the words in `docs/design/GLOSSARY.md` for the domain.
+Before you start, read the Vocabulary and the Principles in `.agents/skills/review-architecture/SKILL.md`. Use the words in `docs/design/GLOSSARY.md` and in that Vocabulary.
 
 ## 1. Collect the symptoms
 
 Use these sources:
 
 - Findings from `review-pr` (Act on and Consider), review threads and issues.
-- Fix history of the paths. Fix commits that add many lines mark a place where the design was wrong. `<path>` starts at the repo root. It can also be a deleted path. A path that no commit changed is a wrong path, so the command then fails:
+- Fix history of the paths. Run the script below. It lists the commits on the first-parent line that changed the path.
+  Read commits with the `fix` type first. Do not exclude commits with other types.
+  Read the change before you count a commit as a fix. A fix that adds many lines can point to a design problem.
+  `<path>` starts at the repo root. It can also be a deleted path. The `--help` text says when the listed commits are landing commits, and gives the output and exit codes.
+  Resolve [scripts/fix-history.mjs](scripts/fix-history.mjs) from the directory of this `SKILL.md`. Replace `<script>` with its absolute path.
+  Run the command in the target repo:
   ```bash
-  git -C "$(git rev-parse --show-toplevel)" log -30 --format='%h %s' --numstat -- <path> | grep . || { echo "No commit changed this path. Check the path." >&2; false; }
+  node "<script>" <path>
   ```
 - For a branch or a PR, also read its own commits. A later commit that rewrites an earlier commit in the same branch is fix history too:
   ```bash
@@ -34,7 +39,7 @@ Write each symptom as one line with its `file:line`.
 
 ## 2. State the goals and the premise
 
-First write the goals once for the whole input. Number them G1, G2 and so on. A goal is an effect that the code must give. A goal must have an authority: a person or a doc that can decide what the product must do. Accept only these:
+First write the goals once for the whole input. Number them G1, G2 and so on. Use the meaning of a goal that `docs/design/GLOSSARY.md` gives. A goal must have an authority: a person or a doc that can decide what the product must do. Accept only these:
 
 - The request: the issue, the user's words, or the intent of the PR in one sentence.
 - A doc in Precedence in `docs/doc-rules.md`.
@@ -46,7 +51,7 @@ Everything else is a means. This is also true when a user can see it. If the aut
 
 Also find goals that the code does not give yet. Read the design docs for the area. If you decide by your own judgment that a doc applies to this case, mark the goal [INFERENCE]. The user must confirm it.
 
-A rule in `docs/design/overview.md` is always a goal. If you think that a rule is only a means, tell the user. Do not change the rule.
+A goal in `docs/design/goals.md` is always a goal. If you think that it is only a means, tell the user. Do not change it.
 
 Then, for each symptom, write in one sentence the design decision that it assumes. This decision is a means. Ask:
 
@@ -63,11 +68,11 @@ Put the symptoms with the same premise in one group. Write the cause of each gro
 - A group with 2 or more symptoms is a design problem.
 - If a fix adds more code than it removes, treat the fix as a symptom of the cause. Do not treat it as the answer.
 
-## 4. Check the project rules
+## 4. Check the design goals and docs
 
-Read Rules in `docs/design/overview.md` and the docs for the area. The table "What to read first" in `AGENTS.md` names them.
+Read `docs/design/goals.md` and the docs for the area. The table "What to read first" in `AGENTS.md` names them.
 
-- If a rule or a rejected option already answers the alternative, stop. Report the rule and do not propose the alternative.
+- If a design goal or a rejected option already answers the alternative, stop. Report it and do not propose the alternative.
 - If a doc and the code on `main` do not agree, stop and tell the user. Do not choose a side (see Precedence in `docs/doc-rules.md`).
 - If the change under review makes the code disagree with a doc, do not stop. Write it as a symptom. The change must follow the doc, or change the doc in the same change and give the reason.
 

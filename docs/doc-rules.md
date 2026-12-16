@@ -17,10 +17,11 @@ Each fact has one source. Put the source where a change to the fact always touch
 
 | Type | Location | Reader | Write | Do not write |
 |---|---|---|---|---|
-| Rules | [Rules](design/overview.md#rules) | All | The guarantees and technical rules that no change can break, and how each rule is enforced | Details of mechanisms |
+| Design goals | [Design goals](design/goals.md) | All | The goals that many rules, steps and settings serve, and that no change can break | The rules, steps and settings that give a goal, how they are enforced, details of mechanisms |
 | Design | `docs/design/` | Contributors | Mechanisms, decisions, current reasons, accepted costs, rejected options | Methods, fields, call sequences |
-| Glossary | [Glossary](design/GLOSSARY.md) | All | Design terms and their code names | Explanations of mechanisms |
-| Usage | `README.md` | Users | Install, start, stop, settings, update | Architecture, development process |
+| Glossary | [Glossary](design/GLOSSARY.md) | All | Shared terms (see [Names](#writing-style)), their code names, and in one sentence what each term is | Cases, exceptions and mechanisms: point to the file that gives them |
+| Usage | `README.md` | Users | — | Architecture, development process |
+| Template setup and update | [Template setup and update](template.md) | Maintainers of a repository from the template, and AI | The steps to set up the repository, to add the template to an existing repository and to take later template changes | Parameters of the update script (its `--help` gives them) |
 | Development | `docs/development.md` | Contributors and AI | What a contributor must do by hand: complete commands to build, run and check, the folder map, how to reproduce and fix a failed CI job, the branch protection setup | Design reasons, content that a config file or script already gives, behavior that tools handle automatically |
 | Parameters | The `--help` text of programs and scripts | Contributors and AI | What each parameter does, its default value, examples | — |
 | Contribution rules | `CONTRIBUTING.md` | Contributors and AI | Formats and procedures for commits, PRs and issues, the checks before a commit, and why its rules reject other options (Rejected approaches) | How to write docs (this file) |
@@ -39,6 +40,7 @@ To find where a fact goes, ask these questions in this order:
    - Why a rule of `CONTRIBUTING.md` or this file rejects an option: the Rejected approaches of that file.
    - Another reason for a rule of these files: next to the rule.
    - Any other reason or decision: a design doc.
+   - A decision to change nothing has no diff. Write it as a rejected option in the doc of the area.
 4. Is it how to do something? Then put it in the usage doc, the development doc, the parameter help or a skill, by reader.
 
 Only `--help` and the commented examples in config files give the full list of parameters and settings. The usage doc and the development doc give the complete command for a task. When they need a list, they point to `--help` or the config file.
@@ -49,6 +51,8 @@ Each section of the development doc answers "when must a contributor do what". I
 - Write behavior that tools handle automatically, with no action from the contributor, as a comment in the config file.
 - Write the reason for a setting as a config comment or in a design doc, in the order above.
 
+Write the design goals as a mermaid graph with an edge from a goal to each goal that it serves. Put each goal into the subgraph of the outcome that it describes (see [Design goals](design/goals.md)). State a goal as the effect on a reader or a user, not as a property of a means. To find the goal of a means, ask: if this means were impossible, what would you still want?
+
 Text for AI assistants has layers by the time that the assistant loads it. A lower layer does not repeat a higher layer:
 
 1. **Tools**: Do not write what the compiler, project references, Git hooks or CI enforce.
@@ -58,74 +62,51 @@ Text for AI assistants has layers by the time that the assistant loads it. A low
 
 ## Precedence
 
-1. [Rules](design/overview.md#rules)
+1. [Design goals](design/goals.md)
 2. The design docs in `docs/design/`
 
 <!-- TEMPLATE: Add levels if you have them, for example "Data files are the source for values" or a plan doc. -->
 
-Only the maintainer can decide to change a rule. If a doc and the code do not agree, do not choose a side. Stop and ask the maintainer. After the maintainer decides, correct the wrong side.
+The goals of all subgraphs in [Design goals](design/goals.md) are at level 1. If two design goals do not agree, do not choose one. Stop and ask the maintainer.
+
+Only the maintainer can decide to change a design goal. If a doc and the code do not agree, do not choose a side. Stop and ask the maintainer. After the maintainer decides, correct the wrong side.
 
 ## Writing style
 
-- **Current state only**: Write the current decisions, reasons and evidence. Do not write how they changed, for example "removed", "changed to", "no longer" or "originally". Git holds the history (see [History in CONTRIBUTING.md](../CONTRIBUTING.md#history)).
+- **Current state only**: Write the current decisions, reasons and evidence. Do not write how they changed, for example "removed", "changed to", "no longer" or "originally". Old content in a doc goes into the context of AI assistants. Git holds the history.
 - **Rejected options**: Keep only options that somebody can still propose under the current conditions, with the reason. Delete options that are no longer relevant.
+- **Scope of reasons**: State the conditions that limit a reason. Do not use a reason that applies to only one project to justify a rule for several projects.
 - **Evidence**: For a measurement or a check, give the environment, the method and the numbers. Put them next to the decision.
-- **Names**: Design docs can name folders, projects and files to show where a structure is. Write design terms as the [glossary](design/GLOSSARY.md) gives them. Add a new term to the glossary first.
+- **Names**: Design docs can name folders, projects and files to show where a structure is.
+  - Define a term with a meaning that differs from plain English. Also define a term that you choose from several terms for the same thing.
+  - Put the definition where readers start the work that uses the term. A standalone file and a skill each have their own entry point. The files in a skill directory share the skill's entry point.
+  - Use the [glossary](design/GLOSSARY.md) when readers at more than one entry point need the same definition. Put the term with related terms, after the terms that its definition uses.
+  - Write each term as its definition gives it.
 - **Commands**:
   - Do not write a local path of any person.
   - In a doc for people, give complete commands that a reader can copy and run. Put other paths in a variable first. Use the variable in the commands after it.
-  - In a skill, a command can have a placeholder, for example `<hash>`. The AI assistant replaces it.
-  - A command in a skill must fail with an error when its input is wrong, for example a path that does not exist or a placeholder that stays. Then empty output means that a valid query found nothing.
+- **Commands and scripts in skills**: The goal is that an AI assistant that follows a skill does not misjudge a result. The AI assistant knows how complete each result is, and whether the result answers its query.
+  - A command can have a placeholder, for example `<hash>`. The AI assistant replaces it.
+  - A command or a script must fail with an error when its input is wrong, for example a path that does not exist or a placeholder that stays.
+  - A command can give a wrong or incomplete result and not say so. Do not handle such a case in the skill text. Handle it in a script with tests. If only one skill runs the script, put it and its tests in that skill's `scripts/` folder. Otherwise, put them in `tools/`. Examples of such text are an error branch, a check after the command, and a second run with other options.
+- **Languages**:
+  - Write code, comments, docs, commits, PRs and issues in English.
+  - AI assistants write explanations and reports in the conversation in the language that the user uses.
 - **Format**: Use GitHub Markdown, so that every editor can read and write it.
-  - Use lowercase English for file and folder names, with `-` between words, for example `design/architecture.md`. Keep conventional uppercase names, for example `README.md` and `GLOSSARY.md`.
-  - Use relative links, for example `[Rules](design/overview.md#rules)`. The anchor is the heading id that GitHub makes.
-  - Use `![description](path)` for images. Use `> [!IMPORTANT]` for notes.
+  - Use lowercase English for file and folder names, with `-` between words, for example `doc-rules.md`. Keep conventional uppercase names, for example `README.md` and `GLOSSARY.md`.
+  - Use relative links, for example `[Folders](development.md#folders)`. The anchor is the heading id that GitHub makes.
+  - Use `![description](path)` for images.
   - Do not use syntax that only one editor knows, for example `[[wikilink]]` or `![[embed]]`. Do not add frontmatter to docs.
-- **Sentences** (from ASD-STE100). These rules apply in every language:
+- **Sentences** (ASD-STE100):
   - One sentence gives one fact. One instruction gives one action.
   - Do not join sentences with a semicolon. Write two sentences.
   - Say who does what, for example "the program draws the frame". Use the active voice.
   - Use a list for three or more steps or conditions.
-  - Use one term for one thing from start to end, as the [glossary](design/GLOSSARY.md) gives it. Do not alternate synonyms.
+  - Use one term for one thing from start to end, as its definition gives it. Do not alternate synonyms.
   - Do not stack hedges, for example "may possibly help". State a fact directly. Keep one "can" or "possibly" for a fact that is not certain.
-  - Do not use marketing adjectives, for example powerful, seamless or efficient. Give a number or a behavior.
+  - Do not use marketing adjectives, for example powerful, seamless or efficient. Give a number or a behavior. A doc that promotes the project, for example `README.md`, can use them.
   - One paragraph has one topic.
-  - English text only: an instruction has 20 words or fewer. A description sentence has 25 words or fewer.
-
-## Languages
-
-<!-- TEMPLATE: Choose the language of each row that is not fixed.
-If PR bodies and issues use a language other than English, translate the text that readers see in their templates.
-This includes the template names and descriptions in the issue template chooser.
-Do not translate the names in the list below.
-The templates are in `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/`.
--->
-
-| Text | Language | Fixed |
-|---|---|---|
-| `AGENTS.md`, skills, `CONTRIBUTING.md` and this file | English | Yes |
-| Code and comments | English | No |
-| Commit subjects and PR titles (a PR title becomes the subject of its merge commit) | English | No |
-| Commit bodies, PR bodies, issues, and PR and issue templates | English | No |
-| Design docs, `README.md`, `docs/development.md` and `SECURITY.md` | English | No |
-
-The fixed rows stay in English for two reasons:
-
-- AI assistants follow these files. The word limits in Sentences apply only to English.
-- The template gives the skills in English. A translation costs much work and gives an AI reader nothing.
-
-Keep these names and keywords in English so tools and English files can find them:
-
-- The commit types and the trailer names, for example `Why:` and `Supersedes:`. The `trace-decision` skill searches for them.
-- GitHub closing keywords, for example `Closes` in `Closes #<issue-number>`.
-- The `## Checks` heading in `.github/pull_request_template.md`. The `trace-decision` script leaves out this section of a PR body.
-- File and folder names.
-- The doc headings that the English files name:
-  - Rules in `docs/design/overview.md`.
-  - Modules and Where a feature goes in `docs/design/architecture.md`, and the column names of the Modules table.
-  - Build and test, CI and Branch protection in `docs/development.md`.
-
-AI assistants write explanations and reports in the conversation in the language that the user uses.
+  - An instruction has 20 words or fewer. A description sentence has 25 words or fewer.
 
 ## Rejected approaches
 
@@ -136,7 +117,4 @@ AI assistants write explanations and reports in the conversation in the language
 | Editor-specific vault settings and syntax | Not every contributor uses the same editor. A wikilink is not a link on GitHub. Standard Markdown works in every editor |
 | Change proposals with an archive (for example OpenSpec) | The design docs are the specification. An archive keeps history |
 | Process docs: plans, audits, logs, retrospectives | Git and the commits cover them. Write the cause of a bug that is not clear as a comment next to the fix |
-| Architecture doc templates (C4, arc42) | Too large for a small project. The architecture doc and the folder map in the development doc are sufficient |
-| Folders by reader type: tutorials, how-to, reference, explanation | Too few docs. Use this split only to choose between the usage doc, the development doc and the parameter help |
 | Commands that a reader can copy and run, also in skills | The AI assistant replaces the placeholders. The variables add lines, and they do not stop a command that ends with empty output |
-| Word limits of ASD-STE100 for text in other languages | The limits count English words, and the STE dictionary is English. Text in other languages uses only the structure rules in Sentences |
