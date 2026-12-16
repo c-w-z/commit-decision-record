@@ -28,7 +28,7 @@ Use a template in `.github/ISSUE_TEMPLATE/`. Complete all required fields. Compl
 - Write the PR title and the PR body as [Message format](#message-format) says.
 - Do not force-push `main`, and do not rewrite the commits that are in `main`.
 - **Comment for the reviewer:** After you open the PR, add a comment. Name the main files and the files that only follow the change. Give the checks that CI does not do, with the results that you saw, for example a manual test or a measurement. Do not write a result that you did not see.
-  - Do not write build, test or link check results. CI shows them.
+  - Do not write the result of a check that a CI job runs. CI shows it.
   - If you did no check beyond CI, write "None beyond CI".
   - For a visual change, attach a screenshot.
 
@@ -85,7 +85,7 @@ Each item is a `##` section. Leave out a section that does not apply.
 - **Why:** Say why the change is needed before you say why you chose this solution. Give a source for each statement (see [Sources of the reason](#sources-of-the-reason)).
 - **Rejected, Cost and Evidence:** Each one holds a list with one item for each rejected option, accepted cost or fact.
   - `## Cost` gives a cost of the chosen option. A later reader then knows that the cost was accepted and not missed. To remove an accepted cost, first overturn the decision.
-  - `## Evidence` gives facts that the diff and CI do not show. Examples are a measurement, an experiment or the behavior of an external program. Do not write build or test results, or the results of a grep or a link check. CI checks them.
+  - `## Evidence` gives facts that the diff and CI do not show. Examples are a measurement, an experiment or the behavior of an external program. Do not write the result of a check that a CI job runs, or the result of a grep.
   - For an overturned decision, give an item in `## Rejected` that says why the change does not keep it.
 - Write each fact in one section only. A common mistake is to give the reason against a rejected option in `## Why` and again in `## Rejected`. Another is to give a cost of the chosen option in `## Why` and not in `## Cost`.
 - **Summary:** Name each change at the level of behavior: which rule, step, command or output changes. Do not repeat what the diff shows, for example the text of a rule, in your own words or not. Do not give the reason for a detail. Do not list every commit.
