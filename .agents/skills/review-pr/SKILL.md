@@ -75,7 +75,7 @@ Put each finding in Act on or Consider (see `docs/design/GLOSSARY.md`), or in on
 
 ## Report
 
-Write in the language that the user uses. Use these parts in this order:
+Use these parts in this order:
 
 1. Intent: the paragraph from step 2.
 2. CI: the status from step 1.

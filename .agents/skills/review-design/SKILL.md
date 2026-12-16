@@ -91,7 +91,7 @@ Give the evidence level of each claim: read in the code, traced by hand, or run.
 
 ## 6. Report
 
-Give the report in the conversation. Do not write a report file. Use the language that the user uses.
+Give the report in the conversation. Do not write a report file.
 
 1. **Symptoms**: the list from step 1, grouped as in step 3. List the bugs from step 3 apart from the groups.
 2. **Goals**: the goals from step 2, each with its authority.
