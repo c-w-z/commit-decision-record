@@ -74,6 +74,7 @@ All text of the template is in English. To use another language for some text, d
 1. In Languages in [docs/doc-rules.md](doc-rules.md#writing-style), replace the line with the `TEMPLATE:` comment. Give the language of each type of text, for example design docs, `README.md`, PRs, issues and commits.
    - PRs and landing commits have one language (see [Landing commit message in CONTRIBUTING.md](../CONTRIBUTING.md#landing-commit-message)).
    - The commits inside a PR can have a different language.
+   - If docs use another language, add a section at the end of [docs/design/GLOSSARY.md](design/GLOSSARY.md) with a table `| Term | <language> |`. Give each term its translation, or the English term to keep it in English. Do not add a column to the template tables. A template update then conflicts when it changes one of their rows.
 2. If PRs use another language, translate the text that readers see in `.github/pull_request_template.md`. Keep these in English:
    - The text that [Message format in CONTRIBUTING.md](../CONTRIBUTING.md#message-format) keeps in English.
    - GitHub closing keywords, for example `Closes` in `Closes #12`. GitHub recognizes only the English keywords.
@@ -126,6 +127,7 @@ The update script merges the template changes since the commit in `.template-sou
 
 3. Read the report of the script. Resolve each conflict, then run `git add <path>`.
 4. Do the steps of each breaking change in the report, for example a new label or a new required check.
+   If the glossary has a table of translations, add a row for each new term of the template sections.
 5. Review the staged changes, and commit them in one commit. `.template-source` then records the new template commit.
 
 The `[path]` sections of `.template-source` name the template files that your repository moved or does not take. The `--help` text of the script gives the settings and the rule for each path. To print it, run the command of step 2 with `--help` in place of `FETCH_HEAD`.
