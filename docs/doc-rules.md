@@ -57,7 +57,9 @@ Text for AI assistants has layers by the time that the assistant loads it. A low
 
 1. **Tools**: Do not write what the compiler, project references, Git hooks or CI enforce.
 2. **`AGENTS.md`**: AI assistants read it every time. Skills do not repeat it.
-3. **This file and `CONTRIBUTING.md`**: AI assistants read them only when they write a doc, a comment, a commit message, a PR or an issue. A skill points to a section at the step that uses it. `AGENTS.md` points to a section only for a task that no skill covers. Neither copies a section.
+3. **This file and `CONTRIBUTING.md`**: AI assistants read them only when they write a doc, a comment, a commit message, a PR or an issue. `AGENTS.md` and skills point to their sections and do not copy them. Each section gets its pointer in one layer:
+   - A section that applies at an event that can occur in any task, for example a commit or text for outside readers: `AGENTS.md` points to it once and names the event. Skills do not repeat the pointer.
+   - Any other section: the skill whose procedure uses it points to it at the step that uses it.
 4. **Skills**: AI assistants read a skill only when its condition is true. A skill gives only the steps of its procedure.
 
 ## Precedence
