@@ -18,12 +18,13 @@ The command and the requirements are in Update from the template in `docs/templa
 
 ## Resolve the conflicts
 
-For each unmerged path:
+For each conflict in the report:
 
-1. Read both sides of the conflict.
-2. Keep the setup choices of the project: the placeholder values, the sections that the project filled from the template comments, and the rules that the project added. Take the change of the template.
+1. Read both sides of the conflict. For a file/folder conflict, include the file that Git moved and all staged paths under the folder.
+2. Keep the placeholder values, the sections that the project filled and the rules that the project added. Take the change of the template.
 3. If you cannot keep both, stop. Ask the user which side to keep. Do not reword the text of the template to make both fit.
-4. Resolve the conflict in the file, and finish it as the step for conflicts in Update from the template says.
+4. Resolve all paths of the conflict together. For a file/folder conflict, put the chosen file or folder at the original path. Do not leave a temporary path that Git created.
+5. Stage the result for all affected paths, including deletions.
 
 ## Check the result
 
