@@ -93,7 +93,6 @@ Only the maintainer can decide to change a design goal. If a doc and the code do
   - Write `AGENTS.md`, the skills, `CONTRIBUTING.md` and this file in English. A template update merges the template changes into them. A translated file can conflict when an update changes the same lines.
   - Write code, comments, docs, commits, PRs and issues in English. <!-- TEMPLATE: To choose another language, see Languages in docs/template.md. -->
   - Keep a name in English when a tool or an English file finds it by its text. An example is a heading that a skill names. The `markdown-links` check finds a broken link, but not a broken name in text.
-  - AI assistants write explanations and reports in the conversation in the language that the user uses.
 - **Format**: Use GitHub Markdown, so that every editor can read and write it.
   - Use lowercase English for file and folder names, with `-` between words, for example `doc-rules.md`. Keep conventional uppercase names, for example `README.md` and `GLOSSARY.md`.
   - Use relative links, for example `[Folders](development.md#folders)`. The anchor is the heading id that GitHub makes.
