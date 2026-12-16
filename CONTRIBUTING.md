@@ -81,7 +81,7 @@ Each item is a `##` section. Leave out a section that does not apply.
 - Use `feat` to add a capability or intentionally change expected behavior.
   This includes changes to what docs and skills require or recommend.
 - Use `docs` to improve wording, examples, or formatting without changing expected behavior.
-- Write the message in English. Keep doc and section names as they are (`doc-rules#precedence`).
+- Write the message in the language that Languages in [docs/doc-rules.md](docs/doc-rules.md#writing-style) gives. Keep the type and the `##` headings of the format in English. Keep doc and section names as they are (`doc-rules#precedence`).
 - **Why:** Say why the change is needed before you say why you chose this solution. Give a source for each statement (see [Sources of the reason](#sources-of-the-reason)).
 - **Rejected, Cost and Evidence:** Each one holds a list with one item for each rejected option, accepted cost or fact.
   - `## Cost` gives a cost of the chosen option. A later reader then knows that the cost was accepted and not missed. To remove an accepted cost, first overturn the decision.

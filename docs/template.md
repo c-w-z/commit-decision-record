@@ -63,8 +63,22 @@ This file gives the steps to set up a repository from the template, to add the t
    - If the feature is unavailable, replace the reporting instructions in [`SECURITY.md`](../SECURITY.md) with a private contact method.
 6. Replace `README.md` with the usage docs of your project (see Where to write in [docs/doc-rules.md](doc-rules.md)).
 7. Replace `LICENSE` if your project uses a different license or copyright holder. Keep `THIRD_PARTY_NOTICES.md`. It holds the license of the files that came from the template.
+8. Choose the languages of the project. See [Languages](#languages).
 
 </details>
+
+## Languages
+
+All text of the template is in English. To use another language for some text, do these steps:
+
+1. In Languages in [docs/doc-rules.md](doc-rules.md#writing-style), replace the line with the `TEMPLATE:` comment. Give the language of each type of text, for example design docs, `README.md`, PRs, issues and commits.
+   - PRs and landing commits have one language (see [Landing commit message in CONTRIBUTING.md](../CONTRIBUTING.md#landing-commit-message)).
+   - The commits inside a PR can have a different language.
+   - If docs use another language, decide which terms in [the glossary](design/GLOSSARY.md) to translate and which to keep in English.
+2. If PRs use another language, translate the text that readers see in `.github/pull_request_template.md`. Keep these in English:
+   - The text that [Message format in CONTRIBUTING.md](../CONTRIBUTING.md#message-format) keeps in English.
+   - GitHub closing keywords, for example `Closes` in `Closes #12`. GitHub recognizes only the English keywords.
+3. If issues use another language, translate the text that readers see in `.github/ISSUE_TEMPLATE/`. This includes the name and the description of each issue form in the issue template chooser. Keep in English the label names in the issue forms. The setup step for labels creates them.
 
 ## Add to an existing repository
 

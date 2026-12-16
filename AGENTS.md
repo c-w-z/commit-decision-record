@@ -22,7 +22,7 @@ Design docs are in `docs/design/`.
 
 ## Conventions
 
-- Write messages and reports to the user in the language that the user uses in the conversation. Write docs, code, commits, PRs and issues in English (see Languages in `docs/doc-rules.md`).
+- Write messages and reports to the user in the language that the user uses in the conversation. Write docs, code, commits, PRs and issues in the languages that Languages in `docs/doc-rules.md` gives.
 - Make every commit with the `commit` skill.
 - Ask the user before you do an action that changes something outside the local clone, for example a push, a merge or a GitHub comment.
 
