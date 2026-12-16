@@ -1,7 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -335,6 +335,79 @@ test('with no base to find, the script fails and changes nothing, and --base giv
   assert.equal(result.status, 0, result.stderr);
   assert.equal(read(project, 'docs/b.md'), 'b changed\n');
   assert.match(result.stdout, /^Base: \S+ \(from --base\)/);
+});
+
+test('with --no-base, the script adds the template files that the repository does not have, keeps the others, and lists no breaking changes', () => {
+  const template = makeTemplate();
+  chmodSync(join(template, '.githooks/pre-push'), 0o755);
+  gitIn(template, 'update-index', '--chmod=+x', '.githooks/pre-push');
+  commit(template, 'chore: make the hook executable');
+  write(template, 'docs/b.md', 'b changed\n');
+  commit(template, 'feat!: rename the label\n\n## Breaking change\n\nRename the label in the settings.\n');
+  const project = init('existing');
+  write(project, 'README.md', '# Demo\n');
+  write(project, 'docs/b.md', 'own b\n');
+  write(project, 'docs/own.md', 'own\n');
+  commit(project, 'Initial commit');
+  const latest = fetch(project, template);
+
+  const result = run(project, '--no-base', latest);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^Base: none \(from --no-base\)\n/);
+  assert.doesNotMatch(result.stdout, /Breaking changes/);
+  assert.equal(read(project, 'docs/a.md'), 'Name: NAME\ntwo\nthree\n');
+  assert.equal(read(project, 'docs/c.md'), 'c\n');
+  assert.match(gitIn(project, 'ls-files', '-s', '.githooks/pre-push'), /^100755 /);
+  assert.equal(read(project, 'README.md'), '# Demo\n');
+  assert.equal(read(project, 'docs/b.md'), 'own b\n');
+  assert.equal(read(project, 'docs/own.md'), 'own\n');
+  assert.match(result.stdout, /Not merged: new template files at a path where the repository has other content[^\n]*\n {2}docs\/b\.md\n/);
+  assert.equal(recorded(project), latest);
+});
+
+test('with --no-base, a file that a [path] section skips is added when the repository does not have it, and kept when it has it', () => {
+  const template = makeTemplate({
+    LICENSE: 'license\n',
+    '.template-source': `${RECORD}[path "LICENSE"]\n\tskip = true\n`,
+  });
+  const bare = init('bare');
+  write(bare, 'docs/own.md', 'own\n');
+  commit(bare, 'Initial commit');
+  const withLicense = init('with-license');
+  write(withLicense, 'LICENSE', 'own license\n');
+  commit(withLicense, 'Initial commit');
+
+  const bareResult = run(bare, '--no-base', fetch(bare, template));
+  const licenseResult = run(withLicense, '--no-base', fetch(withLicense, template));
+
+  assert.equal(bareResult.status, 0, bareResult.stderr);
+  assert.equal(read(bare, 'README.md'), '# NAME\n');
+  assert.equal(read(bare, 'LICENSE'), 'license\n');
+  assert.doesNotMatch(bareResult.stdout, /skips these paths/);
+  assert.equal(licenseResult.status, 0, licenseResult.stderr);
+  assert.equal(read(withLicense, 'README.md'), '# NAME\n');
+  assert.equal(read(withLicense, 'LICENSE'), 'own license\n');
+  assert.match(licenseResult.stdout, /skips these paths[^\n]*\n {2}LICENSE\n/);
+});
+
+test('--no-base stops when .template-source holds a template commit, or when --base is also given, and changes nothing', () => {
+  const template = makeTemplate();
+  const project = makeProject(template);
+  setup(project, gitIn(template, 'rev-parse', 'HEAD'));
+  write(template, 'docs/b.md', 'b changed\n');
+  commit(template, 'docs: change b');
+  const latest = fetch(project, template);
+
+  const withRecord = run(project, '--no-base', latest);
+  const withBase = run(project, '--no-base', '--base', latest, latest);
+
+  assert.equal(withRecord.status, 1);
+  assert.match(withRecord.stderr, /holds the template commit/);
+  assert.equal(withBase.status, 1);
+  assert.match(withBase.stderr, /--base or --no-base, not both/);
+  assert.equal(gitIn(project, 'status', '--porcelain'), '');
+  assert.equal(read(project, 'docs/b.md'), 'b\n');
 });
 
 test('changes to tracked files stop the script before it changes a file', () => {
