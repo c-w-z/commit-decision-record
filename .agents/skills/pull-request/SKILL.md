@@ -1,6 +1,6 @@
 ---
 name: pull-request
-description: Use before you write a PR or an issue, and before you merge a PR.
+description: Use before you write a PR, an issue or a GitHub comment, and before you merge a PR.
 ---
 
 # Pull request and issue
@@ -14,6 +14,7 @@ description: Use before you write a PR or an issue, and before you merge a PR.
 
 - For a PR, follow Text for outside readers, Pull requests and Landing commit message in `CONTRIBUTING.md`. Also write the comment for the reviewer now, and run the cold-read check on it. Ask the user for both actions in one request: to open the PR and to post the comment.
 - For an issue, follow Text for outside readers and Issues in `CONTRIBUTING.md`.
+- For a GitHub comment, follow Text for outside readers in `CONTRIBUTING.md`, and run the cold-read check on it.
 - Write a commit hash as plain text. Do not put it in backticks. GitHub links a plain hash to its commit, but it does not link a hash in a code span.
 
 ## Sources of the reason
