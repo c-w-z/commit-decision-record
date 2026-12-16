@@ -5,14 +5,12 @@ description: Use for every commit in this repo (asked to commit, "/commit", or f
 
 # Commit
 
-The rules and the message format are in Pull requests and Landing commit message in `CONTRIBUTING.md`. This skill gives the procedure.
-
 ## Before you commit
 
 1. Run `git status -sb`. The first line shows the branch.
    - Make sure that it is the branch of the current task. A different person or session can change the branch in the same folder. If the branch is wrong, stop and ask the user.
    - Commit only the changes that you made for the current task. If you find changes that you did not make, stop and ask the user.
-2. Do the steps in "Before you finish" in `AGENTS.md`.
+2. Do the steps in Before you commit in `CONTRIBUTING.md`.
 
 ## Stage the changes
 

@@ -7,7 +7,7 @@ For AI assistants: read this file before you start. It contains only hard conven
 Design docs are in `docs/design/`.
 
 - **Read `docs/doc-rules.md` before you write a doc or a comment.** It says what to write, where to write it and how much detail to give.
-- **Read `CONTRIBUTING.md` before you write a commit message, a PR or an issue.** It gives the formats and the rules. Text for outside readers (PR, issue, commit body, comment) must make sense without the conversation (see Text for outside readers in `CONTRIBUTING.md`).
+- **Read Text for outside readers in `CONTRIBUTING.md` before you write a GitHub comment.**
 - Do not break the design goals in `docs/design/goals.md`. Only the maintainer can change a design goal.
 - If two docs, or a doc and the code, do not agree, do not choose one. Stop and tell the user. The maintainer decides which side is wrong. The order of precedence is in Precedence in `docs/doc-rules.md`.
 - Shared terms and their names in code: `docs/design/GLOSSARY.md`.

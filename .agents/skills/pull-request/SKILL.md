@@ -5,8 +5,6 @@ description: Use before you write a PR or an issue, and before you merge a PR.
 
 # Pull request and issue
 
-The rules are in `CONTRIBUTING.md`: Text for outside readers, Pull requests, Landing commit message and Issues. The reader has only the repo and your text. The reader did not see the conversation. This skill gives the procedure.
-
 ## Before you open
 
 1. Make sure that the commits are done.
@@ -14,8 +12,8 @@ The rules are in `CONTRIBUTING.md`: Text for outside readers, Pull requests, Lan
 
 ## Write the text
 
-- For a PR, follow Pull requests and Landing commit message in `CONTRIBUTING.md`. Also write the comment for the reviewer now, and run the cold-read check on it. Ask the user for both actions in one request: to open the PR and to post the comment.
-- For an issue, follow Issues in `CONTRIBUTING.md`.
+- For a PR, follow Text for outside readers, Pull requests and Landing commit message in `CONTRIBUTING.md`. Also write the comment for the reviewer now, and run the cold-read check on it. Ask the user for both actions in one request: to open the PR and to post the comment.
+- For an issue, follow Text for outside readers and Issues in `CONTRIBUTING.md`.
 - Write a commit hash as plain text. Do not put it in backticks. GitHub links a plain hash to its commit, but it does not link a hash in a code span.
 
 ## Sources of the reason
