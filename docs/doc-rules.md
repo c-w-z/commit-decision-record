@@ -78,7 +78,7 @@ Only the maintainer can decide to change a design goal. If a doc and the code do
 - **Scope of reasons**: State the conditions that limit a reason. Do not use a reason that applies to only one project to justify a rule for several projects.
 - **Evidence**: For a measurement or a check, give the environment, the method and the numbers. Put them next to the decision.
 - **Names**: Design docs can name folders, projects and files to show where a structure is.
-  - Define a term with a meaning that differs from plain English. Also define a term that you choose from several terms for the same thing.
+  - Define a term with a meaning that differs from its everyday meaning. Also define a term that you choose from several terms for the same thing.
   - Put the definition where readers start the work that uses the term. A standalone file and a skill each have their own entry point. The files in a skill directory share the skill's entry point.
   - Use the [glossary](design/GLOSSARY.md) when readers at more than one entry point need the same definition. Put the term with related terms, after the terms that its definition uses.
   - Write each term as its definition gives it.
@@ -90,9 +90,9 @@ Only the maintainer can decide to change a design goal. If a doc and the code do
   - A command or a script must fail with an error when its input is wrong, for example a path that does not exist or a placeholder that stays.
   - A command can give a wrong or incomplete result and not say so. Do not handle such a case in the skill text. Handle it in a script with tests. If only one skill runs the script, put it and its tests in that skill's `scripts/` folder. Otherwise, put them in `tools/`. Examples of such text are an error branch, a check after the command, and a second run with other options.
 - **Languages**:
-  - Write `AGENTS.md`, the skills, `CONTRIBUTING.md` and this file in English.
+  - Write `AGENTS.md`, the skills, `CONTRIBUTING.md` and this file in English. A template update merges the template changes into them. A translated file can conflict when an update changes the same lines.
   - Write code, comments, docs, commits, PRs and issues in English. <!-- TEMPLATE: To choose another language, see Languages in docs/template.md. -->
-  - Keep a name in English when a tool or an English file finds it by its text. An example is a heading that a skill names.
+  - Keep a name in English when a tool or an English file finds it by its text. An example is a heading that a skill names. The `markdown-links` check finds a broken link, but not a broken name in text.
   - AI assistants write explanations and reports in the conversation in the language that the user uses.
 - **Format**: Use GitHub Markdown, so that every editor can read and write it.
   - Use lowercase English for file and folder names, with `-` between words, for example `doc-rules.md`. Keep conventional uppercase names, for example `README.md` and `GLOSSARY.md`.
