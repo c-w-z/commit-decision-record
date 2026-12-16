@@ -71,13 +71,15 @@ This file gives the steps to set up a repository from the template, to add the t
 
 All text of the template is in English. To use another language for some text, do these steps:
 
-1. In Languages in [docs/doc-rules.md](doc-rules.md#writing-style), replace the line with the `TEMPLATE:` comment. Give the language of each type of text, for example design docs, `README.md`, PR bodies and issues.
-2. Keep `AGENTS.md`, the skills, `CONTRIBUTING.md` and `docs/doc-rules.md` in English. A template update merges the template changes into them. A translated file conflicts with each update.
-3. If PR bodies and issues use another language, translate the text that readers see in `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/`. This includes the name and the description of each issue form in the issue template chooser. Keep these in English:
-   - The `##` headings of the PR template. [Message format in CONTRIBUTING.md](../CONTRIBUTING.md#message-format) gives them, and the `pr-description` check finds `## Summary` by its text.
-   - The label names in the issue forms. The setup step for labels creates them.
+1. In Languages in [docs/doc-rules.md](doc-rules.md#writing-style), replace the line with the `TEMPLATE:` comment. Give the language of each type of text, for example design docs, `README.md`, PRs, issues and commits.
+   - PRs and landing commits have one language. The merge copies the PR title and body into the landing commit, and the maintainer does not rewrite them (see [Landing commit message in CONTRIBUTING.md](../CONTRIBUTING.md#landing-commit-message)).
+   - The commits inside a PR can have a different language.
+2. Keep `AGENTS.md`, the skills, `CONTRIBUTING.md` and `docs/doc-rules.md` in English. A template update merges the template changes into them. A translated file can conflict when a template update changes the same lines.
+3. If PRs use another language, translate the text that readers see in `.github/pull_request_template.md`. Keep these in English:
+   - The `##` headings. [Message format in CONTRIBUTING.md](../CONTRIBUTING.md#message-format) gives them, and the `pr-description` check finds `## Summary` by its text.
    - GitHub closing keywords, for example `Closes` in `Closes #12`. GitHub recognizes only the English keywords.
-4. When you translate a doc, keep each heading that an English file names in text, for example CI in `docs/development.md`. The `markdown-links` check finds only a broken link, not a broken name in text.
+4. If issues use another language, translate the text that readers see in `.github/ISSUE_TEMPLATE/`. This includes the name and the description of each issue form in the issue template chooser. Keep in English the label names in the issue forms. The setup step for labels creates them.
+5. When you translate a doc, keep each heading that an English file names in text, for example CI in `docs/development.md`. The `markdown-links` check finds only a broken link, not a broken name in text.
 
 ## Add to an existing repository
 
