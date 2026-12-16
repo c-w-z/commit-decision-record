@@ -32,6 +32,8 @@ This file gives the steps to set up a repository from the template, to add the t
    git grep -n --untracked -e '{{' -e 'TEMPLATE:' -- ':!docs/template.md'
    ```
 
+   Act only on a match that is a placeholder of the table or a `TEMPLATE:` comment. The output has other matches, for example the `${{ }}` expressions in the workflows of GitHub Actions.
+
 3. Do the other setup steps.
 
 <details>
@@ -110,7 +112,7 @@ Copy all files of one template commit. The files refer to each other. For exampl
 
 ## Update from the template
 
-The update script merges the template changes since the commit in `.template-source` into your files. It keeps the changes of your setup. It needs Git 2.40 or later and [Node.js](https://nodejs.org/).
+The update script merges the template changes since the commit in `.template-source` into your files. It keeps the changes of your setup. It needs Git 2.40 or later and [Node.js](https://nodejs.org/). An AI assistant can do these steps with the [`update-template`](../.agents/skills/update-template/SKILL.md) skill.
 
 1. Commit or stash the changes to tracked files.
 2. Fetch the template, and run the script of the latest template commit:
