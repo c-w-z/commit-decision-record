@@ -22,7 +22,7 @@ const HELP = `Usage: node "<script>" [--base <commit> | --no-base] <latest>
 Merges the template changes from the base commit to <latest> into the files of the repository.
 The script changes the working tree and the index. It does not commit.
 
-Run the command in the repository that came from the template. Tracked files must have no
+Run the command in the repository to update. Tracked files must have no
 changes in the working tree or the index. No untracked file, also no file that Git ignores, can
 be at a path that the update writes. The script needs Git 2.40 or later.
 
@@ -34,11 +34,14 @@ be at a path that the update writes. The script needs Git 2.40 or later.
                     commit on the first-parent line of <latest> that has the same tree as the first
                     commit of the repository. A repository from "Use this template" has such a commit.
   --no-base         The repository has no template commit, for example a repository that exists
-                    before it gets the template. The base has no files. The script adds each
-                    template file that the repository does not have, also a file that a [path]
-                    section skips, lists each path that the repository has with other content, and
-                    does not list breaking changes. The script stops if .template-source holds a
-                    template commit. Do not use it with --base.
+                    before it gets the template. The base has no files.
+                    The script adds each template file that the repository does not have.
+                    A [path] section with skip = true applies only to a file that the repository
+                    has. The script adds a skipped file that the repository does not have.
+                    The script lists each path that the repository has with other content.
+                    The script does not list breaking changes.
+                    The script stops if .template-source holds a template commit.
+                    Do not use it with --base.
   --help            Print this text.
 
 .template-source:
