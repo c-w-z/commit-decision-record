@@ -90,7 +90,9 @@ Only the maintainer can decide to change a design goal. If a doc and the code do
   - A command or a script must fail with an error when its input is wrong, for example a path that does not exist or a placeholder that stays.
   - A command can give a wrong or incomplete result and not say so. Do not handle such a case in the skill text. Handle it in a script with tests. If only one skill runs the script, put it and its tests in that skill's `scripts/` folder. Otherwise, put them in `tools/`. Examples of such text are an error branch, a check after the command, and a second run with other options.
 - **Languages**:
-  - Write code, comments, docs, commits, PRs and issues in English.
+  - Write `AGENTS.md`, the skills, `CONTRIBUTING.md` and this file in English.
+  - Write code, comments, docs, commits, PRs and issues in English. <!-- TEMPLATE: To choose another language, see Languages in docs/template.md. -->
+  - Keep a name in English when a tool or an English file finds it by its text. An example is a heading that a skill names.
   - AI assistants write explanations and reports in the conversation in the language that the user uses.
 - **Format**: Use GitHub Markdown, so that every editor can read and write it.
   - Use lowercase English for file and folder names, with `-` between words, for example `doc-rules.md`. Keep conventional uppercase names, for example `README.md` and `GLOSSARY.md`.
@@ -106,7 +108,7 @@ Only the maintainer can decide to change a design goal. If a doc and the code do
   - Do not stack hedges, for example "may possibly help". State a fact directly. Keep one "can" or "possibly" for a fact that is not certain.
   - Do not use marketing adjectives, for example powerful, seamless or efficient. Give a number or a behavior. A doc that promotes the project, for example `README.md`, can use them.
   - One paragraph has one topic.
-  - An instruction has 20 words or fewer. A description sentence has 25 words or fewer.
+  - In English text, an instruction has 20 words or fewer. A description sentence has 25 words or fewer. The limits count English words.
 
 ## Rejected approaches
 
