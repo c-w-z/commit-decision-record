@@ -40,7 +40,7 @@ Check the change against this list only.
 
 1. Design goals in `docs/design/goals.md`. Does the change break a goal? Quote the goal.
 2. Docs and code. A change to behavior, a parameter, a setting or a command must change the affected docs and `--help` in the same commit. If a doc and the code do not agree, report it. Do not choose a side (see Precedence in `docs/doc-rules.md`).
-3. Writing style in `docs/doc-rules.md`. These sections of `CONTRIBUTING.md`: Text for outside readers, Pull requests, Landing commit message, Before you commit. Check that each statement of the reason in the PR body ends with a source mark that Sources of the reason in `CONTRIBUTING.md` allows. Then open the source of each linked statement, and check that it supports each sentence of the statement, as Sources of the reason requires.
+3. Writing style in `docs/doc-rules.md`. These sections of `CONTRIBUTING.md`: Text for outside readers, Pull requests, Landing commit message, Before you commit. Check that each statement of the reason in the PR body ends with a source mark that Sources of the reason in `CONTRIBUTING.md` allows. Open the source of each linked statement. Check that the source supports each sentence of the statement. Then check the source against the other rules of Sources of the reason.
 4. Correctness. Write the execution path that fails.
 5. Root cause. Does the change fix the cause, or does it only hide the symptom?
 6. Tests. Does a test fail when the behavior breaks?
