@@ -78,7 +78,15 @@ Keep all files of one template commit. The files refer to each other. For exampl
 The update script adds the template files. [Update from the template](#update-from-the-template) gives what the script needs.
 
 1. Commit or stash the changes to tracked files.
-2. Run the command of step 2 in [Update from the template](#update-from-the-template), with `--no-base FETCH_HEAD` in place of `FETCH_HEAD`.
+2. Fetch the template and run the update script with `--no-base`:
+
+   ```sh
+   git fetch https://github.com/c-w-z/commit-decision-record.git main &&
+     script_dir=$(mktemp -d) &&
+     git show FETCH_HEAD:tools/update-template/update.mjs > "$script_dir/update.mjs" &&
+     node "$script_dir/update.mjs" --no-base FETCH_HEAD
+   ```
+
 3. Merge each path that the report lists as not merged:
    - `README.md` and `LICENSE`: keep the file of the repository.
    - `THIRD_PARTY_NOTICES.md`: keep the file of the repository. Add the section of the template file to it. This section holds the license of the files that came from the template.
