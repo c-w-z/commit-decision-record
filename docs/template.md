@@ -24,7 +24,7 @@ This file gives the steps to set up a repository from the template, to add the t
    git log --first-parent --format='%H %T' FETCH_HEAD | awk -v tree="$root_tree" '$2 == tree { print $1; exit }'
    ```
 
-   If you added the template to an existing repository, use the hash that step 1 of [Add to an existing repository](#add-to-an-existing-repository) printed.
+   If you added the template to an existing repository, the script in [Add to an existing repository](#add-to-an-existing-repository) already wrote the hash.
 
    To find the places that remain, run:
 
@@ -73,34 +73,21 @@ Do these steps in the root of the existing repository. Then do Quick start steps
 - If the repository had a `README.md` before step 2 below, skip the step that replaces `README.md`. Step 3 below keeps the README of the repository.
 - Before you change a GitHub setting, for example the merge settings or the labels, compare it with the current setting of the repository. If they do not agree, stop. Ask the user which one to keep.
 
-Copy all files of one template commit. The files refer to each other. For example, `AGENTS.md` sends readers to `docs/doc-rules.md` and to the skills, and the skills refer to sections of `CONTRIBUTING.md`.
+Keep all files of one template commit. The files refer to each other. For example, `AGENTS.md` sends readers to `docs/doc-rules.md` and to the skills, and the skills refer to sections of `CONTRIBUTING.md`.
 
-1. Clone the template, and print the hash of its commit:
+The update script adds the template files. [Update from the template](#update-from-the-template) gives what the script needs.
 
-   ```sh
-   template_dir=$(mktemp -d)
-   git clone https://github.com/c-w-z/commit-decision-record.git "$template_dir"
-   git -C "$template_dir" rev-parse HEAD
-   ```
-
-2. Copy each template file that the repository does not have. The loop prints the paths that the repository already has. It adds each executable template file, for example `.githooks/pre-push`, to Git with the executable mode. A plain `git add` on Windows stages mode `100644`, and Git on Linux then ignores the hook:
+1. Commit or stash the changes to tracked files.
+2. Fetch the template and run the update script with `--no-base`:
 
    ```sh
-   git -C "$template_dir" ls-files -s | while read -r mode _ _ path; do
-     if [ -e "$path" ]; then
-       echo "exists: $path"
-     else
-       mkdir -p "$(dirname "$path")"
-       cp "$template_dir/$path" "$path"
-       if [ "$mode" = 100755 ]; then
-         git add "$path"
-         git update-index --chmod=+x "$path"
-       fi
-     fi
-   done
+   git fetch https://github.com/c-w-z/commit-decision-record.git main &&
+     script_dir=$(mktemp -d) &&
+     git show FETCH_HEAD:tools/update-template/update.mjs > "$script_dir/update.mjs" &&
+     node "$script_dir/update.mjs" --no-base FETCH_HEAD
    ```
 
-3. Merge each path that the loop printed:
+3. Merge each path that the report lists as not merged:
    - `README.md` and `LICENSE`: keep the file of the repository.
    - `THIRD_PARTY_NOTICES.md`: keep the file of the repository. Add the section of the template file to it. This section holds the license of the files that came from the template.
    - `.github/pull_request_template.md`: use the template file. The PR body becomes the landing commit message, so it must have the template format (see [Message format in CONTRIBUTING.md](../CONTRIBUTING.md#message-format)).
