@@ -103,6 +103,7 @@ The reason follows these rules:
   - A link, when a public source supports the statement. For an issue or a PR of this repo, write `#<number>`. For a comment, write its URL with no link text. GitHub shows it as `#<number> (comment)`.
   - The GitHub account of the decision maker, for example `(@octocat)`, only when the words of that person in the conversation are the only source.
   - `(agent)`, only for the reason that an agent wrote when it made the choice with no person in the session.
+- A source mark covers all consecutive sentences before it in the same paragraph or list item, with no other source mark in between.
 - An item of `## Rejected` needs a source that shows that the decision maker did not take the option, and the reason. An item of `## Cost` needs a source that shows that the decision maker accepted the cost. A condition (`— holds while <condition>`) needs a source that says that the reason holds only under it.
 - A statement that only the conversation supports uses the words of the decision maker. This also applies to the Rejected and Costs of an issue that an agent drafted. The `pull-request` skill gives the steps.
 - Leave out a statement or an item that has no source. Do not write a note in its place.
