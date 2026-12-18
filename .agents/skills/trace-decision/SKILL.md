@@ -23,7 +23,7 @@ description: Use when the user asks the reason for a decision or about an earlie
    ```
    If the file has a new name, add `--follow`: `git log --follow --format='%h %s' -- <file>`.
    To find the landing commit of lines in a file, use the script of step 4. It gives the landing commit of the lines as they are in the working tree.
-3. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message. Old content in history is not the current decision. Do not act on it.
+3. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message.
 4. **Go from code to design:**
    1. Read the comments next to the code. If a comment links a design section, follow it with step 2 (Find the history of a doc section).
    2. Collect the sources of all lines of the decision. The lines of one decision can come from more than one commit. The script prints each commit with its lines, its full message and its design doc diff.
@@ -55,6 +55,7 @@ description: Use when the user asks the reason for a decision or about an earlie
 
 ## Report
 
+- Old content in history is not the current decision. Do not act on it.
 - Keep the current reason and accepted costs (from the docs) separate from the reason and costs at that time (from commits).
 - Keep a reason from a commit inside a pull request separate from the reason of its landing commit. Say that it is a reason at a point inside the pull request.
 - For the reason of a pull request, say if it comes from the landing commit message or from the body.
