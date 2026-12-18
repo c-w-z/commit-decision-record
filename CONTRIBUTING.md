@@ -15,6 +15,14 @@ The reader of a PR, an issue, a commit body, a comment or a design doc has only 
 - **Do not use temporary names.** Names and abbreviations that the conversation made up do not go into the text. Write terms as [docs/design/GLOSSARY.md](docs/design/GLOSSARY.md) gives them. Write other words in full the first time.
 - **Make the text complete.** With only the text, the diff and the repo, the reader knows what changed and why.
 
+### Cold-read check
+
+Run this check on the text before you submit it.
+
+1. Read the text again. Use only the diff and the repo. Do not use the conversation.
+2. Find each phrase that breaks a rule above, for example "as discussed" or a name that the conversation made up. Rewrite it with the fact or the term that the rule gives.
+3. Check each claim. The diff, the repo or a linked source must support it. For a statement of the reason, also follow [Sources of the reason](#sources-of-the-reason).
+
 ## Issues
 
 Use a template in `.github/ISSUE_TEMPLATE/`. Complete all required fields. Complete optional fields only when they apply. Give the facts that a stranger needs to reproduce the problem or to judge the request.
@@ -129,7 +137,7 @@ The maintainer merges. The merge copies the PR body into the landing commit (see
 
 1. If you changed code, run the commands in [Build and test](docs/development.md#build-and-test).
 2. Check these items:
-   - Can a reader understand the outside text (PR, issue, commit body, comment) with only the diff and the repo? Does it point to the conversation or use a temporary name?
+   - Did you run the [Cold-read check](#cold-read-check) on the outside text (PR, issue, commit body, comment)?
    - Does the change affect a behavior, parameter, setting or command that a doc describes? If yes, change the doc and the `--help` text in the same commit.
    - Does the change add or change a decision? If yes, does the draft of the landing commit message follow [Message format](#message-format)? For a PR, the draft is its PR body.
    - Does a doc tell how something changed? Docs give only the current state (see [Writing style](docs/doc-rules.md#writing-style)).

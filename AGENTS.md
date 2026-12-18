@@ -7,7 +7,7 @@ For AI assistants: read this file before you start. It contains only hard conven
 Design docs are in `docs/design/`.
 
 - **Read `docs/doc-rules.md` before you write a doc or a comment.** It says what to write, where to write it and how much detail to give.
-- **Read `CONTRIBUTING.md` before you write a commit message, a PR or an issue.** It gives the formats and the rules. Text for outside readers (PR, issue, commit body, comment) must make sense without the conversation (see Text for outside readers in `CONTRIBUTING.md`).
+- **Read Text for outside readers in `CONTRIBUTING.md` before you write a commit message, a PR, an issue, a GitHub comment or a design doc.**
 - Do not break the design goals in `docs/design/goals.md`. Only the maintainer can change a design goal.
 - If two docs, or a doc and the code, do not agree, do not choose one. Stop and tell the user. The maintainer decides which side is wrong. The order of precedence is in Precedence in `docs/doc-rules.md`.
 - Shared terms and their names in code: `docs/design/GLOSSARY.md`.
@@ -42,6 +42,6 @@ Read `.agents/skills/<name>/SKILL.md` when the task matches:
 | `review-design` | Review findings or fixes keep coming in the same area, `review-pr` finds 3 or more findings with one cause, or the user asks if the premise of a design is right |
 | `update-template` | The user asks to take the template changes into the repository |
 
-## Before you finish
+## Before you commit or finish
 
-Do the steps in "Before you commit" in `CONTRIBUTING.md`.
+Before each commit, and before you end a task with changes that you did not commit, do the steps in "Before you commit" in `CONTRIBUTING.md`.
