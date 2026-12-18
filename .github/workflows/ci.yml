@@ -57,8 +57,8 @@ jobs:
           code=false; docs=false; tools=false; review_design=false; update_template=false
           # Files that the build and the tests do not read. A file type that is not listed counts as code.
           template_noncode='\.md$|^\.github/ISSUE_TEMPLATE/|^\.github/rulesets/|^\.agents/skills/(trace-decision|review-design)/scripts/|^docs/|^tools/markdown-links/|^tools/pr-description/|^tools/update-template/|^\.githooks/|^\.gitignore$|^LICENSE$|^\.template-source$'
+          # This line keeps the template line apart from the project lines. A three-way merge gives a conflict when both sides change adjacent lines.
           # TEMPLATE: Add the paths of your project that the build and the tests do not read, as one extended regex.
-          # Keep a line between the two variables. A three-way merge gives a conflict when both sides change adjacent lines.
           project_noncode=''
           # An empty alternative matches every path, so the "|" goes in only with project paths.
           noncode=$template_noncode${project_noncode:+|$project_noncode}
