@@ -5,10 +5,6 @@ description: Use when the user asks the reason for a decision or about an earlie
 
 # Find the reason for a decision
 
-Docs show only the current state (see Current state only in `docs/doc-rules.md`). Commit bodies show why a decision changed (see Landing commit message in `CONTRIBUTING.md`).
-
-- Old content in history is not the current decision. Do not act on it.
-
 ## Steps
 
 1. **Read the current docs first.** Look at the reason, the accepted costs and the rejected options next to the decision. These usually answer the question.
@@ -27,7 +23,7 @@ Docs show only the current state (see Current state only in `docs/doc-rules.md`)
    ```
    If the file has a new name, add `--follow`: `git log --follow --format='%h %s' -- <file>`.
    To find the landing commit of lines in a file, use the script of step 4. It gives the landing commit of the lines as they are in the working tree.
-3. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message.
+3. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message. Old content in history is not the current decision. Do not act on it.
 4. **Go from code to design:**
    1. Read the comments next to the code. If a comment links a design section, follow it with step 2 (Find the history of a doc section).
    2. Collect the sources of all lines of the decision. The lines of one decision can come from more than one commit. The script prints each commit with its lines, its full message and its design doc diff.
