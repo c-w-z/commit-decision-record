@@ -5,7 +5,7 @@ description: Use when the user asks you to review a PR, a branch or a commit.
 
 # Review a PR
 
-The deliverable is a verdict in the conversation. Do not edit code. Ask the user before you post a GitHub comment (see `AGENTS.md`).
+The deliverable is a report in the conversation. Do not edit code. Ask the user before you post a GitHub comment (see `AGENTS.md`).
 
 ## What you do not check
 
@@ -69,7 +69,7 @@ Put each finding in Act on or Consider (see `docs/design/GLOSSARY.md`), or in on
 |Noted|True, but not worth work now.|
 |Dismissed|Wrong, or the check in step 5 failed. Give the reason. The user can overturn it.|
 
-- If all findings are small, say that the change can merge. Do not add findings to fill the report.
+- If all findings are small, leave Act on empty. Do not add findings to fill the report.
 - If Act on has more than 5 findings, sort them again. Some are probably Consider.
 - If 3 or more findings in Act on or Consider share one cause, do not list them as separate fixes. Run `review-design` on them. Put its cause and verdict in the report in place of those findings.
 
@@ -80,4 +80,3 @@ Use these parts in this order:
 1. Intent: the paragraph from step 2.
 2. CI: the status from step 1.
 3. Act on, Consider, Noted, Dismissed: each finding with its `file:line`, evidence and reason.
-4. Verdict: one line. The change can merge, or can merge after the author fixes Act on, or needs a discussion.
