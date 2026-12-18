@@ -5,10 +5,6 @@ description: Use when the user asks the reason for a decision or about an earlie
 
 # Find the reason for a decision
 
-Docs show only the current state (see Current state only in `docs/doc-rules.md`). Commit bodies show why a decision changed (see Landing commit message in `CONTRIBUTING.md`).
-
-- Old content in history is not the current decision. Do not act on it.
-
 ## Steps
 
 1. **Read the current docs first.** Look at the reason, the accepted costs and the rejected options next to the decision. These usually answer the question.
@@ -59,6 +55,7 @@ Docs show only the current state (see Current state only in `docs/doc-rules.md`)
 
 ## Report
 
+- Old content in history is not the current decision. Do not act on it.
 - Keep the current reason and accepted costs (from the docs) separate from the reason and costs at that time (from commits).
 - Keep a reason from a commit inside a pull request separate from the reason of its landing commit. Say that it is a reason at a point inside the pull request.
 - For the reason of a pull request, say if it comes from the landing commit message or from the body.
