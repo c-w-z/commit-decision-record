@@ -10,8 +10,9 @@ The command and the requirements are in Update from the template in `docs/templa
 ## Run the script
 
 1. Run `git status -sb`. Make sure that the branch is the branch of the task. If tracked files have changes that you did not make, stop and ask the user.
-2. Run the command of Update from the template. Read the whole report.
-3. Act on the exit code (see Exit codes in the `--help` text):
+2. Read the `--help` text before you read the report. Update from the template says how to print it.
+3. Run the command of Update from the template. Read the whole report.
+4. Act on the exit code (see Exit codes in the `--help` text):
    - `0`: go to Check the result.
    - `2`: go to Resolve the conflicts.
    - `1`: give the error to the user. Run `git status -sb`, and do not assume that the working tree is as it was. If the error asks for a base, ask the user for the template commit that the repository is based on, and give it to the script with `--base <commit>`. Do not guess the commit.

@@ -20,15 +20,15 @@ Before you start, read the Vocabulary and the Principles in `.agents/skills/revi
 Use these sources:
 
 - Findings from `review-pr` (Act on and Consider), review threads and issues.
-- Fix history of the paths. Run the script below. It lists the commits on the first-parent line that changed the path.
-  Read commits with the `fix` type first. Do not exclude commits with other types.
-  Read the change before you count a commit as a fix. A fix that adds many lines can point to a design problem.
-  `<path>` starts at the repo root. It can also be a deleted path. The `--help` text says when the listed commits are landing commits, and gives the output and exit codes.
+- Fix history of the paths. Use the script below.
   Resolve [scripts/fix-history.mjs](scripts/fix-history.mjs) from the directory of this `SKILL.md`. Replace `<script>` with its absolute path.
+  Before you judge its output, read its `--help` text: `node "<script>" --help`. It gives the parameter, which commits the script lists, the output format and the exit codes.
   Run the command in the target repo:
   ```bash
   node "<script>" <path>
   ```
+  Read commits with the `fix` type first. Do not exclude commits with other types.
+  Read the change before you count a commit as a fix. A fix that adds many lines can point to a design problem.
 - For a branch or a PR, also read its own commits. A later commit that rewrites an earlier commit in the same branch is fix history too:
   ```bash
   git log --format='%h %s' --numstat <base>..<head>

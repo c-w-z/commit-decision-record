@@ -5,7 +5,7 @@ const DEFAULT_MAX_REFERENCES = 30;
 
 export const HELP = `Usage: node "<script>" [--no-github] [--max-references <n>] <file> <start> <end>
 
-Prints the commits that last changed lines <start> to <end> of <file>.
+Prints the commits that last changed lines <start> to <end> of <file> in the working tree.
 It follows unchanged lines across files when Git detects a move.
 For each local commit, it prints the author date, full message and design doc diff (docs/design/).
 It also prints the landing commit of each commit (see docs/design/GLOSSARY.md). The script reads
@@ -33,8 +33,7 @@ installed or not logged in, the script prints one "--- github: not read" line an
 
 Run the command in the target repo.
 
-  <script>              Resolve scripts/collect.mjs from the directory of this skill's SKILL.md.
-                        Use the absolute path.
+  <script>              The path of collect.mjs.
   <file>                Path of the file, from the current directory.
   <start>               First line, 1 or more.
   <end>                 Last line, <start> or more.

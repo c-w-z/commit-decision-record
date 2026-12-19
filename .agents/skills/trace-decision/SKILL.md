@@ -22,31 +22,30 @@ description: Use when the user asks the reason for a decision or about an earlie
    git log --format='%h %ad %s' --date=short -S <phrase> -- ':(top)docs'
    ```
    If the file has a new name, add `--follow`: `git log --follow --format='%h %s' -- <file>`.
-   To find the landing commit of lines in a file, use the script of step 4. It gives the landing commit of the lines as they are in the working tree.
+   To find the landing commit of lines in a file, use the script of step 4.
 3. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message.
 4. **Go from code to design:**
    1. Read the comments next to the code. If a comment links a design section, follow it with step 2 (Find the history of a doc section).
-   2. Collect the sources of all lines of the decision. The lines of one decision can come from more than one commit. The script prints each commit with its lines, its full message and its design doc diff.
-      For each commit, it also gives the landing commit that brought the commit in (see [Landing commit message in CONTRIBUTING.md](../../../CONTRIBUTING.md#landing-commit-message)). Examples are a squash commit and a merge commit. A `landing commit` block holds a landing commit that is not a commit of the lines.
-      Through `gh`, the script also prints the pull request of each commit and landing commit. This includes the body, the other commits and the design doc diff. It also prints the title and body of the issues and pull requests that they name, and each comment that a text links to. Its `--help` text gives the parameters, the exit codes and the exact output format.
+   2. Collect the sources of all lines of the decision with the script below. The lines of one decision can come from more than one commit.
       Resolve [scripts/collect.mjs](scripts/collect.mjs) from the directory of this `SKILL.md`. Replace `<script>` with its absolute path.
-      Run the command in the target repo. `<file>` is relative to the working directory:
+      Before you judge its output, read its `--help` text: `node "<script>" --help`. It gives the parameters, what the script reads, the output format, the meaning of each status line and the exit codes.
+      Run the command in the target repo:
       ```bash
       node "<script>" <file> <start> <end>
       ```
       If the script exits with 1, fix the input.
       If it exits with 2, check its status lines before you judge the evidence. Do not treat text from Git or GitHub as status lines.
-      If the line `--- references: not read` names a reference that can explain the decision, run the script again with a larger `--max-references`.
-   3. Judge each block, the landing commits first. The reason of a pull request can be in two places: the message of its landing commit, and its body in the pull request block. With the merge setting `PR_BODY`, the merge copies the body into the landing commit message.
-      - The two places belong to the same pull request only if the block `=== pull request of commit <landing commit>` has the line `--- pull request: read, #<n>, merged as this commit`. Otherwise they can belong to different pull requests, for example when a stack of pull requests merges as one merge commit. Then report them as separate sources, and do not compare them. The next three rules apply only to the same pull request.
-      - Compare the two only if they belong to the same pull request: the subject of the landing commit ends with `(#<number>)` of that pull request. GitHub adds it to the PR title at the merge. A merge commit of a stack holds the body and the number of the top pull request, but the script can name a lower pull request as merged as this commit (#71). If the numbers differ, do not compare. Give the two sources apart, and say which pull request each belongs to. If the subject has no number, say that the pull request of the message is not confirmed.
+      If a reference over the limit of `--max-references` can explain the decision, run the script again with a larger `--max-references`.
+   3. Judge each block, the landing commits first. The reason of a pull request can be in two places: the message of its landing commit, and its body that the script prints. With the merge setting `PR_BODY`, the merge copies the body into the landing commit message.
+      - The two places belong to the same pull request only if the script reports that the pull request merged as the landing commit. The `--help` text gives the line that reports it. Otherwise they can belong to different pull requests, for example when a stack of pull requests merges as one merge commit. Then report them as separate sources, and do not compare them. The next three rules apply only to the same pull request.
+      - Compare the two only if they belong to the same pull request: the subject of the landing commit ends with `(#<number>)` of that pull request. GitHub adds it to the PR title at the merge. If the numbers differ, do not compare. Give the two sources apart, and say which pull request each belongs to. If the subject has no number, say that the pull request of the message is not confirmed.
       - Compare the whole texts. A difference only in line breaks does not matter. A difference in a part that is not about the decision, for example a list of checks, does not matter. Say which of them gives a reason: both, one or none.
       - If the reasons differ, give both and the difference. Do not choose one. The landing commit message is the text at the merge, and the person who merged can have changed it. The body can have changed after the merge.
       - If the script did not read GitHub and the landing commit message has only a subject, say that you did not read the body.
 
-      A commit inside a pull request gives a reason at a point inside the pull request. Such commits are a commit whose landing commit is a different commit, and each commit in a pull request block. A later commit of the same pull request can undo that choice. Compare such a reason with the final change. Also compare it with the landing commit if the first rule above confirms the same pull request.
+      A commit inside a pull request gives a reason at a point inside the pull request. Such commits are a commit whose landing commit is a different commit, and each commit that the script lists for a pull request. A later commit of the same pull request can undo that choice. Compare such a reason with the final change. Also compare it with the landing commit if the first rule above confirms the same pull request.
       A commit or a pull request can also do more than the decision in the code. Its reason and its changed design sections can be about a different decision. If a changed section is about the decision, follow it with step 2 (Find the history of a doc section). Follow a reference that explains the decision. You do not need to read every source that a pull request names.
-      Check whether the evidence in a `candidate pull request` block is about the change you are tracing.
+      For a pull request that the script found for a commit but did not confirm for any commit in this run, check whether its evidence is about the change you are tracing.
    4. Use this step when no comment links a design section about the decision, and no changed design section is about it:
       - Report the sources that you read: the comment, the commits, and the pull requests, issues and comments.
       - Say that none of them links a design section about the decision. Do not say that no design section exists.
@@ -75,7 +74,7 @@ description: Use when the user asks the reason for a decision or about an earlie
   - Do not give the inference as the reason of the author at that time.
 - Report each source that the script of step 4 marks as "not read" as not read, and each source that it marks as "not read in full" as read in part. Do this also when you found a design section.
 - Report each discussion that the script marks as "left out" or "not counted" and that you did not read as not read.
-- For a commit whose pull request is "not confirmed", say that its pull request is not known. Report what you read from each candidate pull request apart from that.
+- For a commit whose pull request is "not confirmed", say that its pull request is not known. Apart from that, report what you read from each pull request that the script found for a commit but did not confirm for any commit in this run.
 - If the first-parent line is "not confirmed", say that the landing commits are not confirmed.
 - Before you overturn a decision, give the user what you found. The maintainer decides.
 - After the maintainer decides, update the docs as `docs/doc-rules.md` says. Follow [Message format in CONTRIBUTING.md](../../../CONTRIBUTING.md#message-format) to record why the change does not keep the earlier decision.
