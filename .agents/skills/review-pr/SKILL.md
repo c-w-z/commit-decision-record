@@ -5,7 +5,7 @@ description: Use when the user asks you to review a PR, a branch or a commit.
 
 # Review a PR
 
-Give the report in the conversation. Do not edit code. Ask the user before you post a GitHub comment (see `AGENTS.md`).
+Review the complete change independently before you read earlier reviews. Give the report in the conversation. Do not edit code. Ask the user before you post a GitHub comment (see `AGENTS.md`).
 
 ## Exclusions for all reviews
 
@@ -17,7 +17,9 @@ Give the report in the conversation. Do not edit code. Ask the user before you p
 
 - Branch: `git log main..HEAD` and `git diff main...HEAD`.
 - Commit: `git show <sha>`.
-- PR: `gh pr view <N>`, `gh pr diff <N>` and `gh pr checks <N>`.
+- PR: `gh pr view <N> --json title,body,commits,headRefOid`, `gh pr diff <N>` and `gh pr checks <N>`. Record the head commit.
+
+For a PR, use the absolute path of [previous-reviews.mjs](scripts/previous-reviews.mjs) for `<script>`. Read `node "<script>" --help` for the inputs, output and exit codes. Run `node "<script>" --before-review <N>` in the target repo for the author's context.
 
 ## Review the change
 
@@ -47,7 +49,7 @@ Search the complete change for all instances of each problem. Group them in one 
 
 Exclude all other instances.
 
-Classify each finding:
+Classify each finding before you read earlier reviews:
 
 - **Act on** and **Consider:** Use the meanings in `docs/design/GLOSSARY.md`. Act on holds, for example, a bug, a broken rule and docs that do not agree with code. For a Consider finding, give the trade-off.
 - **Noted:** True, but not worth work now.
@@ -55,14 +57,28 @@ Classify each finding:
 
 If all findings are small, leave Act on empty. Do not add findings to fill the report. If Act on has more than five findings, sort them again. Some are probably Consider.
 
+## Check earlier reviews (PR only)
+
+Run `node "<script>" <N>`. Include reports from the user. For a report outside GitHub, add `--reviewed <commit>` if you know its commit. Otherwise ask which commit the report covers.
+
+Check each earlier finding against the current change, including all locations and any problems the fix introduced. A reply or a resolved thread does not prove a fix. Do not repeat a suggestion if the author's reason for declining it still applies. Combine remaining problems with the current findings.
+
+For each new finding, ask whether the problem occurred in the last reviewed version. Check behavior, not just changed lines. A changed function can break an unchanged caller.
+
+- If the last review missed an Act on finding, flag the omission.
+- Move a missed Consider finding to Noted.
+- Otherwise keep the independent classification. If the evidence is incomplete, state what you could not verify.
+
 ## Report
 
 If three or more distinct Act on or Consider findings share a cause, run `review-design` on them. Count findings, not locations. Put its cause and verdict in the report in place of those findings.
 
-Give the intent and the CI status. Then give the findings by group in the order above:
+Give the reviewed commit, the intent, the CI status and the limits of the evidence. Then give the findings by group in the order above:
 
 - Give the reason for each finding.
 - Cite the doc and section of each rule that applies.
 - List each instance under its finding. Give the evidence for each confirmed instance. For each excluded instance, state which evidence requirement it does not meet and why.
 
 Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
+
+Give the outcome and evidence for each earlier finding. Link its thread if it has one.
