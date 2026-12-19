@@ -33,7 +33,7 @@ installed or not logged in, the script prints one "--- github: not read" line an
 
 Run the command in the target repo.
 
-  <script>              The path of this file.
+  <script>              The path of collect.mjs.
   <file>                Path of the file, from the current directory.
   <start>               First line, 1 or more.
   <end>                 Last line, <start> or more.
