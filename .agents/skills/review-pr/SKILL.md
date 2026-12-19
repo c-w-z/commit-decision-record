@@ -5,7 +5,7 @@ description: Use when the user asks you to review a PR, a branch or a commit.
 
 # Review a PR
 
-Review the complete change independently before you read earlier reviews. Give the report in the conversation. Do not edit code. Ask before you post a GitHub comment.
+Review the complete change independently before you read earlier reviews. Give the report in the conversation. Do not edit code.
 
 ## Get the change
 
@@ -67,4 +67,10 @@ Give the reviewed commit, intent, CI status and limits of the evidence. Report f
 
 Locate each instance by `file:line`, PR section or decision group. Give evidence for each confirmed instance. For each exclusion, name the unmet evidence requirement and explain why.
 
-Give the outcome and evidence for each earlier finding. Link its thread if it has one.
+Link earlier threads for outstanding problems. For earlier findings without threads, give the outcome and evidence.
+
+## Publish only with permission
+
+Ask before you post the review or resolve threads. List the open threads you propose to resolve and why. Resolve only the authorized threads where you verified the fix or the reason to decline still applies.
+
+Post one GitHub review on the reviewed commit, not a conversation comment. The body and inline comments form one report. Put evidence for each diff location in its thread. Use the body for shared reasoning and findings without a diff location. Do not repeat or list inline comments in the body.
