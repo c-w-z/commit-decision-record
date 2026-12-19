@@ -1,6 +1,6 @@
 # {{PROJECT_NAME}} design goals
 
-No change can break these goals. Only the maintainer can change a design goal. An edge goes from a goal to a goal that it serves.
+No change can break these goals. [Precedence in docs/doc-rules.md](../doc-rules.md#precedence) says who can change a goal. An edge goes from a goal to a goal that it serves.
 
 Each goal is in the subgraph of the outcome that it describes:
 
