@@ -466,8 +466,8 @@ test('GitHub: a merge commit of a stack confirms the lower pull request only for
     });
     assert.equal(result.code, 2, result.stdout);
     assert.match(result.stdout, new RegExp(`^=== pull request of commit ${lower}\\n--- pull request: read, #5$`, 'm'));
-    assert.match(result.stdout, new RegExp(`^=== pull request of commit ${upper}\\n--- pull request: not confirmed: #5 merged as the landing commit ${landing}, but its commit list does not hold this commit$`, 'm'));
-    assert.match(result.stdout, new RegExp(`^=== pull request of commit ${landing}\\n--- pull request: not confirmed: #5 merged as this commit, but the second parent of the commit, ${upper}, is not its head$`, 'm'));
+    assert.match(result.stdout, new RegExp(`^=== pull request of commit ${upper}\\n--- pull request: not confirmed: #5: its commit list does not hold this commit$`, 'm'));
+    assert.match(result.stdout, new RegExp(`^=== pull request of commit ${landing}\\n--- pull request: not confirmed: #5: the second parent of the commit, ${upper}, is not its head$`, 'm'));
   } finally {
     rmSync(stackDir, { recursive: true, force: true });
   }
@@ -491,7 +491,7 @@ test('GitHub: in a shallow clone, a merge commit of a stack does not confirm a l
       ]),
     });
     assert.equal(result.code, 2, result.stdout);
-    assert.match(result.stdout, new RegExp(`^=== pull request of commit ${landingNew}\\n--- pull request: not confirmed: #5 merged as this commit, but the second parent of the commit, ${insideNewDesign}, is not its head$`, 'm'));
+    assert.match(result.stdout, new RegExp(`^=== pull request of commit ${landingNew}\\n--- pull request: not confirmed: #5: the second parent of the commit, ${insideNewDesign}, is not its head$`, 'm'));
   } finally {
     rmSync(shallowDir, { recursive: true, force: true });
   }

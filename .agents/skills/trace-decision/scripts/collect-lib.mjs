@@ -564,10 +564,10 @@ function readGitHub(gh, git, commits, out, maxReferences) {
         const merged = mergedHead(git, hash);
         if (merged.error) unsure.push(`#${number}: ${merged.error}`);
         else if (merged.head === undefined || merged.head === pr.head) contains.push(number);
-        else unsure.push(`#${number} merged as this commit, but the second parent of the commit, ${merged.head}, is not its head`);
+        else unsure.push(`#${number}: the second parent of the commit, ${merged.head}, is not its head`);
       } else if (pr.commitGap) unsure.push(`#${number}: ${pr.commitGap}, without this commit`);
       else if (landing && landing !== hash && pr.landing === landing) {
-        unsure.push(`#${number} merged as the landing commit ${landing}, but its commit list does not hold this commit`);
+        unsure.push(`#${number}: its commit list does not hold this commit`);
       } else continue;
       if (!pr.error) candidates.add(number);
     }
