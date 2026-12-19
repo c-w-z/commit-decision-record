@@ -5,12 +5,13 @@ description: Use when the user asks you to review a PR, a branch or a commit.
 
 # Review a PR
 
-Give the report in the conversation. Do not edit code. Ask before you post a GitHub comment.
+Give the report in the conversation. Do not edit code. Ask the user before you post a GitHub comment (see `AGENTS.md`).
 
 ## Exclusions for all reviews
 
-- Do not repeat CI checks (see `docs/development.md`). If a CI job failed, report it without doing its work.
-- Do not report problems that predate the change or matters of personal style.
+- Do not repeat the CI jobs in `docs/development.md`. If a CI job failed, report it. Do not do its work.
+- Do not report problems that were in the code before the change.
+- Do not report style preferences. "I would write it differently" is not a finding.
 
 ## Get the change
 
@@ -20,21 +21,23 @@ Give the report in the conversation. Do not edit code. Ask before you post a Git
 
 ## Review the change
 
-State the intent in one paragraph from the PR body, commit messages and linked issues or design docs. If the intent is unclear, ask the user before you continue. Judge the change against the intent, not the intent itself.
+State the intent in one paragraph: what the change must do. Use the PR body, the reasons in the commit messages, and the linked issue or design section. If the intent is not clear, ask the user before you continue. Judge how well the change does the intent. Do not judge the intent.
 
-Check PR scope first (Pull requests in `CONTRIBUTING.md`). If you can judge two groups of decisions independently, record a candidate finding that names them and proposes a split.
+For a PR, check its scope first (see Pull requests in `CONTRIBUTING.md`). If you can judge two groups of decisions independently, record a candidate finding that names the groups and proposes a split.
 
-Read each change in context and the design docs that `AGENTS.md` lists. Use only these checks:
+Read each changed file around the change. Read the design docs for the area. The table "What to read first" in `AGENTS.md` names them.
+
+Use only these checks to find problems:
 
 - **Goals:** Quote any goal in `docs/design/goals.md` that the change breaks.
 - **Docs:** Changes to behavior, parameters, settings or commands must update affected docs and `--help` in the same commit. Report disagreements with code. Do not choose a side (Precedence in `docs/doc-rules.md`).
-- **Writing:** Apply `docs/doc-rules.md`. In `CONTRIBUTING.md`, check Text for outside readers, Pull requests, Landing commit message and Before you commit. Check that each statement of the reason in the PR body ends with an allowed source mark. Open each linked source. Check that it supports every sentence of the statement and meets the other rules in Sources of the reason.
+- **Writing:** Apply Writing style in `docs/doc-rules.md`. In `CONTRIBUTING.md`, apply Text for outside readers, Pull requests, Landing commit message and Before you commit. Check that each statement of the reason in the PR body ends with a source mark that Sources of the reason in `CONTRIBUTING.md` allows. Open the source of each linked statement. Check that the source supports each sentence of the statement. Then check the source against the other rules of Sources of the reason.
 - **Correctness:** Show the failing execution path.
-- **Root cause:** Does the fix remove the cause or hide the symptom?
+- **Root cause:** Does the change fix the cause, or does it only hide the symptom?
 - **Tests:** Would a test fail if the behavior broke?
 - **Simplicity:** Would a smaller change meet the intent? Look for dead code, an abstraction with one user and a new path beside an existing one.
-- **Maintainability:** Would one change require edits in multiple places? Check for repeated facts, misplaced code and hardcoded settings.
-- **Readability:** Can a reader understand the code with only the repo? Identify what a reader could misread. Check terms against `docs/design/GLOSSARY.md` and flag comments that repeat code.
+- **Maintainability:** Does the next change in this area touch one place only? Look for a fact in two places, code in the wrong module, and a value in code that belongs in a data or config file.
+- **Readability:** Can a reader understand the code with only the repo? Look for names that do not use the terms in `docs/design/GLOSSARY.md`, and for comments that only repeat the code. Name the part that a reader can misread.
 
 Search the complete change for all instances of each problem. Group them in one finding. Confirm each instance only if it meets all applicable evidence requirements:
 
@@ -46,14 +49,20 @@ Exclude all other instances.
 
 Classify each finding:
 
-- **Act on** and **Consider:** Use `docs/design/GLOSSARY.md`. Bugs, broken rules and disagreements between docs and code belong in Act on. Give the trade-off for Consider. If all findings are small, leave Act on empty. Do not add findings to fill the report. Recheck the classification if Act on has more than five findings.
+- **Act on** and **Consider:** Use the meanings in `docs/design/GLOSSARY.md`. Act on holds, for example, a bug, a broken rule and docs that do not agree with code. For a Consider finding, give the trade-off.
 - **Noted:** True, but not worth work now.
-- **Dismissed:** The finding is wrong or no instance meets the evidence requirements. Say why. The user can overturn the dismissal.
+- **Dismissed:** The finding is wrong, or no instance meets the evidence requirements. Give the reason. The user can overturn it.
+
+If all findings are small, leave Act on empty. Do not add findings to fill the report. If Act on has more than five findings, sort them again. Some are probably Consider.
 
 ## Report
 
-If three or more distinct Act on or Consider findings share a cause, run `review-design`. Replace those findings with its cause and verdict. Count findings, not locations.
+If three or more distinct Act on or Consider findings share a cause, run `review-design` on them. Count findings, not locations. Put its cause and verdict in the report in place of those findings.
 
-Give the intent and CI status. Report findings by group in the order above. For each finding, give the reason and cite applicable rules by document and section.
+Give the intent and the CI status. Then give the findings by group in the order above:
 
-Locate each instance by `file:line`, PR section or decision group. Give evidence for each confirmed instance. For each exclusion, name the unmet evidence requirement and explain why.
+- Give the reason for each finding.
+- Cite the doc and section of each rule that applies.
+- List each instance under its finding. Give the evidence for each confirmed instance. For each excluded instance, state which evidence requirement it does not meet and why.
+
+Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
