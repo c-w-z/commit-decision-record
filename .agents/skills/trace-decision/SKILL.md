@@ -22,7 +22,7 @@ description: Use when the user asks the reason for a decision or about an earlie
    git log --format='%h %ad %s' --date=short -S <phrase> -- ':(top)docs'
    ```
    If the file has a new name, add `--follow`: `git log --follow --format='%h %s' -- <file>`.
-   To find the landing commit of lines in a file, use the script of step 4. It gives the landing commit of the lines as they are in the working tree.
+   To find the landing commit of lines in a file, use the script of step 4.
 3. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message.
 4. **Go from code to design:**
    1. Read the comments next to the code. If a comment links a design section, follow it with step 2 (Find the history of a doc section).

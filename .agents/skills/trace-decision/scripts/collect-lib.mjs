@@ -5,7 +5,7 @@ const DEFAULT_MAX_REFERENCES = 30;
 
 export const HELP = `Usage: node "<script>" [--no-github] [--max-references <n>] <file> <start> <end>
 
-Prints the commits that last changed lines <start> to <end> of <file>.
+Prints the commits that last changed lines <start> to <end> of <file> in the working tree.
 It follows unchanged lines across files when Git detects a move.
 For each local commit, it prints the author date, full message and design doc diff (docs/design/).
 It also prints the landing commit of each commit (see docs/design/GLOSSARY.md). The script reads
