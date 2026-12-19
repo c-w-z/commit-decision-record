@@ -76,4 +76,4 @@ description: Use when the user asks the reason for a decision or about an earlie
 - For a commit whose pull request is "not confirmed", say that its pull request is not known. Apart from that, report what you read from each pull request that the script found for a commit but did not confirm for any commit in this run.
 - If the first-parent line is "not confirmed", say that the landing commits are not confirmed.
 - Before you overturn a decision, give the user what you found. The maintainer decides.
-- After the maintainer decides, update the docs as `docs/doc-rules.md` says. Follow [Message format in CONTRIBUTING.md](../../../CONTRIBUTING.md#message-format) to record why the change does not keep the earlier decision.
+- After the maintainer decides, update the docs. Follow [Message format in CONTRIBUTING.md](../../../CONTRIBUTING.md#message-format) to record why the change does not keep the earlier decision.
