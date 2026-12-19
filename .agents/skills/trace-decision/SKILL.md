@@ -26,7 +26,7 @@ description: Use when the user asks the reason for a decision or about an earlie
 3. **Read each commit that you found:** `git show --stat <hash>`. Read the change. Read the reason, the rejected options, the accepted costs, the evidence and any overturned decision in the message.
 4. **Go from code to design:**
    1. Read the comments next to the code. If a comment links a design section, follow it with step 2 (Find the history of a doc section).
-   2. Collect the sources of all lines of the decision. The lines of one decision can come from more than one commit. The script below collects the commits of the lines, their landing commits and their pull requests, and the sources that these name.
+   2. Collect the sources of all lines of the decision with the script below. The lines of one decision can come from more than one commit.
       Resolve [scripts/collect.mjs](scripts/collect.mjs) from the directory of this `SKILL.md`. Replace `<script>` with its absolute path.
       Before you judge its output, read its `--help` text: `node "<script>" --help`. It gives the parameters, what the script reads, the output format, the meaning of each status line and the exit codes.
       Run the command in the target repo:
@@ -45,7 +45,7 @@ description: Use when the user asks the reason for a decision or about an earlie
 
       A commit inside a pull request gives a reason at a point inside the pull request. Such commits are a commit whose landing commit is a different commit, and each commit that the script lists for a pull request. A later commit of the same pull request can undo that choice. Compare such a reason with the final change. Also compare it with the landing commit if the first rule above confirms the same pull request.
       A commit or a pull request can also do more than the decision in the code. Its reason and its changed design sections can be about a different decision. If a changed section is about the decision, follow it with step 2 (Find the history of a doc section). Follow a reference that explains the decision. You do not need to read every source that a pull request names.
-      For a pull request that the script did not confirm, check whether its evidence is about the change you are tracing.
+      For a pull request that the script did not confirm for any commit in this run, check whether its evidence is about the change you are tracing.
    4. Use this step when no comment links a design section about the decision, and no changed design section is about it:
       - Report the sources that you read: the comment, the commits, and the pull requests, issues and comments.
       - Say that none of them links a design section about the decision. Do not say that no design section exists.
@@ -74,7 +74,7 @@ description: Use when the user asks the reason for a decision or about an earlie
   - Do not give the inference as the reason of the author at that time.
 - Report each source that the script of step 4 marks as "not read" as not read, and each source that it marks as "not read in full" as read in part. Do this also when you found a design section.
 - Report each discussion that the script marks as "left out" or "not counted" and that you did not read as not read.
-- For a commit whose pull request is "not confirmed", say that its pull request is not known. Report what you read from each pull request that the script did not confirm apart from that.
+- For a commit whose pull request is "not confirmed", say that its pull request is not known. Apart from that, report what you read from each pull request that the script did not confirm for any commit in this run.
 - If the first-parent line is "not confirmed", say that the landing commits are not confirmed.
 - Before you overturn a decision, give the user what you found. The maintainer decides.
 - After the maintainer decides, update the docs as `docs/doc-rules.md` says. Follow [Message format in CONTRIBUTING.md](../../../CONTRIBUTING.md#message-format) to record why the change does not keep the earlier decision.
