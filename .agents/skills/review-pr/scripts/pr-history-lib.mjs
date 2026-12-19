@@ -32,7 +32,8 @@ Output:
   The PR block gives the URL, state, author, base and head, and a status line for each list
   that the script reads from GitHub.
   Each round gives its commit and the relation of that commit to the head.
-  A thread gives its original location. Outdated refers to the lines, not resolution.
+  A thread gives its original location, GraphQL thread ID and resolution. Outdated refers to
+  the lines, not resolution.
   A reply has no link: link its thread.
   A thread whose review is not a round or was not read goes in a separate block.
   The conversation block gives the number of author comments before the first round that it
@@ -122,11 +123,11 @@ function commentText(comment, prAuthor) {
 
 // GitHub lists come in pages. gh writes each page before it reads the next, so a failed page can
 // leave complete records on stdout. Returns the records read and why the list is not complete, or undefined.
-function readList(gh, endpoint) {
+function readList(gh, endpoint, fields = [], rowsQuery = '.[]') {
   let stdout;
   let gap;
   try {
-    stdout = gh(['api', '--paginate', endpoint, '--jq', '.[] | @json']);
+    stdout = gh(['api', '--paginate', endpoint, ...fields, '--jq', `${rowsQuery} | @json`]);
   } catch (failure) {
     stdout = failure.stdout?.toString() ?? '';
     gap = errorText(failure);
@@ -141,6 +142,22 @@ function readList(gh, endpoint) {
     }
   }
   return { rows, gap };
+}
+
+// REST lists replies but only GraphQL gives the thread ID and resolution.
+function readThreads(gh, number) {
+  const query = `query($owner:String!, $repo:String!, $number:Int!, $endCursor:String) {
+    repository(owner:$owner, name:$repo) {
+      pullRequest(number:$number) {
+        reviewThreads(first:100, after:$endCursor) {
+          pageInfo { hasNextPage endCursor }
+          nodes { id isResolved comments(first:1) { nodes { url } } }
+        }
+      }
+    }
+  }`;
+  const fields = ['-F', 'owner={owner}', '-F', 'repo={repo}', '-F', `number=${number}`, '-f', `query=${query}`];
+  return readList(gh, 'graphql', fields, '.data.repository.pullRequest.reviewThreads.nodes[]');
 }
 
 function listStatus(name, { rows, gap }) {
@@ -271,6 +288,17 @@ function run(args, git, gh) {
     return { code: incomplete ? 2 : 0, stdout: `${out.join('\n')}\n`, stderr: '' };
   }
 
+  const threads = new Map();
+  if (rootsOf.size) {
+    const list = readThreads(gh, number);
+    out.push(listStatus('review threads', list));
+    if (list.gap) incomplete = true;
+    for (const thread of list.rows) {
+      const url = thread.comments.nodes[0]?.url;
+      if (url && thread.id && typeof thread.isResolved === 'boolean') threads.set(url, thread);
+    }
+  }
+
   const commits = [head, base, ...rounds.map((round) => round.commit_id).filter(Boolean)];
   if (reviewedCommit) commits.push(reviewedCommit);
   const unavailable = fetchCommits(git, commits);
@@ -284,7 +312,10 @@ function run(args, git, gh) {
   const printThread = (root) => {
     printed.add(root.id);
     const outdated = root.line == null && root.subject_type !== 'file' ? ', outdated' : '';
-    out.push(`--- thread: ${threadPlace(root)} at ${short(root.original_commit_id ?? '')}${outdated}`,
+    const thread = threads.get(root.html_url);
+    if (!thread) incomplete = true;
+    const status = thread ? `${thread.id}, ${thread.isResolved ? 'resolved' : 'unresolved'}` : 'ID and resolution unknown';
+    out.push(`--- thread: ${threadPlace(root)} at ${short(root.original_commit_id ?? '')}${outdated}, ${status}`,
       indent(`${authorName(root.user?.login, prAuthor)}, ${root.created_at}, ${root.html_url}\n${root.body ?? ''}`));
     for (const reply of (replies.get(root.id) ?? []).sort((a, b) => a.created_at.localeCompare(b.created_at))) {
       out.push('--- reply', indent(`${authorName(reply.user?.login, prAuthor)}, ${reply.created_at}\n${reply.body ?? ''}`));
