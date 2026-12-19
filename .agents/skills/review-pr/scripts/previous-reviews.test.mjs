@@ -98,7 +98,7 @@ function fakeGh(pr, lists = {}, failures = {}) {
   return (args) => {
     const endpoint = args.find((arg) => arg.startsWith('repos/'));
     if (/\/pulls\/\d+$/.test(endpoint)) return JSON.stringify(pr);
-    const name = endpoint.endsWith('/reviews') ? 'reviews' : endpoint.endsWith('/timeline') ? 'timeline'
+    const name = args.includes('graphql') ? 'threads' : endpoint.endsWith('/reviews') ? 'reviews' : endpoint.endsWith('/timeline') ? 'timeline'
       : endpoint.includes('/pulls/') ? 'comments' : 'conversation';
     const text = (lists[name] ?? []).map((row) => `${JSON.stringify(row)}\n`).join('');
     if (name in failures) {
@@ -122,18 +122,34 @@ test('replies go to their threads, and the comparison lists each file of the PR 
   const result = runIn(work, ['7'], fakeGh(pull(fork, head), {
     reviews: [review(1, reviewed, { body: 'Round one' }), review(2, head)],
     comments: [comment(10, 1, reviewed), comment(11, 2, head, { in_reply_to_id: 10, user: { login: 'author' }, body: 'Fixed' })],
+    threads: [{ id: 'T10', isResolved: false, comments: { nodes: [{ url: comment(10, 1, reviewed).html_url }] } }],
     conversation: [{ user: { login: 'author' }, created_at: '2026-01-03T00:00:00Z', html_url: 'https://github.com/o/r/pull/7#issuecomment-1', body: 'Response' }],
   }));
   assert.equal(result.code, 0, result.stdout);
   // The review with only a reply is not a round.
   assert.match(result.stdout, /=== review round 1 of 1\n/);
   assert.match(result.stdout, new RegExp(`--- commit: ${reviewed}, in the history of the head`));
-  assert.match(result.stdout, /--- thread: x\.txt:1 at \w{12}, outdated\n {4}reviewer, .*\n {4}comment 10\n--- reply\n {4}author \(PR author\), .*\n {4}Fixed/);
+  assert.match(result.stdout, /--- thread: x\.txt:1 at \w{12}, outdated, T10, unresolved\n {4}reviewer, .*\n {4}comment 10\n--- reply\n {4}author \(PR author\), .*\n {4}Fixed/);
   assert.match(result.stdout, /=== conversation\n--- comment\n {4}author \(PR author\)/);
   assert.match(result.stdout, /--- merge base: \w+ at the earlier commit, the same at the head/);
   assert.match(result.stdout, /changed {14}x\.txt/);
   assert.match(result.stdout, /added to the PR {6}z\.txt/);
   assert.match(result.stdout, /--- same: 1 file with the same PR change/);
+});
+
+test('a missing thread never takes the resolution of another thread, even after a failed page', () => {
+  const first = comment(10, 1, reviewed);
+  const second = comment(12, 1, reviewed);
+  const threads = [{ id: 'T12', isResolved: true, comments: { nodes: [{ url: second.html_url }] } }];
+  for (const failures of [{}, { threads }]) {
+    const result = runIn(work, ['7'], fakeGh(pull(fork, head), {
+      reviews: [review(1, reviewed)], comments: [first, second], threads,
+    }, failures));
+    assert.equal(result.code, 2);
+    assert.match(result.stdout, /ID and resolution unknown\n.*discussion_r10\n    comment 10/);
+    assert.match(result.stdout, /T12, resolved\n.*discussion_r12\n    comment 12/);
+    if (failures.threads) assert.match(result.stdout, /review threads: not read in full: gh: HTTP 502/);
+  }
 });
 
 test('after a rebase, the comparison leaves out the changes of the base branch and fetches the reviewed commit', () => {
