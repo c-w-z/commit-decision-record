@@ -305,11 +305,12 @@ test('GitHub: the script reads the pull request, its commits, its design doc dif
     [`api --paginate repos/o/r/commits/${first}/pulls`, '[5]\n'],
     ['api --paginate repos/o/r/pulls/5/commits', commitLine(first, 'feat: first') + commitLine('a'.repeat(40), 'chore: other\n\nWhy: reason of the other commit')],
     ['api --paginate repos/o/r/pulls/5/files', `${JSON.stringify(['docs/design/architecture.md', '+The design in the pull request.'])}\n`],
-    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'Add a', html_url: 'https://github.com/o/r/pull/5', body, commits: 2, changed_files: 1 })],
+    ['api --paginate repos/o/r/pulls/5/reviews', ''],
+    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'Add a', html_url: 'https://github.com/o/r/pull/5', body, commits: 2, changed_files: 1, comments: 0, review_comments: 0 })],
     ['pr view 5', 'https://github.com/o/r/issues/7\n'],
     ['api repos/o/r/issues/comments/99', JSON.stringify(['https://github.com/o/r/issues/8#issuecomment-99', 'The reason in a comment.'])],
     ['api repos/o/r/pulls/comments/55', JSON.stringify(['https://github.com/o/r/pull/9#discussion_r55', 'The reason in a review comment.'])],
-    ['api repos/o/r/issues/7', JSON.stringify({ title: 'Issue seven', html_url: 'https://github.com/o/r/issues/7', body: 'The reason in issue seven.' })],
+    ['api repos/o/r/issues/7', JSON.stringify({ title: 'Issue seven', html_url: 'https://github.com/o/r/issues/7', body: 'The reason in issue seven.', comments: 0 })],
   ]);
   assert.equal(result.code, 0, result.stdout);
   assert.match(result.stdout, /^--- pull request: read, #5$/m);
@@ -320,6 +321,66 @@ test('GitHub: the script reads the pull request, its commits, its design doc dif
   assert.match(result.stdout, /The reason in issue seven\./);
   assert.match(result.stdout, /^=== reference o\/r#8 \(#issuecomment-99\)\n--- comment: read\n {4}https:\/\/github\.com\/o\/r\/issues\/8#issuecomment-99\n {4}\n {4}The reason in a comment\.$/m);
   assert.match(result.stdout, /^=== reference o\/r#9 \(#discussion_r55\)\n--- review comment: read\n {4}https:\/\/github\.com\/o\/r\/pull\/9#discussion_r55\n {4}\n {4}The reason in a review comment\.$/m);
+});
+
+test('GitHub: the script counts the comments and reviews that it leaves out, and a failed count gives exit code 2', () => {
+  const result = collectWithGitHub([
+    [`api --paginate repos/o/r/commits/${first}/pulls`, '[5]\n'],
+    ['api --paginate repos/o/r/pulls/5/commits', commitLine(first, 'feat: first')],
+    ['api --paginate repos/o/r/pulls/5/files', ''],
+    ['api --paginate repos/o/r/pulls/5/reviews', '[12]\n[0]\n'],
+    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'T', html_url: 'https://github.com/o/r/pull/5', body: 'See #7, #9 and #10.', commits: 1, changed_files: 0, comments: 2, review_comments: 1 })],
+    ['pr view 5', ''],
+    ['api repos/o/r/issues/7', JSON.stringify({ title: 'Seven', html_url: 'https://github.com/o/r/issues/7', body: 'Body seven.', comments: 3 })],
+    ['api repos/o/r/issues/9', JSON.stringify({ title: 'Nine', html_url: 'https://github.com/o/r/pull/9', body: 'Body nine.', comments: 1, pull_request: {} })],
+    ['api repos/o/r/pulls/9', JSON.stringify({ review_comments: 0 })],
+    ['api --paginate repos/o/r/pulls/9/reviews', ghError('HTTP 502', '')],
+    ['api repos/o/r/issues/10', JSON.stringify({ title: 'Ten', html_url: 'https://github.com/o/r/issues/10', body: 'Body ten.', comments: 0 })],
+  ]);
+  assert.equal(result.code, 2, result.stdout);
+  assert.match(result.stdout, /^--- discussion of pull request #5: left out: 2 comments, 1 review comment, 1 review with text$/m);
+  assert.match(result.stdout, /^=== reference o\/r#7\n--- issue: read\n(?: {4}.*\n)+--- discussion: left out: 3 comments$/m);
+  assert.match(result.stdout, /^=== reference o\/r#9\n--- pull request: read\n(?: {4}.*\n)+--- discussion: not counted: reviews: HTTP 502\. Left out: 1 comment$/m);
+  assert.match(result.stdout, /^=== reference o\/r#10\n--- issue: read\n(?: {4}.*\n)+--- discussion: read, nothing left out$/m);
+});
+
+test('GitHub: a count that GitHub does not give is not counted, not 0', () => {
+  const result = collectWithGitHub([
+    [`api --paginate repos/o/r/commits/${first}/pulls`, '[5]\n'],
+    ['api --paginate repos/o/r/pulls/5/commits', commitLine(first, 'feat: first')],
+    ['api --paginate repos/o/r/pulls/5/files', ''],
+    ['api --paginate repos/o/r/pulls/5/reviews', ''],
+    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'T', html_url: 'https://github.com/o/r/pull/5', body: 'See #7 and #9.', commits: 1, changed_files: 0, comments: 0 })],
+    ['pr view 5', ''],
+    ['api repos/o/r/issues/7', JSON.stringify({ title: 'Seven', html_url: 'https://github.com/o/r/issues/7', body: 'Body seven.' })],
+    ['api repos/o/r/issues/9', JSON.stringify({ title: 'Nine', html_url: 'https://github.com/o/r/pull/9', body: 'Body nine.', comments: 0, pull_request: {} })],
+    ['api repos/o/r/pulls/9', JSON.stringify({})],
+    ['api --paginate repos/o/r/pulls/9/reviews', ''],
+  ]);
+  assert.equal(result.code, 2, result.stdout);
+  assert.match(result.stdout, /^--- discussion of pull request #5: not counted: review comments: GitHub gave no count$/m);
+  assert.match(result.stdout, /^=== reference o\/r#7\n--- issue: read\n(?: {4}.*\n)+--- discussion: not counted: comments: GitHub gave no count$/m);
+  assert.match(result.stdout, /^=== reference o\/r#9\n--- pull request: read\n(?: {4}.*\n)+--- discussion: not counted: review comments: GitHub gave no count$/m);
+});
+
+test('GitHub: the counts of left-out comments do not hold the comments that a text links to', () => {
+  const body = 'See #7, https://github.com/o/r/issues/7#issuecomment-71, https://github.com/o/r/pull/5#issuecomment-52 and https://github.com/o/r/pull/5#discussion_r51.';
+  const result = collectWithGitHub([
+    [`api --paginate repos/o/r/commits/${first}/pulls`, '[5]\n'],
+    ['api --paginate repos/o/r/pulls/5/commits', commitLine(first, 'feat: first')],
+    ['api --paginate repos/o/r/pulls/5/files', ''],
+    ['api --paginate repos/o/r/pulls/5/reviews', ''],
+    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'T', html_url: 'https://github.com/o/r/pull/5', body, commits: 1, changed_files: 0, comments: 2, review_comments: 1 })],
+    ['pr view 5', ''],
+    ['api repos/o/r/issues/comments/71', JSON.stringify(['https://github.com/o/r/issues/7#issuecomment-71', 'Comment 71.'])],
+    ['api repos/o/r/issues/comments/52', JSON.stringify(['https://github.com/o/r/pull/5#issuecomment-52', 'Comment 52.'])],
+    ['api repos/o/r/pulls/comments/51', JSON.stringify(['https://github.com/o/r/pull/5#discussion_r51', 'Review comment 51.'])],
+    ['api repos/o/r/issues/7', JSON.stringify({ title: 'Seven', html_url: 'https://github.com/o/r/issues/7', body: 'Body seven.', comments: 3 })],
+  ]);
+  assert.equal(result.code, 0, result.stdout);
+  assert.match(result.stdout, /Comment 71\./);
+  assert.match(result.stdout, /^--- discussion of pull request #5: left out: 1 comment$/m);
+  assert.match(result.stdout, /^=== reference o\/r#7\n--- issue: read\n(?: {4}.*\n)+--- discussion: left out: 2 comments$/m);
 });
 
 test('GitHub: the script does not take a pull request that has the commit only through its base branch', () => {
@@ -337,7 +398,8 @@ test('GitHub: a squash commit confirms the pull request that merged as it', () =
     [`api --paginate repos/o/r/commits/${first}/pulls`, '[5]\n'],
     ['api --paginate repos/o/r/pulls/5/commits', commitLine('a'.repeat(40), 'feat: inside\n\nWhy: reason inside the pull request')],
     ['api --paginate repos/o/r/pulls/5/files', ''],
-    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'Squashed', html_url: 'https://github.com/o/r/pull/5', body: '', commits: 1, changed_files: 0, merged_at: '2026-01-02T00:00:00Z', merge_commit_sha: first })],
+    ['api --paginate repos/o/r/pulls/5/reviews', ''],
+    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'Squashed', html_url: 'https://github.com/o/r/pull/5', body: '', commits: 1, changed_files: 0, merged_at: '2026-01-02T00:00:00Z', merge_commit_sha: first, comments: 0, review_comments: 0 })],
     ['pr view 5', ''],
   ]);
   assert.equal(result.code, 0, result.stdout);
@@ -347,7 +409,7 @@ test('GitHub: a squash commit confirms the pull request that merged as it', () =
 });
 
 test('GitHub: a merge commit confirms its pull request, and the pull request is read once', () => {
-  const pullRequest = { title: 'Old', html_url: 'https://github.com/o/r/pull/6', body: 'Why: reason in the description', commits: 1, changed_files: 0, merged_at: '2026-01-02T00:00:00Z', merge_commit_sha: landingOld, head: { sha: insideOld } };
+  const pullRequest = { title: 'Old', html_url: 'https://github.com/o/r/pull/6', body: 'Why: reason in the description', commits: 1, changed_files: 0, comments: 0, review_comments: 0, merged_at: '2026-01-02T00:00:00Z', merge_commit_sha: landingOld, head: { sha: insideOld } };
   const result = collect({
     args: ['a.txt', '3', '3'],
     git: realGit(mergeDir),
@@ -357,6 +419,7 @@ test('GitHub: a merge commit confirms its pull request, and the pull request is 
       [`api --paginate repos/o/r/commits/${landingOld}/pulls`, '[6]\n'],
       ['api --paginate repos/o/r/pulls/6/commits', commitLine(insideOld, 'feat: add the old line')],
       ['api --paginate repos/o/r/pulls/6/files', ''],
+      ['api --paginate repos/o/r/pulls/6/reviews', ''],
       ['api repos/o/r/pulls/6', JSON.stringify(pullRequest)],
       ['pr view 6', ''],
     ]),
@@ -532,7 +595,8 @@ test('GitHub: the script reads a pull request once when several commits belong t
     [`api --paginate repos/o/r/commits/${second}/pulls`, '[5]\n'],
     ['api --paginate repos/o/r/pulls/5/commits', commitLine(first, 'feat: first') + commitLine(second, 'fix: second')],
     ['api --paginate repos/o/r/pulls/5/files', ''],
-    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'Both', html_url: 'https://github.com/o/r/pull/5', body: '', commits: 2, changed_files: 0 })],
+    ['api --paginate repos/o/r/pulls/5/reviews', ''],
+    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'Both', html_url: 'https://github.com/o/r/pull/5', body: '', commits: 2, changed_files: 0, comments: 0, review_comments: 0 })],
     ['pr view 5', ''],
   ]);
   const result = collect({ args: ['src/a.txt', '1', '5'], git: realGit(dir), gh: (args) => (calls.push(args.join(' ')), gh(args)) });
@@ -648,7 +712,8 @@ test('GitHub: the status line names the parts that the script left out of a pull
     [`api --paginate repos/o/r/commits/${first}/pulls`, '[5]\n'],
     ['api --paginate repos/o/r/pulls/5/commits', commitLine(first, 'feat: first')],
     ['api --paginate repos/o/r/pulls/5/files', ''],
-    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'T', html_url: 'https://github.com/o/r/pull/5', body: '<!-- hint -->\n## Why\n\nThe reason.\n\n## Checks\n\n- [x] done\n', commits: 1, changed_files: 0 })],
+    ['api --paginate repos/o/r/pulls/5/reviews', ''],
+    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'T', html_url: 'https://github.com/o/r/pull/5', body: '<!-- hint -->\n## Why\n\nThe reason.\n\n## Checks\n\n- [x] done\n', commits: 1, changed_files: 0, comments: 0, review_comments: 0 })],
     ['pr view 5', ''],
   ]);
   assert.equal(result.code, 0, result.stdout);

@@ -15,13 +15,15 @@ in the history of that line has no landing commit, also when the line has the sa
 A landing commit that is not a commit of the lines gets its own block. For a merge commit on that
 line, the design doc diff is against its first parent.
 It uses gh to read the pull request of each commit and landing commit. This includes the body,
-the commit messages and author dates, and the design doc diff. It also includes the issues and
-comments that the pull request and its commits name. A pull request belongs to a commit if the
-commit is in its commit list. A pull request also belongs to a commit if it merged as that
-commit, for example as a squash commit. If that commit is a merge commit, its second parent
-must be the head of the pull request. A pull request can merge as the landing commit of a
-commit and not hold the commit in its commit list. The script then reports the pull request as
-not confirmed.
+the commit messages and author dates, and the design doc diff. It also includes the issues,
+pull requests and comments that the pull request and its commits name. Of an issue or a pull
+request, it reads the title and the body. It reads a comment only when a text links to that
+comment. It counts the other comments and the reviews, and does not read them. A pull request
+belongs to a commit if the commit is in its commit list. A pull request also belongs to a
+commit if it merged as that commit, for example as a squash commit. If that commit is a merge
+commit, its second parent must be the head of the pull request. A pull request can merge as the
+landing commit of a commit and not hold the commit in its commit list. The script then reports
+the pull request as not confirmed.
 It prints links for pull requests, issues and comments.
 By default, it reads at most ${DEFAULT_MAX_REFERENCES} references per run, in this order: the issues that the pull request
 closes, links to one comment, references in the pull request body, and references in commit
@@ -49,22 +51,33 @@ Output:
   "candidate pull request" holds the evidence of a pull request that the script could not
   confirm for any commit. The script does not follow the references in a candidate block.
   A line "--- <source>: <status>" gives the status of one source: "read", "not read: <reason>",
-  "not read in full: <reason>" or "not confirmed: <reason>". After "not read in full", the
-  text is the part that the script read. The text from Git and GitHub follows its status line,
-  with 4 spaces before each line, so that the text cannot look like a status line.
+  "not read in full: <reason>", "not confirmed: <reason>", "not counted: <reason>" or
+  "left out: <what>". After "not read in full", the text is the part that the script read.
+  The text from Git and GitHub follows its status line, with 4 spaces before each line, so that
+  the text cannot look like a status line.
   The line "--- pull request: read, #<n>, merged as this commit" means that pull request <n>
   merged as the commit, for example as a squash commit or a merge commit.
   In a pull request body, the script leaves out the HTML comments, for example the hints of the
   template. It also leaves out the "## Checks" section, which earlier versions of
   .github/pull_request_template.md had. The status line then names them.
+  A line "--- discussion: left out: <counts>", or "--- discussion of pull request #<n>: ..." in a
+  pull request block, gives the comments, review comments and reviews with text that the script
+  did not read. A comment that a text links to is read, so the counts leave it out. When they can
+  explain the decision, read the comments and reviews with "gh issue view <n> --comments" or
+  "gh pr view <n> --comments", and the review comments with
+  "gh api --paginate repos/<owner>/<repo>/pulls/<n>/comments". "read, nothing left out" means
+  that the script left out nothing. "not counted: <reason>" means that GitHub did not give a
+  count, so the script does not know what it left out. The counts that GitHub gave follow after
+  "Left out:".
 
 Exit codes:
-  0  The script read all sources.
+  0  The script read all sources, except the discussions that it leaves out by design (see the
+     "--- discussion" lines above).
   1  Wrong input, for example a path that Git does not know or a line out of range.
      The script prints the error and nothing on stdout.
-  2  The script could not read a source in full, could not confirm a pull request, or read HEAD
-     because origin/HEAD is not set.
-     The status line says "not read", "not read in full" or "not confirmed".
+  2  The script could not read a source in full, could not confirm a pull request, could not
+     count a discussion, or read HEAD because origin/HEAD is not set.
+     The status line says "not read", "not read in full", "not confirmed" or "not counted".
      The output keeps the evidence that the script read.
 
 Example:
@@ -408,7 +421,10 @@ function readPullRequest(gh, repo, number) {
     const commits = rows.map(([sha, date, message]) => ({ sha, date, message }));
     // merge_commit_sha gives the commit that a merged pull request merged as. A squash commit is not in the commit list.
     const landing = pr.merged_at ? pr.merge_commit_sha : undefined;
-    return { number, title: pr.title, url: pr.html_url, body: pr.body, files: pr.changed_files, commits, commitGap: gap, landing, head: pr.head?.sha };
+    return {
+      number, title: pr.title, url: pr.html_url, body: pr.body, files: pr.changed_files, commits, commitGap: gap, landing, head: pr.head?.sha,
+      comments: pr.comments, reviewComments: pr.review_comments,
+    };
   } catch (error) {
     return { number, error: errorText(error) };
   }
@@ -428,6 +444,52 @@ function mergedHead(git, hash) {
   } catch (error) {
     return { error: errorText(error) };
   }
+}
+
+function count(n, singular, plural) {
+  return `${n} ${n === 1 ? singular : plural}`;
+}
+
+// The script does not read the comments and reviews of an issue or a pull request: there can be
+// many, and most give no reason. It counts them, so that the reader knows what it left out. An
+// agent that takes the body for the whole discussion can miss a reason, or can spend tokens to
+// find out why the output does not match the page. A discussion left out by design does not
+// change the exit code, because the script does not claim to read the discussion. A failed count
+// does, because then the reader does not know what the script left out. read gives the comments
+// and review comments that the script read as references, so that the counts hold only what it
+// left out. A count that GitHub does not give is a failed count, not 0. reviewComments is null
+// when the pull request that the script read has no count, and undefined when the script must
+// still read the pull request. Returns the status and whether a count failed.
+function discussionStatus(gh, repo, number, { comments, isPull = false, reviewComments }, read) {
+  const counts = [];
+  const failures = [];
+  const unread = (total, readCount, name, plural) => {
+    if (!Number.isInteger(total)) failures.push(`${plural}: GitHub gave no count`);
+    else if (total > readCount) counts.push(count(total - readCount, name, plural));
+  };
+  unread(comments, read.comments.size, 'comment', 'comments');
+  if (isPull) {
+    let reviewCount = reviewComments;
+    let reviewError;
+    if (reviewCount === undefined) {
+      try {
+        reviewCount = JSON.parse(gh(['api', `repos/${repo}/pulls/${number}`])).review_comments;
+      } catch (error) {
+        reviewError = errorText(error);
+      }
+    }
+    if (reviewError) failures.push(`review comments: ${reviewError}`);
+    else unread(reviewCount, read.reviewComments.size, 'review comment', 'review comments');
+    const reviews = readList(gh, `repos/${repo}/pulls/${number}/reviews`, '[.body // "" | length]');
+    const withText = reviews.rows.filter(([length]) => length > 0).length;
+    if (reviews.gap) failures.push(`reviews: ${reviews.gap}`);
+    else if (withText > 0) counts.push(count(withText, 'review with text', 'reviews with text'));
+  }
+  if (failures.length > 0) {
+    const counted = counts.length > 0 ? `. Left out: ${counts.join(', ')}` : '';
+    return { text: `not counted: ${failures.join(', ')}${counted}`, failed: true };
+  }
+  return { text: counts.length > 0 ? `left out: ${counts.join(', ')}` : 'read, nothing left out', failed: false };
 }
 
 // Adds the GitHub blocks to out. Returns true if a source was not read or a pull request was not confirmed.
@@ -460,6 +522,19 @@ function readGitHub(gh, git, commits, out, maxReferences) {
   const candidates = new Set();
   // The texts in which the script looks for references, by kind. See rankReferences().
   const texts = { closing: [], bodies: [], messages: [] };
+  // A reference can be a comment of a pull request that the script already printed. So the script
+  // writes each discussion line after it has read all references.
+  const linked = new Map();
+  const readOf = (owner, number) => {
+    const key = `${owner}#${number}`;
+    if (!linked.has(key)) linked.set(key, { comments: new Set(), reviewComments: new Set() });
+    return linked.get(key);
+  };
+  const discussions = [];
+  const discussion = (prefix, owner, number, counts) => {
+    discussions.push({ index: out.length, prefix, owner, number, counts });
+    out.push('');
+  };
 
   for (const { hash, landing, message } of commits) {
     out.push(`=== pull request of commit ${hash}`);
@@ -519,6 +594,7 @@ function readGitHub(gh, git, commits, out, maxReferences) {
     const body = trimBody(pr.body);
     out.push(body.removed.length > 0 ? `--- pull request body: read, without ${body.removed.join(' and ')}` : '--- pull request body: read');
     out.push(indent(body.text));
+    discussion(`--- discussion of pull request #${number}`, repo, number, { comments: pr.comments, isPull: true, reviewComments: pr.reviewComments ?? null });
     if (isConfirmed) texts.bodies.push(body.text);
 
     const commitState = listState(pr.commits, pr.commitGap);
@@ -568,7 +644,7 @@ function readGitHub(gh, git, commits, out, maxReferences) {
   );
   for (const reference of references.slice(0, maxReferences)) {
     out.push(`=== reference ${referenceName(reference)}`);
-    readReference(gh, reference, out, status);
+    readReference(gh, reference, out, status, discussion, readOf);
     out.push('');
   }
   if (references.length > maxReferences) {
@@ -576,21 +652,28 @@ function readGitHub(gh, git, commits, out, maxReferences) {
     status('references', `the script reads at most ${maxReferences}, see --max-references: ${references.slice(maxReferences).map(referenceName).join(', ')}`);
     out.push('');
   }
+  for (const { index, prefix, owner, number, counts } of discussions) {
+    const { text, failed } = discussionStatus(gh, owner, number, counts, readOf(owner, number));
+    if (failed) incomplete = true;
+    out[index] = `${prefix}: ${text}`;
+  }
   return incomplete;
 }
 
-function readReference(gh, { repo, number, part }, out, status) {
+function readReference(gh, { repo, number, part }, out, status, discussion, readOf) {
   try {
     if (part.startsWith('issuecomment-')) {
       const [url, body] = JSON.parse(gh(['api', `repos/${repo}/issues/comments/${part.slice('issuecomment-'.length)}`, '--jq', '[.html_url, .body] | @json']));
       status('comment');
       out.push(indent(`${url}\n\n${body}`));
+      readOf(repo, number).comments.add(part);
       return;
     }
     if (part.startsWith('discussion_r')) {
       const [url, body] = JSON.parse(gh(['api', `repos/${repo}/pulls/comments/${part.slice('discussion_r'.length)}`, '--jq', '[.html_url, .body] | @json']));
       status('review comment');
       out.push(indent(`${url}\n\n${body}`));
+      readOf(repo, number).reviewComments.add(part);
       return;
     }
     // The issues endpoint also gives pull requests.
@@ -598,6 +681,7 @@ function readReference(gh, { repo, number, part }, out, status) {
     const kind = issue.pull_request ? 'pull request' : 'issue';
     status(kind);
     out.push(indent(`${issue.title}\n${issue.html_url}\n\n${issue.body ?? ''}`));
+    discussion('--- discussion', repo, number, { comments: issue.comments, isPull: Boolean(issue.pull_request) });
     if (part) status(`part #${part}`, 'the script reads only #issuecomment- and #discussion_r parts');
   } catch (error) {
     status('reference', errorText(error));
