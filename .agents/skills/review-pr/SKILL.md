@@ -38,7 +38,7 @@ Read each changed file around the change. Read the design docs for the area. The
 
 ## 4. Find candidate findings
 
-Use only these checks for the rest of the review.
+In this step, use only these checks to find candidate findings.
 
 1. Design goals in `docs/design/goals.md`. Does the change break a goal? Quote the goal.
 2. Docs and code. A change to behavior, a parameter, a setting or a command must change the affected docs and `--help` in the same commit. If a doc and the code do not agree, report it. Do not choose a side (see Precedence in `docs/doc-rules.md`).
@@ -56,11 +56,11 @@ For each finding, cite the doc and section of any rule that applies.
 
 For each candidate finding, search the complete change for all instances of the same problem. Check each instance separately:
 
-1. Read the file again around the line. Make sure that the text or code shows the problem.
+1. Read the relevant part of the change or PR body again. Check that the evidence shows the problem.
 2. If the finding says "the project always does X", search the repo. Show the places that do X.
 3. If the finding needs a special input, find the real caller that gives that input.
 
-Exclude each instance that fails a check. If no instance passes all applicable checks, move the finding to Dismissed. Otherwise, report one finding with the `file:line` and evidence for each confirmed instance.
+Confirm each instance that passes all applicable checks. Exclude the others. Keep all instances of the same problem in one finding. Move the finding to Dismissed only if no instance passes.
 
 ## 6. Sort the findings
 
@@ -81,4 +81,8 @@ Use these parts in this order:
 
 1. Intent: the paragraph from step 2.
 2. CI: the status from step 1.
-3. Act on, Consider, Noted, Dismissed: give the reason for each finding. Include all locations and evidence from step 5. For Dismissed, give the candidate location and the reason the check failed.
+3. Act on, Consider, Noted, Dismissed: give the reason for each finding. List each instance under its finding:
+   - Give the evidence for each confirmed instance.
+   - For each excluded instance, state which check failed and why.
+
+Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
