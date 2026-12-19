@@ -51,9 +51,10 @@ Output:
   "candidate pull request" holds the evidence of a pull request that the script could not
   confirm for any commit. The script does not follow the references in a candidate block.
   A line "--- <source>: <status>" gives the status of one source: "read", "not read: <reason>",
-  "not read in full: <reason>", "not confirmed: <reason>" or "left out: <what>". After "not read
-  in full", the text is the part that the script read. The text from Git and GitHub follows its
-  status line, with 4 spaces before each line, so that the text cannot look like a status line.
+  "not read in full: <reason>", "not confirmed: <reason>", "not counted: <reason>" or
+  "left out: <what>". After "not read in full", the text is the part that the script read.
+  The text from Git and GitHub follows its status line, with 4 spaces before each line, so that
+  the text cannot look like a status line.
   The line "--- pull request: read, #<n>, merged as this commit" means that pull request <n>
   merged as the commit, for example as a squash commit or a merge commit.
   In a pull request body, the script leaves out the HTML comments, for example the hints of the
@@ -64,17 +65,18 @@ Output:
   did not read. A comment that a text links to is read, so the counts leave it out. When they can
   explain the decision, read the comments and reviews with "gh issue view <n> --comments" or
   "gh pr view <n> --comments", and the review comments with
-  "gh api repos/<owner>/<repo>/pulls/<n>/comments". "read, no comments" means that the script
-  left out nothing.
+  "gh api repos/<owner>/<repo>/pulls/<n>/comments". "read, nothing left out" means that the
+  script left out nothing. "not counted: <reason>" means that GitHub did not give a count, so the
+  script does not know what it left out. The counts that GitHub gave follow after "Left out:".
 
 Exit codes:
   0  The script read all sources, except the discussions that it leaves out by design (see the
      "--- discussion" lines above).
   1  Wrong input, for example a path that Git does not know or a line out of range.
      The script prints the error and nothing on stdout.
-  2  The script could not read a source in full, could not confirm a pull request, or read HEAD
-     because origin/HEAD is not set.
-     The status line says "not read", "not read in full" or "not confirmed".
+  2  The script could not read a source in full, could not confirm a pull request, could not
+     count a discussion, or read HEAD because origin/HEAD is not set.
+     The status line says "not read", "not read in full", "not confirmed" or "not counted".
      The output keeps the evidence that the script read.
 
 Example:
@@ -450,11 +452,14 @@ function count(n, singular, plural) {
 // The script does not read the comments and reviews of an issue or a pull request: there can be
 // many, and most give no reason. It counts them, so that the reader knows what it left out. An
 // agent that takes the body for the whole discussion can miss a reason, or can spend tokens to
-// find out why the output does not match the page. Counting does not change the exit code,
-// because the script does not claim to read the discussion. read gives the comments and review
-// comments that the script read as references, so that the counts hold only what it left out.
+// find out why the output does not match the page. A discussion left out by design does not
+// change the exit code, because the script does not claim to read the discussion. A failed count
+// does, because then the reader does not know what the script left out. read gives the comments
+// and review comments that the script read as references, so that the counts hold only what it
+// left out. Returns the status and whether a count failed.
 function discussionStatus(gh, repo, number, { comments = 0, isPull = false, reviewComments }, read) {
   const counts = [];
+  const failures = [];
   const unreadComments = comments - read.comments.size;
   if (unreadComments > 0) counts.push(count(unreadComments, 'comment', 'comments'));
   if (isPull) {
@@ -463,17 +468,23 @@ function discussionStatus(gh, repo, number, { comments = 0, isPull = false, revi
       try {
         reviewCount = JSON.parse(gh(['api', `repos/${repo}/pulls/${number}`])).review_comments ?? 0;
       } catch (error) {
-        counts.push(`review comments not counted: ${errorText(error)}`);
+        failures.push(`review comments: ${errorText(error)}`);
       }
     }
-    const unreadReviewComments = (reviewCount ?? 0) - read.reviewComments.size;
-    if (unreadReviewComments > 0) counts.push(count(unreadReviewComments, 'review comment', 'review comments'));
+    if (reviewCount !== undefined) {
+      const unreadReviewComments = reviewCount - read.reviewComments.size;
+      if (unreadReviewComments > 0) counts.push(count(unreadReviewComments, 'review comment', 'review comments'));
+    }
     const reviews = readList(gh, `repos/${repo}/pulls/${number}/reviews`, '[.body // "" | length]');
     const withText = reviews.rows.filter(([length]) => length > 0).length;
-    if (reviews.gap) counts.push(`reviews not counted: ${reviews.gap}`);
+    if (reviews.gap) failures.push(`reviews: ${reviews.gap}`);
     else if (withText > 0) counts.push(count(withText, 'review with text', 'reviews with text'));
   }
-  return counts.length > 0 ? `left out: ${counts.join(', ')}` : 'read, no comments';
+  if (failures.length > 0) {
+    const counted = counts.length > 0 ? `. Left out: ${counts.join(', ')}` : '';
+    return { text: `not counted: ${failures.join(', ')}${counted}`, failed: true };
+  }
+  return { text: counts.length > 0 ? `left out: ${counts.join(', ')}` : 'read, nothing left out', failed: false };
 }
 
 // Adds the GitHub blocks to out. Returns true if a source was not read or a pull request was not confirmed.
@@ -637,7 +648,9 @@ function readGitHub(gh, git, commits, out, maxReferences) {
     out.push('');
   }
   for (const { index, prefix, owner, number, counts } of discussions) {
-    out[index] = `${prefix}: ${discussionStatus(gh, owner, number, counts, readOf(owner, number))}`;
+    const { text, failed } = discussionStatus(gh, owner, number, counts, readOf(owner, number));
+    if (failed) incomplete = true;
+    out[index] = `${prefix}: ${text}`;
   }
   return incomplete;
 }

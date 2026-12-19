@@ -74,7 +74,7 @@ description: Use when the user asks the reason for a decision or about an earlie
     Give the hash and date of the oldest commit in the output. If that commit is later than the decision, say so.
   - Do not give the inference as the reason of the author at that time.
 - Report each source that the script of step 4 marks as "not read" as not read, and each source that it marks as "not read in full" as read in part. Do this also when you found a design section.
-- Report each discussion that the script marks as "left out" and that you did not read as not read.
+- Report each discussion that the script marks as "left out" or "not counted" and that you did not read as not read.
 - For a commit whose pull request is "not confirmed", say that its pull request is not known. Report what you read from each candidate pull request apart from that.
 - If the first-parent line is "not confirmed", say that the landing commits are not confirmed.
 - Before you overturn a decision, give the user what you found. The maintainer decides.
