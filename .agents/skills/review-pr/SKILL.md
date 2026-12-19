@@ -30,13 +30,15 @@ Write one paragraph: what the change must do. Use the PR body, the reasons in th
 
 You judge how well the change does the intent. You do not judge the intent.
 
+For a PR, check its scope first (see Pull requests in `CONTRIBUTING.md`). Can you judge two groups of decisions independently? If so, record a candidate finding that names the groups and proposes a split.
+
 ## 3. Read the context
 
 Read each changed file around the change. Read the design docs for the area. The table "What to read first" in `AGENTS.md` names them.
 
 ## 4. Find candidate findings
 
-Check the change against this list only.
+In this step, use only these checks to find candidate findings.
 
 1. Design goals in `docs/design/goals.md`. Does the change break a goal? Quote the goal.
 2. Docs and code. A change to behavior, a parameter, a setting or a command must change the affected docs and `--help` in the same commit. If a doc and the code do not agree, report it. Do not choose a side (see Precedence in `docs/doc-rules.md`).
@@ -48,17 +50,17 @@ Check the change against this list only.
 8. Maintainability. Does the next change in this area touch one place only? Look for a fact in two places, code in the wrong module, and a value in code that belongs in a data or config file.
 9. Readability. Can a reader understand the code with only the repo? Look for names that do not use the terms in `docs/design/GLOSSARY.md`, and for comments that only repeat the code.
 
-Each finding must have a `file:line`, the evidence, and the rule with its doc and section if a rule applies.
+For each finding, cite the doc and section of any rule that applies.
 
 ## 5. Check each finding again
 
-For each candidate finding:
+For each candidate finding, search the complete change for all instances of the same problem. Check each instance separately:
 
-1. Read the code again around the line. Make sure that the code shows the evidence.
+1. Read the relevant part of the change or PR body again. Check that the evidence shows the problem.
 2. If the finding says "the project always does X", search the repo. Show the places that do X.
 3. If the finding needs a special input, find the real caller that gives that input.
 
-If one of these steps fails, move the finding to Dismissed.
+Confirm each instance that passes all applicable checks. Exclude the others. Keep all instances of the same problem in one finding. Move the finding to Dismissed only if no instance passes.
 
 ## 6. Sort the findings
 
@@ -71,7 +73,7 @@ Put each finding in Act on or Consider (see `docs/design/GLOSSARY.md`), or in on
 
 - If all findings are small, leave Act on empty. Do not add findings to fill the report.
 - If Act on has more than 5 findings, sort them again. Some are probably Consider.
-- If 3 or more findings in Act on or Consider share one cause, do not list them as separate fixes. Run `review-design` on them. Put its cause and verdict in the report in place of those findings.
+- If 3 or more distinct findings in Act on or Consider share one cause, run `review-design` on them. Count findings, not locations. Put its cause and verdict in the report in place of those findings.
 
 ## Report
 
@@ -79,4 +81,8 @@ Use these parts in this order:
 
 1. Intent: the paragraph from step 2.
 2. CI: the status from step 1.
-3. Act on, Consider, Noted, Dismissed: each finding with its `file:line`, evidence and reason.
+3. Act on, Consider, Noted, Dismissed: give the reason for each finding. List each instance under its finding:
+   - Give the evidence for each confirmed instance.
+   - For each excluded instance, state which check failed and why.
+
+Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
