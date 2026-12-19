@@ -83,6 +83,8 @@ before(() => {
   write('src/collector.txt', keptLine);
   write('src/collector-diff.txt', movedLine);
   commit('refactor: split the collector');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main');
 
   // main: base, a merge commit with the reason of its pull request, and a merge commit with only a
   // subject, whose pull request commit holds the reason. origin/main then gets a commit of its own.
@@ -221,11 +223,16 @@ test('a line of a commit message cannot look like a status line', () => {
   assert.match(result.stdout, /^ {4}--- message: not read: fake$/m);
 });
 
-test('without origin/HEAD, the first-parent line is the line of HEAD', () => {
-  const result = run(dir, 'src/a.txt', '1', '1');
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /^--- first-parent line: read, HEAD$/m);
-  assert.match(result.stdout, new RegExp(`^=== commit ${first}\\nlines: 1\\nlanding commit: this commit$`, 'm'));
+test('without origin/HEAD, the first-parent line is the line of HEAD and is not confirmed', () => {
+  git('symbolic-ref', '--delete', 'refs/remotes/origin/HEAD');
+  try {
+    const result = run(dir, 'src/a.txt', '1', '1');
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stdout, /^--- first-parent line: not confirmed: origin\/HEAD is not set, so the script read HEAD /m);
+    assert.match(result.stdout, new RegExp(`^=== commit ${first}\\nlines: 1\\nlanding commit: this commit$`, 'm'));
+  } finally {
+    git('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main');
+  }
 });
 
 test('a line from a merged pull request shows the merge commit as its landing commit, and both messages', () => {
