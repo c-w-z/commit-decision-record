@@ -5,13 +5,15 @@ description: Use when the user asks you to review a PR, a branch or a commit.
 
 # Review a PR
 
-Give the report in the conversation. Do not edit code. Ask before you post a GitHub comment.
+Review the complete change independently before you read earlier reviews. Give the report in the conversation. Do not edit code. Ask before you post a GitHub comment.
 
 ## Get the change
 
 - Branch: `git log main..HEAD` and `git diff main...HEAD`.
 - Commit: `git show <sha>`.
-- PR: `gh pr view <N>`, `gh pr diff <N>` and `gh pr checks <N>`. Report failed CI jobs. Do not repeat CI checks (see `docs/development.md`).
+- PR: `gh pr view <N> --json title,body,commits,headRefOid`, `gh pr diff <N>` and `gh pr checks <N>`. Record the head commit. Report failed CI jobs. Do not repeat CI checks (see `docs/development.md`).
+
+For a PR, use the absolute path of [previous-reviews.mjs](scripts/previous-reviews.mjs) for `<script>`. Read `node "<script>" --help` for the inputs, output and exit codes. Run `node "<script>" --before-review <N>` in the target repo for the author's context.
 
 ## Review the change
 
@@ -39,16 +41,30 @@ Search the complete change for all instances of each problem. Group them in one 
 
 Exclude all other instances.
 
-Classify each finding:
+Classify each finding before you read earlier reviews:
 
 - **Act on** and **Consider:** Use `docs/design/GLOSSARY.md`. Bugs, broken rules and disagreements between docs and code belong in Act on. Give the trade-off for Consider. Leave Act on empty for minor findings. Do not add findings to fill the report. Recheck the classification if Act on has more than five findings.
 - **Noted:** True, but not worth work now.
 - **Dismissed:** The finding is wrong or no instance meets the evidence requirements. Say why. The user can overturn the dismissal.
 
+## Check earlier reviews (PR only)
+
+Run `node "<script>" <N>`. Include reports from the user. For a report outside GitHub, add `--reviewed <commit>` if you know its commit. Otherwise ask which commit the report covers.
+
+Check each earlier finding against the current change, including all locations and any problems the fix introduced. A reply or a resolved thread does not prove a fix. Do not repeat a suggestion if the author's reason for declining it still applies. Combine remaining problems with the current findings.
+
+For each new finding, ask whether the problem occurred in the last reviewed version. Check behavior, not just changed lines. A changed function can break an unchanged caller.
+
+- If the last review missed an Act on finding, flag the omission.
+- Move a missed Consider finding to Noted.
+- Otherwise keep the independent classification. If the evidence is incomplete, state what you could not verify.
+
 ## Report
 
 If three or more distinct Act on or Consider findings share a cause, run `review-design`. Replace those findings with its cause and verdict. Count findings, not locations.
 
-Give the intent and CI status. Report findings by group in the order above. For each finding, give the reason and cite applicable rules by document and section.
+Give the reviewed commit, intent, CI status and limits of the evidence. Report findings by group in the order above. For each finding, give the reason and cite applicable rules by document and section.
 
 Locate each instance by `file:line`, PR section or decision group. Give evidence for each confirmed instance. For each exclusion, name the unmet evidence requirement and explain why.
+
+Give the outcome and evidence for each earlier finding. Link its thread if it has one.
