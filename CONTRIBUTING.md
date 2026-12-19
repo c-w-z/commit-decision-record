@@ -4,7 +4,7 @@ This file gives the rules for commits, pull requests (PRs) and issues. People an
 
 - Setup, build, test and CI: [docs/development.md](docs/development.md).
 - How to write docs and comments: [docs/doc-rules.md](docs/doc-rules.md).
-- The design goals that no change can break: [docs/design/goals.md](docs/design/goals.md). Only the maintainer can change a design goal.
+- Design goals: [docs/design/goals.md](docs/design/goals.md).
 - AI assistants also read [AGENTS.md](AGENTS.md).
 
 ## Text for outside readers

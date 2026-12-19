@@ -17,7 +17,7 @@ Each fact has one source. Put the source where a change to the fact always touch
 
 | Type | Location | Reader | Write | Do not write |
 |---|---|---|---|---|
-| Design goals | [Design goals](design/goals.md) | All | The goals that many rules, steps and settings serve, and that no change can break | The rules, steps and settings that give a goal, how they are enforced, details of mechanisms |
+| Design goals | [Design goals](design/goals.md) | All | The goals that many rules, steps and settings serve | The rules, steps and settings that give a goal, how they are enforced, details of mechanisms |
 | Design | `docs/design/` | Contributors | Mechanisms, decisions, current reasons, accepted costs, rejected options | Methods, fields, call sequences |
 | Glossary | [Glossary](design/GLOSSARY.md) | All | Shared terms (see [Names](#writing-style)), their code names, and in one sentence what each term is | Cases, exceptions and mechanisms: point to the file that gives them |
 | Usage | `README.md` | Users | — | Architecture, development process |
