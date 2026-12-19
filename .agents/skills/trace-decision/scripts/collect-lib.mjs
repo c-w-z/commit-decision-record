@@ -65,9 +65,10 @@ Output:
   did not read. A comment that a text links to is read, so the counts leave it out. When they can
   explain the decision, read the comments and reviews with "gh issue view <n> --comments" or
   "gh pr view <n> --comments", and the review comments with
-  "gh api repos/<owner>/<repo>/pulls/<n>/comments". "read, nothing left out" means that the
-  script left out nothing. "not counted: <reason>" means that GitHub did not give a count, so the
-  script does not know what it left out. The counts that GitHub gave follow after "Left out:".
+  "gh api --paginate repos/<owner>/<repo>/pulls/<n>/comments". "read, nothing left out" means
+  that the script left out nothing. "not counted: <reason>" means that GitHub did not give a
+  count, so the script does not know what it left out. The counts that GitHub gave follow after
+  "Left out:".
 
 Exit codes:
   0  The script read all sources, except the discussions that it leaves out by design (see the
@@ -456,25 +457,29 @@ function count(n, singular, plural) {
 // change the exit code, because the script does not claim to read the discussion. A failed count
 // does, because then the reader does not know what the script left out. read gives the comments
 // and review comments that the script read as references, so that the counts hold only what it
-// left out. Returns the status and whether a count failed.
-function discussionStatus(gh, repo, number, { comments = 0, isPull = false, reviewComments }, read) {
+// left out. A count that GitHub does not give is a failed count, not 0. reviewComments is null
+// when the pull request that the script read has no count, and undefined when the script must
+// still read the pull request. Returns the status and whether a count failed.
+function discussionStatus(gh, repo, number, { comments, isPull = false, reviewComments }, read) {
   const counts = [];
   const failures = [];
-  const unreadComments = comments - read.comments.size;
-  if (unreadComments > 0) counts.push(count(unreadComments, 'comment', 'comments'));
+  const unread = (total, readCount, name, plural) => {
+    if (!Number.isInteger(total)) failures.push(`${plural}: GitHub gave no count`);
+    else if (total > readCount) counts.push(count(total - readCount, name, plural));
+  };
+  unread(comments, read.comments.size, 'comment', 'comments');
   if (isPull) {
     let reviewCount = reviewComments;
+    let reviewError;
     if (reviewCount === undefined) {
       try {
-        reviewCount = JSON.parse(gh(['api', `repos/${repo}/pulls/${number}`])).review_comments ?? 0;
+        reviewCount = JSON.parse(gh(['api', `repos/${repo}/pulls/${number}`])).review_comments;
       } catch (error) {
-        failures.push(`review comments: ${errorText(error)}`);
+        reviewError = errorText(error);
       }
     }
-    if (reviewCount !== undefined) {
-      const unreadReviewComments = reviewCount - read.reviewComments.size;
-      if (unreadReviewComments > 0) counts.push(count(unreadReviewComments, 'review comment', 'review comments'));
-    }
+    if (reviewError) failures.push(`review comments: ${reviewError}`);
+    else unread(reviewCount, read.reviewComments.size, 'review comment', 'review comments');
     const reviews = readList(gh, `repos/${repo}/pulls/${number}/reviews`, '[.body // "" | length]');
     const withText = reviews.rows.filter(([length]) => length > 0).length;
     if (reviews.gap) failures.push(`reviews: ${reviews.gap}`);
@@ -589,7 +594,7 @@ function readGitHub(gh, git, commits, out, maxReferences) {
     const body = trimBody(pr.body);
     out.push(body.removed.length > 0 ? `--- pull request body: read, without ${body.removed.join(' and ')}` : '--- pull request body: read');
     out.push(indent(body.text));
-    discussion(`--- discussion of pull request #${number}`, repo, number, { comments: pr.comments, isPull: true, reviewComments: pr.reviewComments ?? 0 });
+    discussion(`--- discussion of pull request #${number}`, repo, number, { comments: pr.comments, isPull: true, reviewComments: pr.reviewComments ?? null });
     if (isConfirmed) texts.bodies.push(body.text);
 
     const commitState = listState(pr.commits, pr.commitGap);
