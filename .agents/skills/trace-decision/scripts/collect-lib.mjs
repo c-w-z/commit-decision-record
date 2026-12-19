@@ -61,17 +61,20 @@ Output:
   .github/pull_request_template.md had. The status line then names them.
   A line "--- discussion: left out: <counts>", or "--- discussion of pull request #<n>: ..." in a
   pull request block, gives the comments, review comments and reviews with text that the script
-  did not read. Read them with gh when they can explain the decision. "read, no comments" means
-  that there are none.
+  did not read. A comment that a text links to is read, so the counts leave it out. When they can
+  explain the decision, read the comments and reviews with "gh issue view <n> --comments" or
+  "gh pr view <n> --comments", and the review comments with
+  "gh api repos/<owner>/<repo>/pulls/<n>/comments". "read, no comments" means that the script
+  left out nothing.
 
 Exit codes:
-  0  The script read all sources.
+  0  The script read all sources, except the discussions that it leaves out by design (see the
+     "--- discussion" lines above).
   1  Wrong input, for example a path that Git does not know or a line out of range.
      The script prints the error and nothing on stdout.
   2  The script could not read a source in full, could not confirm a pull request, or read HEAD
      because origin/HEAD is not set.
      The status line says "not read", "not read in full" or "not confirmed".
-     A discussion that the script leaves out by design does not change the exit code.
      The output keeps the evidence that the script read.
 
 Example:
@@ -448,10 +451,12 @@ function count(n, singular, plural) {
 // many, and most give no reason. It counts them, so that the reader knows what it left out. An
 // agent that takes the body for the whole discussion can miss a reason, or can spend tokens to
 // find out why the output does not match the page. Counting does not change the exit code,
-// because the script does not claim to read the discussion.
-function discussionStatus(gh, repo, number, { comments = 0, isPull = false, reviewComments }) {
+// because the script does not claim to read the discussion. read gives the comments and review
+// comments that the script read as references, so that the counts hold only what it left out.
+function discussionStatus(gh, repo, number, { comments = 0, isPull = false, reviewComments }, read) {
   const counts = [];
-  if (comments > 0) counts.push(count(comments, 'comment', 'comments'));
+  const unreadComments = comments - read.comments.size;
+  if (unreadComments > 0) counts.push(count(unreadComments, 'comment', 'comments'));
   if (isPull) {
     let reviewCount = reviewComments;
     if (reviewCount === undefined) {
@@ -461,7 +466,8 @@ function discussionStatus(gh, repo, number, { comments = 0, isPull = false, revi
         counts.push(`review comments not counted: ${errorText(error)}`);
       }
     }
-    if (reviewCount > 0) counts.push(count(reviewCount, 'review comment', 'review comments'));
+    const unreadReviewComments = (reviewCount ?? 0) - read.reviewComments.size;
+    if (unreadReviewComments > 0) counts.push(count(unreadReviewComments, 'review comment', 'review comments'));
     const reviews = readList(gh, `repos/${repo}/pulls/${number}/reviews`, '[.body // "" | length]');
     const withText = reviews.rows.filter(([length]) => length > 0).length;
     if (reviews.gap) counts.push(`reviews not counted: ${reviews.gap}`);
@@ -500,6 +506,19 @@ function readGitHub(gh, git, commits, out, maxReferences) {
   const candidates = new Set();
   // The texts in which the script looks for references, by kind. See rankReferences().
   const texts = { closing: [], bodies: [], messages: [] };
+  // A reference can be a comment of a pull request that the script already printed. So the script
+  // writes each discussion line after it has read all references.
+  const linked = new Map();
+  const readOf = (owner, number) => {
+    const key = `${owner}#${number}`;
+    if (!linked.has(key)) linked.set(key, { comments: new Set(), reviewComments: new Set() });
+    return linked.get(key);
+  };
+  const discussions = [];
+  const discussion = (prefix, owner, number, counts) => {
+    discussions.push({ index: out.length, prefix, owner, number, counts });
+    out.push('');
+  };
 
   for (const { hash, landing, message } of commits) {
     out.push(`=== pull request of commit ${hash}`);
@@ -559,7 +578,7 @@ function readGitHub(gh, git, commits, out, maxReferences) {
     const body = trimBody(pr.body);
     out.push(body.removed.length > 0 ? `--- pull request body: read, without ${body.removed.join(' and ')}` : '--- pull request body: read');
     out.push(indent(body.text));
-    out.push(`--- discussion of pull request #${number}: ${discussionStatus(gh, repo, number, { comments: pr.comments, isPull: true, reviewComments: pr.reviewComments ?? 0 })}`);
+    discussion(`--- discussion of pull request #${number}`, repo, number, { comments: pr.comments, isPull: true, reviewComments: pr.reviewComments ?? 0 });
     if (isConfirmed) texts.bodies.push(body.text);
 
     const commitState = listState(pr.commits, pr.commitGap);
@@ -609,7 +628,7 @@ function readGitHub(gh, git, commits, out, maxReferences) {
   );
   for (const reference of references.slice(0, maxReferences)) {
     out.push(`=== reference ${referenceName(reference)}`);
-    readReference(gh, reference, out, status);
+    readReference(gh, reference, out, status, discussion, readOf);
     out.push('');
   }
   if (references.length > maxReferences) {
@@ -617,21 +636,26 @@ function readGitHub(gh, git, commits, out, maxReferences) {
     status('references', `the script reads at most ${maxReferences}, see --max-references: ${references.slice(maxReferences).map(referenceName).join(', ')}`);
     out.push('');
   }
+  for (const { index, prefix, owner, number, counts } of discussions) {
+    out[index] = `${prefix}: ${discussionStatus(gh, owner, number, counts, readOf(owner, number))}`;
+  }
   return incomplete;
 }
 
-function readReference(gh, { repo, number, part }, out, status) {
+function readReference(gh, { repo, number, part }, out, status, discussion, readOf) {
   try {
     if (part.startsWith('issuecomment-')) {
       const [url, body] = JSON.parse(gh(['api', `repos/${repo}/issues/comments/${part.slice('issuecomment-'.length)}`, '--jq', '[.html_url, .body] | @json']));
       status('comment');
       out.push(indent(`${url}\n\n${body}`));
+      readOf(repo, number).comments.add(part);
       return;
     }
     if (part.startsWith('discussion_r')) {
       const [url, body] = JSON.parse(gh(['api', `repos/${repo}/pulls/comments/${part.slice('discussion_r'.length)}`, '--jq', '[.html_url, .body] | @json']));
       status('review comment');
       out.push(indent(`${url}\n\n${body}`));
+      readOf(repo, number).reviewComments.add(part);
       return;
     }
     // The issues endpoint also gives pull requests.
@@ -639,7 +663,7 @@ function readReference(gh, { repo, number, part }, out, status) {
     const kind = issue.pull_request ? 'pull request' : 'issue';
     status(kind);
     out.push(indent(`${issue.title}\n${issue.html_url}\n\n${issue.body ?? ''}`));
-    out.push(`--- discussion: ${discussionStatus(gh, repo, number, { comments: issue.comments, isPull: Boolean(issue.pull_request) })}`);
+    discussion('--- discussion', repo, number, { comments: issue.comments, isPull: Boolean(issue.pull_request) });
     if (part) status(`part #${part}`, 'the script reads only #issuecomment- and #discussion_r parts');
   } catch (error) {
     status('reference', errorText(error));

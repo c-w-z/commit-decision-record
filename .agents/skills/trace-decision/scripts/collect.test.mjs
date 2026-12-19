@@ -343,6 +343,26 @@ test('GitHub: the script counts the comments and reviews that it leaves out, and
   assert.match(result.stdout, /^=== reference o\/r#10\n--- issue: read\n(?: {4}.*\n)+--- discussion: read, no comments$/m);
 });
 
+test('GitHub: the counts of left-out comments do not hold the comments that a text links to', () => {
+  const body = 'See #7, https://github.com/o/r/issues/7#issuecomment-71, https://github.com/o/r/pull/5#issuecomment-52 and https://github.com/o/r/pull/5#discussion_r51.';
+  const result = collectWithGitHub([
+    [`api --paginate repos/o/r/commits/${first}/pulls`, '[5]\n'],
+    ['api --paginate repos/o/r/pulls/5/commits', commitLine(first, 'feat: first')],
+    ['api --paginate repos/o/r/pulls/5/files', ''],
+    ['api --paginate repos/o/r/pulls/5/reviews', ''],
+    ['api repos/o/r/pulls/5', JSON.stringify({ title: 'T', html_url: 'https://github.com/o/r/pull/5', body, commits: 1, changed_files: 0, comments: 2, review_comments: 1 })],
+    ['pr view 5', ''],
+    ['api repos/o/r/issues/comments/71', JSON.stringify(['https://github.com/o/r/issues/7#issuecomment-71', 'Comment 71.'])],
+    ['api repos/o/r/issues/comments/52', JSON.stringify(['https://github.com/o/r/pull/5#issuecomment-52', 'Comment 52.'])],
+    ['api repos/o/r/pulls/comments/51', JSON.stringify(['https://github.com/o/r/pull/5#discussion_r51', 'Review comment 51.'])],
+    ['api repos/o/r/issues/7', JSON.stringify({ title: 'Seven', html_url: 'https://github.com/o/r/issues/7', body: 'Body seven.', comments: 3 })],
+  ]);
+  assert.equal(result.code, 0, result.stdout);
+  assert.match(result.stdout, /Comment 71\./);
+  assert.match(result.stdout, /^--- discussion of pull request #5: left out: 1 comment$/m);
+  assert.match(result.stdout, /^=== reference o\/r#7\n--- issue: read\n(?: {4}.*\n)+--- discussion: left out: 2 comments$/m);
+});
+
 test('GitHub: the script does not take a pull request that has the commit only through its base branch', () => {
   const result = collectWithGitHub([
     [`api --paginate repos/o/r/commits/${first}/pulls`, '[5]\n'],
