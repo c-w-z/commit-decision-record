@@ -7,11 +7,16 @@ description: Use when the user asks you to review a PR, a branch or a commit.
 
 Give the report in the conversation. Do not edit code. Ask before you post a GitHub comment.
 
+## Exclusions for all reviews
+
+- Do not repeat CI checks (see `docs/development.md`). If a CI job failed, report it without doing its work.
+- Do not report problems that predate the change or matters of personal style.
+
 ## Get the change
 
 - Branch: `git log main..HEAD` and `git diff main...HEAD`.
 - Commit: `git show <sha>`.
-- PR: `gh pr view <N>`, `gh pr diff <N>` and `gh pr checks <N>`. Report failed CI jobs. Do not repeat CI checks (see `docs/development.md`).
+- PR: `gh pr view <N>`, `gh pr diff <N>` and `gh pr checks <N>`.
 
 ## Review the change
 
@@ -19,7 +24,7 @@ State the intent in one paragraph from the PR body, commit messages and linked i
 
 Check PR scope first (Pull requests in `CONTRIBUTING.md`). If you can judge two groups of decisions independently, record a candidate finding that names them and proposes a split.
 
-Exclude problems that predate the change and matters of personal style from all checks. Read each change in context and the design docs that `AGENTS.md` lists. Use only these checks:
+Read each change in context and the design docs that `AGENTS.md` lists. Use only these checks:
 
 - **Goals:** Quote any goal in `docs/design/goals.md` that the change breaks.
 - **Docs:** Changes to behavior, parameters, settings or commands must update affected docs and `--help` in the same commit. Report disagreements with code. Do not choose a side (Precedence in `docs/doc-rules.md`).
@@ -41,7 +46,7 @@ Exclude all other instances.
 
 Classify each finding:
 
-- **Act on** and **Consider:** Use `docs/design/GLOSSARY.md`. Bugs, broken rules and disagreements between docs and code belong in Act on. Give the trade-off for Consider. Leave Act on empty for minor findings. Do not add findings to fill the report. Recheck the classification if Act on has more than five findings.
+- **Act on** and **Consider:** Use `docs/design/GLOSSARY.md`. Bugs, broken rules and disagreements between docs and code belong in Act on. Give the trade-off for Consider. If all findings are small, leave Act on empty. Do not add findings to fill the report. Recheck the classification if Act on has more than five findings.
 - **Noted:** True, but not worth work now.
 - **Dismissed:** The finding is wrong or no instance meets the evidence requirements. Say why. The user can overturn the dismissal.
 
