@@ -11,8 +11,7 @@ listed commit has landed. The script reads the line up to its root or a shallow 
 
 Run the command in the target repo.
 
-  <script>  Resolve scripts/fix-history.mjs from the directory of this skill's SKILL.md.
-            Use the absolute path.
+  <script>  The path of this file.
   <path>    Path of a file or a folder, from the repo root. It can be a deleted path.
   --help    Print this text.
 

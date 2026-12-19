@@ -33,8 +33,7 @@ installed or not logged in, the script prints one "--- github: not read" line an
 
 Run the command in the target repo.
 
-  <script>              Resolve scripts/collect.mjs from the directory of this skill's SKILL.md.
-                        Use the absolute path.
+  <script>              The path of this file.
   <file>                Path of the file, from the current directory.
   <start>               First line, 1 or more.
   <end>                 Last line, <start> or more.
