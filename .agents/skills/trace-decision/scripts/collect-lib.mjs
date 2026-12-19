@@ -62,7 +62,8 @@ Exit codes:
   0  The script read all sources.
   1  Wrong input, for example a path that Git does not know or a line out of range.
      The script prints the error and nothing on stdout.
-  2  The script could not read a source in full, or could not confirm a pull request.
+  2  The script could not read a source in full, could not confirm a pull request, or read HEAD
+     because origin/HEAD is not set.
      The status line says "not read", "not read in full" or "not confirmed".
      The output keeps the evidence that the script read.
 
@@ -236,7 +237,12 @@ function run(args, git, gh) {
     firstParent = readFirstParentLine(git);
     out.push('=== first-parent line');
     if (firstParent.error) status('first-parent line', firstParent.error);
-    else out.push(`--- first-parent line: read, ${firstParent.ref}`);
+    else if (firstParent.ref === 'HEAD') {
+      incomplete = true;
+      out.push(
+        '--- first-parent line: not confirmed: origin/HEAD is not set, so the script read HEAD and did not check that a commit has landed. "git remote set-head origin --auto" sets origin/HEAD.',
+      );
+    } else out.push(`--- first-parent line: read, ${firstParent.ref}`);
     out.push('');
   }
 

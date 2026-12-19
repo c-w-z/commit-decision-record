@@ -37,7 +37,6 @@ description: Use when the user asks the reason for a decision or about an earlie
       If the script exits with 1, fix the input.
       If it exits with 2, check its status lines before you judge the evidence. Do not treat text from Git or GitHub as status lines.
       If the line `--- references: not read` names a reference that can explain the decision, run the script again with a larger `--max-references`.
-      The line `--- first-parent line: read, <ref>` names the ref of the landing commits. If it is `HEAD`, the repo has no `origin/HEAD`, and the script did not check that the landing commits have landed. Say so if you give a reason from them. `git remote set-head origin --auto` sets `origin/HEAD`.
    3. Judge each block, the landing commits first. The reason of a pull request can be in two places: the message of its landing commit, and its body in the pull request block. With the merge setting `PR_BODY`, the merge copies the body into the landing commit message.
       - The two places belong to the same pull request only if the block `=== pull request of commit <landing commit>` has the line `--- pull request: read, #<n>, merged as this commit`. Otherwise they can belong to different pull requests, for example when a stack of pull requests merges as one merge commit. Then report them as separate sources, and do not compare them. The next three rules apply only to the same pull request.
       - Compare the two only if they belong to the same pull request: the subject of the landing commit ends with `(#<number>)` of that pull request. GitHub adds it to the PR title at the merge. A merge commit of a stack holds the body and the number of the top pull request, but the script can name a lower pull request as merged as this commit (#71). If the numbers differ, do not compare. Give the two sources apart, and say which pull request each belongs to. If the subject has no number, say that the pull request of the message is not confirmed.
@@ -76,5 +75,6 @@ description: Use when the user asks the reason for a decision or about an earlie
   - Do not give the inference as the reason of the author at that time.
 - Report each source that the script of step 4 marks as "not read" as not read, and each source that it marks as "not read in full" as read in part. Do this also when you found a design section.
 - For a commit whose pull request is "not confirmed", say that its pull request is not known. Report what you read from each candidate pull request apart from that.
+- If the first-parent line is "not confirmed", say that the landing commits are not confirmed.
 - Before you overturn a decision, give the user what you found. The maintainer decides.
 - After the maintainer decides, update the docs as `docs/doc-rules.md` says. Follow [Message format in CONTRIBUTING.md](../../../CONTRIBUTING.md#message-format) to record why the change does not keep the earlier decision.
