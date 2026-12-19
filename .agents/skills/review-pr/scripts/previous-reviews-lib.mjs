@@ -24,7 +24,7 @@ from its merge base with the current PR base. A rebase can change that merge bas
 Output:
   === starts a block. --- gives a record or source status. Git and GitHub text is indented.
   Each review gives the commit and its relation to the head. A thread gives the original
-  location. Outdated refers to the lines, not resolution.
+  location. Outdated refers to the lines, not resolution. A reply has no link: link its thread.
   The comparison lists files with different PR changes, including additions and removals.
   "same change, new base" means the patch matches but the base content differs.
   The final count covers identical PR changes with identical base content.
@@ -271,7 +271,7 @@ function run(args, git, gh) {
     out.push(`--- thread: ${threadPlace(root)} at ${short(root.original_commit_id ?? '')}${outdated}`,
       indent(`${authorName(root.user?.login, prAuthor)}, ${root.created_at}, ${root.html_url}\n${root.body ?? ''}`));
     for (const reply of (replies.get(root.id) ?? []).sort((a, b) => a.created_at.localeCompare(b.created_at))) {
-      out.push('--- reply', indent(`${authorName(reply.user?.login, prAuthor)}, ${reply.created_at}, ${reply.html_url}\n${reply.body ?? ''}`));
+      out.push('--- reply', indent(`${authorName(reply.user?.login, prAuthor)}, ${reply.created_at}\n${reply.body ?? ''}`));
     }
   };
 
