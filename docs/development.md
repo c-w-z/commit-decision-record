@@ -87,7 +87,7 @@ The parameters and the exit codes of the script are in its `--help` text.
 The tests of `review-pr` need Node.js and Git, and no packages. They do not read GitHub. Run them after a change to the script:
 
 ```sh
-node --test .agents/skills/review-pr/scripts/previous-reviews.test.mjs
+node --test .agents/skills/review-pr/scripts/pr-history.test.mjs
 ```
 
 The parameters and the exit codes of the script are in its `--help` text.

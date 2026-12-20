@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { collect, realGit } from './previous-reviews-lib.mjs';
+import { collect, realGit } from './pr-history-lib.mjs';
 
 const env = {
   ...process.env,

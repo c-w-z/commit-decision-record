@@ -169,7 +169,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test .agents/skills/review-pr/scripts/previous-reviews.test.mjs
+      - run: node --test .agents/skills/review-pr/scripts/pr-history.test.mjs
 
   # The ruleset requires a check with a fixed name. The matrix job above gives one check for each OS.
   # This job fails when a test fails on one OS. It is skipped when the changes job does not select the skill.

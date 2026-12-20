@@ -1,4 +1,4 @@
-// The logic of previous-reviews.mjs. Tests call collect() with a fake gh, so they need no network.
+// The logic of pr-history.mjs. Tests call collect() with a fake gh, so they need no network.
 import { execFileSync } from 'node:child_process';
 
 export const HELP = `Usage: node "<script>" [--before-review | --reviewed <commit>] <pr>
