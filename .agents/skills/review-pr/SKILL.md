@@ -9,7 +9,7 @@ Review the complete change independently before you read earlier review rounds. 
 
 ## Exclusions for all reviews
 
-- Do not repeat the CI jobs in `docs/development.md`. If a CI job failed or has not finished, report it. Do not do its work.
+- Do not repeat the CI jobs in [CI in docs/development.md](../../../docs/development.md#ci). If a CI job failed or has not finished, report it. Do not do its work.
 - Do not report problems that were in the code before the change.
 - Do not report style preferences. "I would write it differently" is not a finding.
 
@@ -25,21 +25,23 @@ For a PR, use the absolute path of [pr-history.mjs](scripts/pr-history.mjs) for 
 
 State the intent in one paragraph: what the change must do. Use the PR body, the reasons in the commit messages, and the linked issue or design section. If the intent is not clear, ask the user before you continue. Judge how well the change does the intent. Do not judge the intent.
 
-For a PR, check its scope first (see Pull requests in `CONTRIBUTING.md`). If you can judge two groups of decisions independently, record a candidate finding that names the groups and proposes a split.
+For a PR, check its scope first (see [Pull requests](../../../CONTRIBUTING.md#pull-requests)). If you can judge two groups of decisions independently, record a candidate finding that names the groups and proposes a split.
 
 Read each changed file around the change. Read the design docs for the area. The table "What to read first" in `AGENTS.md` names them.
 
+Use the absolute path of [rule-docs.mjs](scripts/rule-docs.mjs) for `<rule-docs>`. Run `node "<rule-docs>"` in the root folder of the target repo to read the rule docs that this skill links. Do not read the other parts of these docs as background. Read a changed part of these docs like any changed file.
+
 Use only these checks to find problems:
 
-- **Goals:** Quote any goal in `docs/design/goals.md` that the change breaks.
-- **Docs:** Changes to behavior, parameters, settings or commands must update affected docs and `--help` in the same commit. Report disagreements with code. Do not choose a side (Precedence in `docs/doc-rules.md`).
-- **Writing:** Apply Writing style in `docs/doc-rules.md`. In `CONTRIBUTING.md`, apply Text for outside readers, Pull requests, Landing commit message and Before you commit. Check that each statement of the reason in the PR body ends with a source mark that Sources of the reason in `CONTRIBUTING.md` allows. Open the source of each linked statement. Check that the source supports each sentence of the statement. Then check the source against the other rules of Sources of the reason.
+- **Goals:** Quote any goal in [docs/design/goals.md](../../../docs/design/goals.md) that the change breaks.
+- **Docs:** Changes to behavior, parameters, settings or commands must update affected docs and `--help` in the same commit. Report disagreements with code. Do not choose a side ([Precedence](../../../docs/doc-rules.md#precedence)).
+- **Writing:** Apply [Writing style](../../../docs/doc-rules.md#writing-style). In `CONTRIBUTING.md`, apply [Text for outside readers](../../../CONTRIBUTING.md#text-for-outside-readers), [Pull requests](../../../CONTRIBUTING.md#pull-requests), [Landing commit message](../../../CONTRIBUTING.md#landing-commit-message) and [Before you commit](../../../CONTRIBUTING.md#before-you-commit). Check that each statement of the reason in the PR body ends with a source mark that [Sources of the reason](../../../CONTRIBUTING.md#sources-of-the-reason) allows. Open the source of each linked statement. Check that the source supports each sentence of the statement. Then check the source against the other rules of Sources of the reason.
 - **Correctness:** Show the failing execution path.
 - **Root cause:** Does the change fix the cause, or does it only hide the symptom?
 - **Tests:** Would a test fail if the behavior broke?
 - **Simplicity:** Would a smaller change meet the intent? Look for dead code, an abstraction with one user and a new path beside an existing one.
 - **Maintainability:** Does the next change in this area touch one place only? Look for a fact in two places, code in the wrong module, and a value in code that belongs in a data or config file.
-- **Readability:** Can a reader understand the code with only the repo? Look for names that do not use the terms in `docs/design/GLOSSARY.md`, and for comments that only repeat the code. Name the part that a reader can misread.
+- **Readability:** Can a reader understand the code with only the repo? Look for names that do not use the terms in [docs/design/GLOSSARY.md](../../../docs/design/GLOSSARY.md), and for comments that only repeat the code. Name the part that a reader can misread.
 
 Search the complete change for all instances of each problem. Group them in one finding. Confirm each instance only if it meets all applicable evidence requirements:
 
@@ -51,7 +53,7 @@ Exclude all other instances.
 
 Classify each finding before you read earlier review rounds:
 
-- **Act on** and **Consider:** Use the meanings in `docs/design/GLOSSARY.md`. Act on holds, for example, a bug, a broken rule and docs that do not agree with code. For a Consider finding, give the trade-off.
+- **Act on** and **Consider:** Use the meanings in [docs/design/GLOSSARY.md](../../../docs/design/GLOSSARY.md). Act on holds, for example, a bug, a broken rule and docs that do not agree with code. For a Consider finding, give the trade-off.
 - **Noted:** True, but not worth work now.
 - **Dismissed:** The finding is wrong, or no instance meets the evidence requirements. Give the reason. The user can overturn it.
 

@@ -6,7 +6,7 @@ Install, settings and general use are in the [README](../README.md). The rules f
 
 <!-- TEMPLATE: List the tools and versions to install, and the environment variables to set. -->
 
-1. Install Git, [Node.js](https://nodejs.org/) and the tools of the project. AI assistants need Node.js to run the scripts of the `trace-decision`, `review-design` and `review-pr` skills. The script of `trace-decision` also reads GitHub with [GitHub CLI](https://cli.github.com/) (`gh`), logged in. Without `gh`, it reads only Git. The script of `review-pr` needs `gh`.
+1. Install Git, [Node.js](https://nodejs.org/) and the tools of the project. AI assistants need Node.js to run the scripts of the `trace-decision`, `review-design` and `review-pr` skills. The script of `trace-decision` also reads GitHub with [GitHub CLI](https://cli.github.com/) (`gh`), logged in. Without `gh`, it reads only Git. The script of `review-pr` that collects the earlier reviews needs `gh`.
 2. Clone the repo, then build and test:
 
    ```sh
@@ -37,7 +37,7 @@ Install, settings and general use are in the [README](../README.md). The rules f
 | `tools/markdown-links/` | Markdown link check (see [CI](#ci)) |
 | `.agents/skills/trace-decision/scripts/` | The script that the `trace-decision` skill runs to collect the commits of code lines (see [CI](#ci)) |
 | `.agents/skills/review-design/scripts/` | The script that the `review-design` skill runs to list the landing commits that changed a path (see [CI](#ci)) |
-| `.agents/skills/review-pr/scripts/` | The script that the `review-pr` skill runs to collect the earlier reviews of a PR (see [CI](#ci)) |
+| `.agents/skills/review-pr/scripts/` | The scripts that the `review-pr` skill runs to collect the earlier reviews of a PR and to print the rule docs that the skill links (see [CI](#ci)) |
 | `tools/pr-description/` | The optional check of the PR body (see [CI](#ci)) |
 | `tools/update-template/` | The script that merges the template changes into a repository from the template (see [Update from the template in template.md](template.md#update-from-the-template) and [CI](#ci)) |
 
@@ -50,7 +50,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the checks on PRs and on pushes
 When a job fails, reproduce and fix it on your computer:
 
 - `build-and-test`: Run the commands in [Build and test](#build-and-test).
-- `markdown-links`: A relative link points to a missing file, or an anchor matches no heading. Run the link check below, and fix the links that it shows.
+- `markdown-links`: A relative link points to a missing file, or an anchor matches no heading. Run the link check below, and fix the links that it shows. The job also runs `node .agents/skills/review-pr/scripts/rule-docs.mjs`. If it fails, its stderr names each linked file or section that it does not find.
 - `trace-decision-tool`: A test of `.agents/skills/trace-decision/scripts/` fails on one OS. The failed `trace-decision-tool-os` job names the OS. Run the tests below, and fix the script or the test.
 - `review-design-tool`: A test of `.agents/skills/review-design/scripts/` fails on one OS. The failed `review-design-tool-os` job names the OS. Run the tests below, and fix the script or the test.
 - `review-pr-tool`: A test of `.agents/skills/review-pr/scripts/` fails on one OS. The failed `review-pr-tool-os` job names the OS. Run the tests below, and fix the script or the test.
@@ -84,10 +84,10 @@ node --test .agents/skills/review-design/scripts/fix-history.test.mjs
 
 The parameters and the exit codes of the script are in its `--help` text.
 
-The tests of `review-pr` need Node.js and Git, and no packages. They do not read GitHub. Run them after a change to the script:
+The tests of `review-pr` need Node.js and Git, and no packages. They do not read GitHub. Run them after a change to a script:
 
 ```sh
-node --test .agents/skills/review-pr/scripts/pr-history.test.mjs
+node --test .agents/skills/review-pr/scripts/pr-history.test.mjs .agents/skills/review-pr/scripts/rule-docs.test.mjs
 ```
 
 The parameters and the exit codes of the script are in its `--help` text.
