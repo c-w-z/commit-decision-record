@@ -16,7 +16,7 @@ A review with only replies is not a round.
                        PR author before the first round.
                        Without a round, show all comments of the PR author. The filter uses
                        time and author, not content. It can include a review that the author
-                       posted as a comment. It does not fetch or compare commits.
+                       posted as a comment. It does not run git fetch or compare commits.
   --reviewed <commit>  Compare from this commit instead of the commit of the last round.
                        Give a local commit or a full hash on origin. The script then reports
                        every change of base branch.
@@ -260,10 +260,12 @@ function run(args, git, gh) {
   const comments = readList(gh, `repos/{owner}/{repo}/pulls/${number}/comments`);
   const conversation = readList(gh, `repos/{owner}/{repo}/issues/${number}/comments`);
   const timeline = beforeReview ? { rows: [] } : readList(gh, `repos/{owner}/{repo}/issues/${number}/timeline`);
-  // GitHub lists at most 250 commits of a PR, so the count in the PR shows a gap.
+  // The list describes the reported head only when it has the head and as many commits as the PR.
+  // GitHub lists at most 250 commits, and a push between the two requests changes the list.
   const prCommits = beforeReview ? readList(gh, `repos/{owner}/{repo}/pulls/${number}/commits`, [], '.[] | {sha, message: .commit.message}') : { rows: [] };
-  if (beforeReview && !prCommits.gap && Number.isInteger(pr.commits) && prCommits.rows.length < pr.commits) {
-    prCommits.gap = `GitHub listed ${prCommits.rows.length} of ${pr.commits} commits`;
+  if (beforeReview && !prCommits.gap) {
+    if (prCommits.rows.length !== pr.commits) prCommits.gap = `the PR has ${pr.commits} commits, and GitHub listed ${prCommits.rows.length}`;
+    else if (!prCommits.rows.some((commit) => commit.sha === pr.head?.sha)) prCommits.gap = `the list does not have the head ${pr.head?.sha}`;
   }
   if (beforeReview) {
     out.push(indent(`title: ${pr.title ?? ''}`));
