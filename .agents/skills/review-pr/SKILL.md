@@ -73,7 +73,7 @@ Check each earlier Act on and Consider finding against the current change:
 - If the author declined it and the reason still applies, do not repeat it.
 - If the problem remains, add it to the current findings.
 
-Do not repeat an earlier Noted or Dismissed finding. Give it again only if it is fixed or you now classify it differently.
+Do not repeat an earlier Noted finding. Give it again only if it is fixed or you now classify it differently.
 
 A new finding is a current finding that no earlier round gave. For each new finding, check whether its problem was in the commit of the last round. Check behavior, not only the changed lines. A changed function can break an unchanged caller.
 
@@ -104,6 +104,7 @@ Publish the report as one GitHub review on the reviewed commit, not as a convers
 
 - A finding with a diff location, with its evidence: a new thread at that location.
 - The outcome and evidence of an earlier finding with a thread: a reply in that thread.
+- The Dismissed findings: only in the conversation, for the user. Do not publish them.
 - All other parts: the review body.
 
 Before you act on GitHub, show the user the plan (see `AGENTS.md`):
