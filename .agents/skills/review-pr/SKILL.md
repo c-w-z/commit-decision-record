@@ -5,11 +5,11 @@ description: Use when the user asks you to review a PR, a branch or a commit.
 
 # Review a PR
 
-Give the report in the conversation. Do not edit code. Ask the user before you post a GitHub comment (see `AGENTS.md`).
+Review the complete change independently before you read earlier review rounds. Give the report in the conversation. Do not edit code. Ask the user before you post a GitHub comment (see `AGENTS.md`).
 
 ## Exclusions for all reviews
 
-- Do not repeat the CI jobs in `docs/development.md`. If a CI job failed, report it. Do not do its work.
+- Do not repeat the CI jobs in `docs/development.md`. If a CI job failed or has not finished, report it. Do not do its work.
 - Do not report problems that were in the code before the change.
 - Do not report style preferences. "I would write it differently" is not a finding.
 
@@ -17,7 +17,9 @@ Give the report in the conversation. Do not edit code. Ask the user before you p
 
 - Branch: `git log main..HEAD` and `git diff main...HEAD`.
 - Commit: `git show <sha>`.
-- PR: `gh pr view <N>`, `gh pr diff <N>` and `gh pr checks <N>`.
+- PR: `gh pr view <N> --json title,body,commits,headRefOid`, `gh pr diff <N>` and `gh pr checks <N>`. Record the head commit.
+
+For a PR, use the absolute path of [pr-history.mjs](scripts/pr-history.mjs) for `<script>`. Read `node "<script>" --help` for the inputs, output and exit codes. Run `node "<script>" --before-review <N>` in the target repo to read the comments of the PR author before the first review round.
 
 ## Review the change
 
@@ -47,7 +49,7 @@ Search the complete change for all instances of each problem. Group them in one 
 
 Exclude all other instances.
 
-Classify each finding:
+Classify each finding before you read earlier review rounds:
 
 - **Act on** and **Consider:** Use the meanings in `docs/design/GLOSSARY.md`. Act on holds, for example, a bug, a broken rule and docs that do not agree with code. For a Consider finding, give the trade-off.
 - **Noted:** True, but not worth work now.
@@ -55,14 +57,41 @@ Classify each finding:
 
 If all findings are small, leave Act on empty. Do not add findings to fill the report. If Act on has more than five findings, sort them again. Some are probably Consider.
 
+## Check earlier review rounds
+
+Skip this step for a branch or a commit.
+
+An earlier review round is a review on GitHub or a report that the user gives you. The last round is the newest of them.
+
+Run `node "<script>" <N>`. For a report from the user that is newer than the rounds on GitHub, add `--reviewed <commit>`. Use the commit that the report covers. If you do not know it, ask the user.
+
+Check each earlier Act on and Consider finding against the current change:
+
+- Check all its locations and the problems that its fix added. A reply or a resolved thread does not prove a fix.
+- If the author declined it and the reason still applies, do not repeat it.
+- If the problem remains, add it to the current findings.
+
+Do not repeat an earlier Noted or Dismissed finding. Give it again only if it is fixed or you now classify it differently.
+
+A new finding is a current finding that no earlier round gave. For each new finding, check whether its problem was in the commit of the last round. Check behavior, not only the changed lines. A changed function can break an unchanged caller.
+
+- The problem was there and the finding is Act on: keep it and state that the last round missed it.
+- The problem was there and the finding is Consider: move it to Noted.
+- The problem was not there: keep the classification.
+- You cannot tell: keep the classification and state what you could not verify.
+
 ## Report
 
 If three or more distinct Act on or Consider findings share a cause, run `review-design` on them. Count findings, not locations. Put its cause and verdict in the report in place of those findings.
 
-Give the intent and the CI status. Then give the findings by group in the order above:
+Give the reviewed commit and the intent. If you could not verify something, state what and why. Then give the findings by group in the order above:
 
 - Give the reason for each finding.
 - Cite the doc and section of each rule that applies.
 - List each instance under its finding. Give the evidence for each confirmed instance. For each excluded instance, state which evidence requirement it does not meet and why.
 
 Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
+
+Give the outcome and evidence for each earlier Act on and Consider finding. Link its thread if it has one.
+
+Do not report a check that found no problem.
