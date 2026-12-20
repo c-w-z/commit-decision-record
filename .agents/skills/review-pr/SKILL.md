@@ -115,6 +115,12 @@ Publish the report as one GitHub review on the reviewed commit, not as a convers
 
 Put the new threads and the replies in the review. With the GraphQL API, create a pending review with `addPullRequestReview`, add each reply with `addPullRequestReviewThreadReply` and the ID of that review, and then submit it with `submitPullRequestReview`. A reply outside the review does not count as the outcome of a round.
 
+Start each reply with one of these lines. The script prints a thread in short form only after `Outcome: fixed` or `Outcome: declined`.
+
+- `Outcome: fixed`: You verified the fix.
+- `Outcome: declined`: The author declined the finding, and the reason still applies.
+- `Outcome: not fixed`: The problem remains.
+
 Before you act on GitHub, show the user the plan (see `AGENTS.md`):
 
 - The review, with its event.

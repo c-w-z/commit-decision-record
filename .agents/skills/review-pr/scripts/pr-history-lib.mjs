@@ -35,10 +35,11 @@ Output:
   A thread gives its original location, GraphQL thread ID and resolution. Outdated refers to
   the lines, not resolution.
   A reply has no link: link its thread.
-  A resolved thread is short when its last reply is in a later round: the reviewer of that
-  round gave the outcome. A reply that the author posts later is not in a round. A short
-  thread ends its line with ", short" and gives the author line, the first line with text of
-  the root comment and the last reply. A line counts the replies that it leaves out.
+  A thread is short when its last reply is in a later round and its first line with text is
+  "Outcome: fixed" or "Outcome: declined": the reviewer of that round closed the finding.
+  A reply that the author posts later is not in a round. The resolution does not matter.
+  A short thread ends its line with ", short" and gives the author line, the first line with
+  text of the root comment and the last reply. A line counts the replies that it leaves out.
   A thread whose review is not a round or was not read goes in a separate block.
   The conversation block gives the number of author comments before the first round that it
   leaves out.
@@ -313,18 +314,18 @@ function run(args, git, gh) {
   // A thread whose root comment is not in a round, for example because the reviews list is not
   // complete, still goes into the output.
   const printed = new Set();
-  // A resolved thread is short when its last reply is in a later round. That reply is the outcome
-  // that the reviewer of the round gave. A reply after it, for example a claim of a fix, keeps the
-  // thread complete.
+  // A thread is short when its last reply closes the finding in a later round. Only the reviewer of
+  // a round knows if it verified the fix, so the script reads the outcome that the reply states.
+  // The resolution and a reply of the author do not show a verification.
   const roundIndex = new Map(rounds.map((round, i) => [round.id, i]));
+  const closes = (reply) => /^Outcome: (fixed|declined)$/.test(lines(reply?.body ?? '').find((line) => line.trim())?.trim() ?? '');
   const printThread = (root, index) => {
     printed.add(root.id);
     const outdated = root.line == null && root.subject_type !== 'file' ? ', outdated' : '';
     const thread = threads.get(root.html_url);
     if (!thread) incomplete = true;
     let list = (replies.get(root.id) ?? []).sort((a, b) => a.created_at.localeCompare(b.created_at));
-    const shortForm = thread?.isResolved === true && index !== undefined
-      && roundIndex.get(list.at(-1)?.pull_request_review_id) > index;
+    const shortForm = index !== undefined && roundIndex.get(list.at(-1)?.pull_request_review_id) > index && closes(list.at(-1));
     const status = thread ? `${thread.id}, ${thread.isResolved ? 'resolved' : 'unresolved'}` : 'ID and resolution unknown';
     const body = shortForm ? lines(root.body ?? '').find((line) => line.trim()) ?? '' : root.body ?? '';
     out.push(`--- thread: ${threadPlace(root)} at ${short(root.original_commit_id ?? '')}${outdated}, ${status}${shortForm ? ', short' : ''}`,

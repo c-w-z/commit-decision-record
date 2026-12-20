@@ -137,29 +137,33 @@ test('replies go to their threads, and the comparison lists each file of the PR 
   assert.match(result.stdout, /--- same: 1 file with the same PR change/);
 });
 
-test('a resolved thread is short only when its last reply is in a later round', () => {
+test('a thread is short only when its last reply closes the finding in a later round', () => {
   const thread = (id, isResolved) => ({ id: `T${id}`, isResolved, comments: { nodes: [{ url: `https://github.com/o/r/pull/7#discussion_r${id}` }] } });
   const reply = (id, to, reviewId, body, login = 'reviewer') => comment(id, reviewId, head, { in_reply_to_id: to, user: { login }, body });
   const lists = {
     // Review 3 has only a reply of the author, so it is not a round.
     reviews: [review(1, reviewed), review(2, head), review(3, head)],
     comments: [
-      comment(10, 1, reviewed, { body: '\nAct on: first line\n\ndetails of 10' }), reply(11, 10, 1, 'Declined', 'author'), reply(12, 10, 2, 'Verified in abc'),
+      comment(10, 1, reviewed, { body: '\nAct on: first line\n\ndetails of 10' }), reply(11, 10, 1, 'Declined', 'author'), reply(12, 10, 2, 'Outcome: fixed\nVerified in abc'),
       comment(20, 1, reviewed, { body: 'open finding\ndetails of 20' }),
       comment(30, 2, head, { body: 'last round\ndetails of 30' }),
-      comment(40, 1, reviewed, { body: 'claimed fix\ndetails of 40' }), reply(41, 40, 2, 'Not fixed'), reply(42, 40, 3, 'Fixed in abc', 'author'),
+      comment(40, 1, reviewed, { body: 'claimed fix\ndetails of 40' }), reply(41, 40, 2, 'Outcome: not fixed'), reply(42, 40, 3, 'Fixed in abc', 'author'),
+      comment(50, 1, reviewed, { body: 'resolved without a reply\ndetails of 50' }), reply(51, 50, 2, 'Outcome: not fixed'),
+      comment(60, 1, reviewed, { body: 'no outcome line\ndetails of 60' }), reply(61, 60, 2, 'Looks fixed'),
     ],
-    threads: [thread(10, true), thread(20, false), thread(30, true), thread(40, true)],
+    threads: [thread(10, false), thread(20, false), thread(30, true), thread(40, true), thread(50, true), thread(60, true)],
   };
   const result = runIn(work, ['7'], fakeGh(pull(fork, head), lists));
   assert.equal(result.code, 0, result.stdout);
   assert.match(result.stdout, /=== review round 2 of 2\n/);
-  assert.match(result.stdout, /T10, resolved, short\n {4}reviewer, .*discussion_r10\n {4}Act on: first line\n--- left out: 1 earlier reply\n--- reply\n {4}reviewer, .*\n {4}Verified in abc\n/);
+  assert.match(result.stdout, /T10, unresolved, short\n {4}reviewer, .*discussion_r10\n {4}Act on: first line\n--- left out: 1 earlier reply\n--- reply\n {4}reviewer, .*\n {4}Outcome: fixed\n {4}Verified in abc\n/);
   assert.doesNotMatch(result.stdout, /details of 10|Declined/);
   assert.match(result.stdout, /T20, unresolved\n.*\n {4}open finding\n {4}details of 20/);
   assert.match(result.stdout, /T30, resolved\n.*\n {4}last round\n {4}details of 30/);
-  // The author resolved the thread after the reviewer found it not fixed.
-  assert.match(result.stdout, /T40, resolved\n.*\n {4}claimed fix\n {4}details of 40\n--- reply\n.*\n {4}Not fixed\n--- reply\n.*\n {4}Fixed in abc/);
+  // The author resolved these threads after the reviewer found the problem not fixed, or the reply has no outcome line.
+  assert.match(result.stdout, /T40, resolved\n.*\n {4}claimed fix\n {4}details of 40\n--- reply\n.*\n {4}Outcome: not fixed\n--- reply\n.*\n {4}Fixed in abc/);
+  assert.match(result.stdout, /T50, resolved\n.*\n {4}resolved without a reply\n {4}details of 50/);
+  assert.match(result.stdout, /T60, resolved\n.*\n {4}no outcome line\n {4}details of 60/);
 });
 
 test('a missing thread never takes the resolution of another thread, even after a failed page', () => {
