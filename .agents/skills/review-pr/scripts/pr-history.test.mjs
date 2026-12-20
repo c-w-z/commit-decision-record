@@ -137,28 +137,29 @@ test('replies go to their threads, and the comparison lists each file of the PR 
   assert.match(result.stdout, /--- same: 1 file with the same PR change/);
 });
 
-test('a resolved thread of an earlier round is short, and the threads that the last round left open are complete', () => {
+test('a resolved thread is short only when its last reply is in a later round', () => {
   const thread = (id, isResolved) => ({ id: `T${id}`, isResolved, comments: { nodes: [{ url: `https://github.com/o/r/pull/7#discussion_r${id}` }] } });
-  const reply = (id, to, reviewId, body) => comment(id, reviewId, head, { in_reply_to_id: to, user: { login: 'author' }, body });
+  const reply = (id, to, reviewId, body, login = 'reviewer') => comment(id, reviewId, head, { in_reply_to_id: to, user: { login }, body });
   const lists = {
-    reviews: [review(1, reviewed), review(2, head)],
+    // Review 3 has only a reply of the author, so it is not a round.
+    reviews: [review(1, reviewed), review(2, head), review(3, head)],
     comments: [
-      comment(10, 1, reviewed, { body: 'Act on: first line\n\ndetails of 10' }), reply(11, 10, 1, 'Declined'), reply(12, 10, 2, 'Fixed in abc'),
+      comment(10, 1, reviewed, { body: '\nAct on: first line\n\ndetails of 10' }), reply(11, 10, 1, 'Declined', 'author'), reply(12, 10, 2, 'Verified in abc'),
       comment(20, 1, reviewed, { body: 'open finding\ndetails of 20' }),
       comment(30, 2, head, { body: 'last round\ndetails of 30' }),
+      comment(40, 1, reviewed, { body: 'claimed fix\ndetails of 40' }), reply(41, 40, 2, 'Not fixed'), reply(42, 40, 3, 'Fixed in abc', 'author'),
     ],
-    threads: [thread(10, true), thread(20, false), thread(30, true)],
+    threads: [thread(10, true), thread(20, false), thread(30, true), thread(40, true)],
   };
   const result = runIn(work, ['7'], fakeGh(pull(fork, head), lists));
   assert.equal(result.code, 0, result.stdout);
-  assert.match(result.stdout, /T10, resolved, short\n {4}reviewer, .*discussion_r10\n {4}Act on: first line\n--- left out: 1 earlier reply\n--- reply\n {4}author \(PR author\), .*\n {4}Fixed in abc\n/);
+  assert.match(result.stdout, /=== review round 2 of 2\n/);
+  assert.match(result.stdout, /T10, resolved, short\n {4}reviewer, .*discussion_r10\n {4}Act on: first line\n--- left out: 1 earlier reply\n--- reply\n {4}reviewer, .*\n {4}Verified in abc\n/);
   assert.doesNotMatch(result.stdout, /details of 10|Declined/);
   assert.match(result.stdout, /T20, unresolved\n.*\n {4}open finding\n {4}details of 20/);
   assert.match(result.stdout, /T30, resolved\n.*\n {4}last round\n {4}details of 30/);
-
-  // With --reviewed, a report outside GitHub is the last round, so every round on GitHub is earlier.
-  const outside = runIn(work, ['--reviewed', head, '7'], fakeGh(pull(fork, head), lists));
-  assert.match(outside.stdout, /T30, resolved, short\n.*\n {4}last round\n=== /);
+  // The author resolved the thread after the reviewer found it not fixed.
+  assert.match(result.stdout, /T40, resolved\n.*\n {4}claimed fix\n {4}details of 40\n--- reply\n.*\n {4}Not fixed\n--- reply\n.*\n {4}Fixed in abc/);
 });
 
 test('a missing thread never takes the resolution of another thread, even after a failed page', () => {

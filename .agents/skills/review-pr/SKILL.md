@@ -70,8 +70,8 @@ Run `node "<script>" <N>`. For a report from the user that is newer than the rou
 Check the Act on and Consider findings that are still open against the current change:
 
 - The findings of the last round.
-- The earlier findings with an unresolved thread.
-- The earlier findings without a thread whose outcome no later round gives.
+- The earlier findings with a thread that the script prints in full.
+- The earlier findings that have no thread and no outcome in a later round.
 
 For each of these findings:
 
@@ -112,6 +112,8 @@ Publish the report as one GitHub review on the reviewed commit, not as a convers
 - The outcome and evidence of an earlier finding with a thread: a reply in that thread.
 - The Dismissed findings: only in the conversation, for the user. Do not publish them.
 - All other parts: the review body.
+
+Put the new threads and the replies in the review. With the GraphQL API, create a pending review with `addPullRequestReview`, add each reply with `addPullRequestReviewThreadReply` and the ID of that review, and then submit it with `submitPullRequestReview`. A reply outside the review does not count as the outcome of a round.
 
 Before you act on GitHub, show the user the plan (see `AGENTS.md`):
 

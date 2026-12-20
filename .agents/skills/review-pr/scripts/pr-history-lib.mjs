@@ -35,9 +35,10 @@ Output:
   A thread gives its original location, GraphQL thread ID and resolution. Outdated refers to
   the lines, not resolution.
   A reply has no link: link its thread.
-  A resolved thread of a round before the last round is short: the author line, the first
-  line of the root comment and the last reply. A line counts the replies that it leaves out.
-  With --reviewed, the last round is that commit, so this applies to all rounds on GitHub.
+  A resolved thread is short when its last reply is in a later round: the reviewer of that
+  round gave the outcome. A reply that the author posts later is not in a round. A short
+  thread ends its line with ", short" and gives the author line, the first line with text of
+  the root comment and the last reply. A line counts the replies that it leaves out.
   A thread whose review is not a round or was not read goes in a separate block.
   The conversation block gives the number of author comments before the first round that it
   leaves out.
@@ -312,19 +313,22 @@ function run(args, git, gh) {
   // A thread whose root comment is not in a round, for example because the reviews list is not
   // complete, still goes into the output.
   const printed = new Set();
-  // A resolved thread of an earlier round is short: the last round checked it, and its last reply
-  // gives the outcome or the reason of the author.
-  const printThread = (root, earlier) => {
+  // A resolved thread is short when its last reply is in a later round. That reply is the outcome
+  // that the reviewer of the round gave. A reply after it, for example a claim of a fix, keeps the
+  // thread complete.
+  const roundIndex = new Map(rounds.map((round, i) => [round.id, i]));
+  const printThread = (root, index) => {
     printed.add(root.id);
     const outdated = root.line == null && root.subject_type !== 'file' ? ', outdated' : '';
     const thread = threads.get(root.html_url);
     if (!thread) incomplete = true;
-    const shortForm = earlier && thread?.isResolved === true;
+    let list = (replies.get(root.id) ?? []).sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const shortForm = thread?.isResolved === true && index !== undefined
+      && roundIndex.get(list.at(-1)?.pull_request_review_id) > index;
     const status = thread ? `${thread.id}, ${thread.isResolved ? 'resolved' : 'unresolved'}` : 'ID and resolution unknown';
     const body = shortForm ? lines(root.body ?? '').find((line) => line.trim()) ?? '' : root.body ?? '';
     out.push(`--- thread: ${threadPlace(root)} at ${short(root.original_commit_id ?? '')}${outdated}, ${status}${shortForm ? ', short' : ''}`,
       indent(`${authorName(root.user?.login, prAuthor)}, ${root.created_at}, ${root.html_url}\n${body}`));
-    let list = (replies.get(root.id) ?? []).sort((a, b) => a.created_at.localeCompare(b.created_at));
     if (shortForm && list.length > 1) {
       out.push(`--- left out: ${list.length - 1} earlier ${list.length === 2 ? 'reply' : 'replies'}`);
       list = list.slice(-1);
@@ -345,13 +349,12 @@ function run(args, git, gh) {
       out.push('--- commit: not read: GitHub gives no commit for this review');
       incomplete = true;
     }
-    const earlier = Boolean(reviewedCommit) || i < rounds.length - 1;
-    for (const root of rootsOf.get(round.id) ?? []) printThread(root, earlier);
+    for (const root of rootsOf.get(round.id) ?? []) printThread(root, i);
   });
   const orphans = [...rootsOf.values()].flat().filter((root) => !printed.has(root.id));
   if (orphans.length > 0) {
     out.push('=== threads of reviews that are not rounds or not read');
-    for (const root of orphans) printThread(root, false);
+    for (const root of orphans) printThread(root, undefined);
   }
 
   out.push('=== conversation');
