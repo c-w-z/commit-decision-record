@@ -31,7 +31,7 @@ Comparison:
 Output:
   === starts a block. --- starts a record or a status line. Text from Git and GitHub is indented.
   The PR block gives the URL, state, author, base and head, and a status line for each list
-  that the script reads from GitHub. It can also give the title and the body.
+  that the script reads from GitHub. With --before-review, it also gives the title and the body.
   A commits block gives the hash and the message of each commit.
   Each round gives its commit and the relation of that commit to the head.
   A thread gives its original location, GraphQL thread ID and resolution. Outdated refers to
@@ -265,10 +265,10 @@ function run(args, git, gh) {
   const prCommits = beforeReview ? readList(gh, `repos/{owner}/{repo}/pulls/${number}/commits`, [], '.[] | {sha, message: .commit.message}') : { rows: [] };
   if (beforeReview && !prCommits.gap) {
     if (prCommits.rows.length !== pr.commits) prCommits.gap = `the PR has ${pr.commits} commits, and GitHub listed ${prCommits.rows.length}`;
-    else if (!prCommits.rows.some((commit) => commit.sha === pr.head?.sha)) prCommits.gap = `the list does not have the head ${pr.head?.sha}`;
+    else if (!prCommits.rows.some((commit) => commit.sha === head)) prCommits.gap = `the list does not have the head ${head}`;
   }
   if (beforeReview) {
-    out.push(indent(`title: ${pr.title ?? ''}`));
+    out.push(indent(`title: ${pr.title}`));
     out.push(pr.body?.trim() ? `--- body\n${indent(pr.body)}` : '--- body: none');
   }
   out.push(listStatus('reviews', reviews), listStatus('review comments', comments), listStatus('conversation', conversation));
@@ -302,7 +302,7 @@ function run(args, git, gh) {
   const intro = conversation.rows.filter((comment) => comment.user?.login === prAuthor && (!firstRound || comment.created_at < firstRound));
   if (beforeReview) {
     out.push('=== commits of the pull request');
-    for (const commit of prCommits.rows) out.push(`--- commit: ${commit.sha}`, indent(commit.message ?? ''));
+    for (const commit of prCommits.rows) out.push(`--- commit: ${commit.sha}`, indent(commit.message));
     out.push('=== comments of the PR author before the first review round', `--- first review round: ${firstRound ?? 'none'}`);
     if (intro.length === 0) out.push('--- comments: none');
     for (const comment of intro) out.push('--- comment', commentText(comment, prAuthor));
