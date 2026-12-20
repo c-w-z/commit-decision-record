@@ -19,7 +19,7 @@ Review the complete change independently before you read earlier review rounds. 
 - Commit: `git show <sha>`.
 - PR: `gh pr view <N> --json title,body,commits,headRefOid`, `gh pr diff <N>` and `gh pr checks <N>`. Record the head commit.
 
-For a PR, use the absolute path of [pr-history.mjs](scripts/pr-history.mjs) for `<script>`. Read `node "<script>" --help` for the inputs, output and exit codes. Run `node "<script>" --before-review <N>` in the target repo to read the comments of the PR author before the first review round. It does not show the PR body, diff or checks.
+For a PR, use the absolute path of [pr-history.mjs](scripts/pr-history.mjs) for `<script>`. Read `node "<script>" --help` for the inputs, output and exit codes. Run `node "<script>" --before-review <N>` in the target repo to read the comments of the PR author before the first review round.
 
 ## Review the change
 
@@ -59,15 +59,22 @@ If all findings are small, leave Act on empty. Do not add findings to fill the r
 
 ## Check earlier review rounds
 
-Run `node "<script>" <N>`. Read the reports that the user gives you, too. For a report outside GitHub, add `--reviewed <commit>` if you know its commit. Otherwise ask which commit the report covers.
+An earlier review round is a review on GitHub or a report that the user gives you. The last round is the newest of them.
 
-Check each earlier finding against the current change, including all locations and any problems the fix introduced. A reply or a resolved thread does not prove a fix. Do not repeat a suggestion if the author's reason for declining it still applies. Combine remaining problems with the current findings.
+Run `node "<script>" <N>`. For a report from the user that is newer than the rounds on GitHub, add `--reviewed <commit>`. Use the commit that the report covers. If you do not know it, ask the user.
 
-For each new finding, ask whether the problem occurred in the last review round. Check behavior, not just changed lines. A changed function can break an unchanged caller.
+Check each earlier finding against the current change:
 
-- If the last review round missed an Act on finding, flag the omission.
-- Move a missed Consider finding to Noted.
-- Otherwise keep the independent classification. If the evidence is incomplete, state what you could not verify.
+- Check all its locations and the problems that its fix added. A reply or a resolved thread does not prove a fix.
+- If the author declined it and the reason still applies, do not repeat it.
+- If the problem remains, add it to the current findings.
+
+A new finding is a current finding that no earlier round gave. For each new finding, check whether its problem was in the commit of the last round. Check behavior, not only the changed lines. A changed function can break an unchanged caller.
+
+- The problem was there and the finding is Act on: keep it and state that the last round missed it.
+- The problem was there and the finding is Consider: move it to Noted.
+- The problem was not there: keep the classification.
+- You cannot tell: keep the classification and state what you could not verify.
 
 ## Report
 

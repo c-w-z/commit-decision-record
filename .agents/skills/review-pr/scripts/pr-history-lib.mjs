@@ -3,37 +3,53 @@ import { execFileSync } from 'node:child_process';
 
 export const HELP = `Usage: node "<script>" [--before-review | --reviewed <commit>] <pr>
 
-Run in the target repo with Git and an authenticated GitHub CLI (gh).
-Example: node "<script>" 36
+Read the review history of a pull request for the review-pr skill. The script does not show
+the PR body, diff or checks. Run it in the target repo with Git and an authenticated GitHub
+CLI (gh). Example: node "<script>" 36
 
-A round is a submitted review with text, an approval, a change request or a new thread.
-Replies alone do not start a round.
+A round is a review on GitHub with text, an approval, a change request or a new thread.
+A review with only replies is not a round.
 
-  --before-review      Show the PR and the author's conversation comments before the first round.
-                       Without a round, show all author comments. This filter uses time and author,
-                       not content. It can include a review that the author posted as a comment.
-                       Do not fetch or compare commits.
-  --reviewed <commit>  Compare from this commit instead of the last round. Use a local commit
-                       or a full hash on origin.
+  (no option)          Show the PR, each round with its threads and replies, the other
+                       conversation comments, and the comparison.
+  --before-review      Show the PR and the comments of the PR author before the first round.
+                       Without a round, show all comments of the PR author. The filter uses
+                       time and author, not content. It can include a review that the author
+                       posted as a comment. It does not fetch or compare commits.
+  --reviewed <commit>  Compare from this commit instead of the commit of the last round. Use
+                       it for a review that is not on GitHub. Give a local commit or a full
+                       hash on origin. The script then reports every change of base branch.
   --help               Print this text.
 
-Without --before-review, show rounds, threads, replies and the remaining conversation.
-Fetch missing commits from origin without changing branches. Compare each version's diff
-from its merge base with the current PR base. A rebase can change that merge base.
+Comparison:
+  The script fetches missing commits from origin. It does not change the branch.
+  It compares the commit of the last round with the head. For each of the two commits, the
+  PR change is the diff from its merge base with the current PR base. A rebase can change
+  that merge base.
 
 Output:
-  === starts a block. --- gives a record or source status. Git and GitHub text is indented.
-  Each review gives the commit and its relation to the head. A thread gives the original
-  location. Outdated refers to the lines, not resolution. A reply has no link: link its thread.
-  The comparison lists files with different PR changes, including additions and removals.
-  "same change, new base" means the patch matches but the base content differs.
-  The final count covers identical PR changes with identical base content.
+  === starts a block. --- starts a record or a status line. Text from Git and GitHub is indented.
+  The PR block gives the URL, state, author, base and head, and a status line for each list
+  that the script reads from GitHub.
+  Each round gives its commit and the relation of that commit to the head.
+  A thread gives its original location. Outdated refers to the lines, not resolution.
+  A reply has no link: link its thread.
+  A thread whose review is not a round or was not read goes in a separate block.
+  The conversation block gives the number of author comments before the first round that it
+  leaves out.
+  A change of base branch after the last round gets its own line.
+  The comparison gives one line for each file with a different PR change:
+    changed                the earlier commit and the head change the file differently
+    added to the PR        only the head changes the file
+    removed from the PR    only the earlier commit changes the file
+    same change, new base  the patch is the same, but the base content differs
+  The last line counts the files with the same PR change and the same base content.
 
 Exit codes:
   0  Complete for the requested mode.
   1  Invalid input or unreadable PR. See stderr.
-  2  Incomplete evidence. Check the source and comparison lines for missing data or a change
-     of base branch. The output retains the available evidence.
+  2  Incomplete evidence. Check the status lines and the comparison for missing data or a
+     change of base branch. The output keeps the available evidence.
 `;
 
 class InputError extends Error {}
