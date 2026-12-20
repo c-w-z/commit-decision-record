@@ -81,12 +81,10 @@ For each of these findings:
 
 Do not repeat an earlier Noted finding. Give it again only if it is fixed or you now classify it differently.
 
-A new finding is a current finding that no earlier round gave. For each new finding, check whether its problem was in the commit of the last round. Check behavior, not only the changed lines. A changed function can break an unchanged caller.
+A new finding is a current finding that no earlier round gave. Check whether its problem was in the last round: in the commit of that round, or for the PR body, in the body at the time of that round in the edit history of the PR. Check behavior, not only the changed lines. A changed function can break an unchanged caller.
 
-- The problem was there and the finding is Act on: keep it and state that the last round missed it.
-- The problem was there and the finding is Consider: move it to Noted.
-- The problem was not there: keep the classification.
-- You cannot tell: keep the classification and state what you could not verify.
+- The problem was there: state that the last round missed it.
+- You cannot tell: state what you could not verify.
 
 ## Report
 
