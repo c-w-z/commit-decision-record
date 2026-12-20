@@ -9,7 +9,7 @@ Review the complete change independently before you read earlier review rounds. 
 
 ## Exclusions for all reviews
 
-- Do not repeat the CI jobs in `docs/development.md`. If a CI job failed, report it. Do not do its work.
+- Do not repeat the CI jobs in `docs/development.md`. If a CI job failed or has not finished, report it. Do not do its work.
 - Do not report problems that were in the code before the change.
 - Do not report style preferences. "I would write it differently" is not a finding.
 
@@ -84,7 +84,7 @@ A new finding is a current finding that no earlier round gave. For each new find
 
 If three or more distinct Act on or Consider findings share a cause, run `review-design` on them. Count findings, not locations. Put its cause and verdict in the report in place of those findings.
 
-Give the reviewed commit, the intent, the CI status and the limits of the evidence. Then give the findings by group in the order above:
+Give the reviewed commit and the intent. If you could not verify something, state what and why. Then give the findings by group in the order above:
 
 - Give the reason for each finding.
 - Cite the doc and section of each rule that applies.
