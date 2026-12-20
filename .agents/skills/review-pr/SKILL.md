@@ -67,10 +67,11 @@ An earlier review round is a review on GitHub or a report that the user gives yo
 
 Run `node "<script>" <N>`. For a report from the user that is newer than the rounds on GitHub, add `--reviewed <commit>`. Use the commit that the report covers. If you do not know it, ask the user.
 
-The last round checked the findings of the rounds before it. Check the Act on and Consider findings that the last round left open against the current change:
+Check the Act on and Consider findings that are still open against the current change:
 
 - The findings of the last round.
 - The earlier findings with an unresolved thread.
+- The earlier findings without a thread whose outcome no later round gives.
 
 For each of these findings:
 
