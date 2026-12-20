@@ -1,6 +1,6 @@
 ---
 name: review-design
-description: Use when review findings or fixes keep coming in the same area, when review-pr finds 3 or more findings with one cause, or when the user asks if the premise of a design is right.
+description: Use when review findings or fixes keep coming in the same area, or when the user asks if the premise of a design is right.
 ---
 
 # Design review
