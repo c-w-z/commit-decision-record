@@ -99,7 +99,7 @@ function fakeGh(pr, lists = {}, failures = {}) {
     const endpoint = args.find((arg) => arg.startsWith('repos/'));
     if (/\/pulls\/\d+$/.test(endpoint)) return JSON.stringify(pr);
     const name = args.includes('graphql') ? 'threads' : endpoint.endsWith('/reviews') ? 'reviews' : endpoint.endsWith('/timeline') ? 'timeline'
-      : endpoint.includes('/pulls/') ? 'comments' : 'conversation';
+      : endpoint.endsWith('/commits') ? 'commits' : endpoint.includes('/pulls/') ? 'comments' : 'conversation';
     const text = (lists[name] ?? []).map((row) => `${JSON.stringify(row)}\n`).join('');
     if (name in failures) {
       throw Object.assign(new Error('failed'), { stdout: failures[name].map((row) => `${JSON.stringify(row)}\n`).join(''), stderr: 'gh: HTTP 502' });
@@ -248,10 +248,11 @@ for (const event of ['base_ref_changed', 'automatic_base_change_succeeded']) {
 
 const issueComment = (id, login, time, body) => ({ id, user: { login }, created_at: time, html_url: `https://github.com/o/r/pull/7#issuecomment-${id}`, body });
 
-test('--before-review prints only the comments of the PR author before the first round, and reads no commit', () => {
+test('--before-review prints the title, body and commits, and only the comments of the PR author before the first round', () => {
   const noGit = () => { throw new Error('git must not run'); };
-  const gh = fakeGh(pull(fork, head), {
+  const gh = fakeGh({ ...pull(fork, head), title: 'Add x', body: '## Why\n\nBecause\n0123456789012345678901234567890123456789', commits: 2 }, {
     reviews: [review(2, head, { body: 'Round' })],
+    commits: [{ sha: 'a'.repeat(40), message: 'feat: first\n\nWhy the first' }, { sha: head, message: 'fix: second' }],
     conversation: [
       issueComment(1, 'author', '2026-01-01T00:00:00Z', 'For the reviewer'),
       issueComment(2, 'someone', '2026-01-01T01:00:00Z', 'Other user'),
@@ -260,8 +261,32 @@ test('--before-review prints only the comments of the PR author before the first
   });
   const result = collect({ args: ['--before-review', '7'], git: noGit, gh });
   assert.equal(result.code, 0, result.stdout);
+  // A line of the body that looks like a hash stays in the body record.
+  assert.match(result.stdout, / {4}title: Add x\n--- body\n {4}## Why\n {4}\n {4}Because\n {4}0123456789012345678901234567890123456789\n--- reviews: read/);
+  assert.match(result.stdout, /--- commits: read\n/);
+  assert.match(result.stdout, new RegExp(`=== commits of the pull request\\n--- commit: a{40}\\n {4}feat: first\\n {4}\\n {4}Why the first\\n--- commit: ${head}\\n {4}fix: second\\n=== comments`));
   assert.match(result.stdout, /For the reviewer/);
   assert.doesNotMatch(result.stdout, /Other user|Response to the round|=== comparison|=== review round/);
+});
+
+test('--before-review exits with 2 when the commit list does not describe the reported head', () => {
+  const one = { sha: 'a'.repeat(40), message: 'one' };
+  const other = { sha: 'b'.repeat(40), message: 'other' };
+  const cases = [
+    // GitHub lists at most 250 commits.
+    [251, [one], /the PR has 251 commits, and GitHub listed 1/],
+    // A push after the read of the PR added a commit.
+    [1, [{ sha: head, message: 'head' }, other], /the PR has 1 commits, and GitHub listed 2/],
+    // A force push after the read of the PR replaced the head.
+    [2, [one, other], new RegExp(`the list does not have the head ${head}`)],
+  ];
+  for (const [count, commits, message] of cases) {
+    const result = runIn(work, ['--before-review', '7'], fakeGh({ ...pull(fork, head), commits: count }, { commits }));
+    assert.equal(result.code, 2, result.stdout);
+    assert.match(result.stdout, /--- commits: not read in full: /);
+    assert.match(result.stdout, message);
+    assert.match(result.stdout, /--- body: none/);
+  }
 });
 
 test('without --before-review, the comments before the first round are left out and the others stay', () => {
@@ -281,17 +306,20 @@ test('without --before-review, the comments before the first round are left out 
 });
 
 test('without a review round, every comment of the PR author is before the first round', () => {
-  const result = runIn(work, ['--before-review', '7'], fakeGh(pull(fork, head), {
+  const result = runIn(work, ['--before-review', '7'], fakeGh({ ...pull(fork, head), commits: 1 }, {
+    commits: [{ sha: head, message: 'fix' }],
     conversation: [issueComment(1, 'author', '2026-01-09T00:00:00Z', 'Late comment')],
   }));
-  assert.equal(result.code, 0);
+  assert.equal(result.code, 0, result.stdout);
   assert.match(result.stdout, /--- first review round: none/);
   assert.match(result.stdout, /Late comment/);
 });
 
 test('--before-review exits with 2 when a list is not complete', () => {
-  const result = runIn(work, ['--before-review', '7'], fakeGh(pull(fork, head), {}, { conversation: [] }));
+  // The commit list is complete, so only the conversation makes the result incomplete.
+  const result = runIn(work, ['--before-review', '7'], fakeGh({ ...pull(fork, head), commits: 1 }, { commits: [{ sha: head, message: 'fix' }] }, { conversation: [] }));
   assert.equal(result.code, 2);
+  assert.match(result.stdout, /--- commits: read\n/);
   assert.match(result.stdout, /--- conversation: not read: gh: HTTP 502/);
 });
 
