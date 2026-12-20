@@ -98,6 +98,6 @@ Do not report a check that found no problem.
 
 ## Publish only with permission
 
-Ask the user before you post the review or resolve threads (see `AGENTS.md`). List the open threads that you propose to resolve, with the reason for each. Resolve only the authorized threads where you verified the fix or the reason to decline still applies.
+Ask the user before you post the review or resolve threads (see `AGENTS.md`). List the open threads that you propose to resolve, with the reason for each. Resolve only the authorized threads where you verified the fix or the reason to decline still applies. Before you resolve a thread, reply in it with the outcome and the evidence.
 
 Post one GitHub review on the reviewed commit, not a conversation comment. The body and inline comments form one report. Put evidence for each diff location in its thread. Use the body for shared reasoning and findings without a diff location. Do not repeat the inline comments in the body. Do not list them there.
