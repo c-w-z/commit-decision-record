@@ -31,8 +31,8 @@ Comparison:
 Output:
   === starts a block. --- starts a record or a status line. Text from Git and GitHub is indented.
   The PR block gives the URL, state, author, base and head, and a status line for each list
-  that the script reads from GitHub. With --before-review, it also gives the title and the
-  body, and a commits block gives the hash and the message of each commit.
+  that the script reads from GitHub. It can also give the title and the body.
+  A commits block gives the hash and the message of each commit.
   Each round gives its commit and the relation of that commit to the head.
   A thread gives its original location, GraphQL thread ID and resolution. Outdated refers to
   the lines, not resolution.

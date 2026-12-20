@@ -19,7 +19,7 @@ Review the complete change independently before you read earlier review rounds. 
 - Commit: `git show <sha>`.
 - PR: `node "<script>" --before-review <N>`, `gh pr diff <N>` and `gh pr checks <N>`. Record the head commit.
 
-For a PR, use the absolute path of [pr-history.mjs](scripts/pr-history.mjs) for `<script>`. Read `node "<script>" --help` for the inputs, output and exit codes. Run the script in the target repo. With `--before-review`, it shows the title, body and commits of the PR, and the comments of the PR author before the first review round.
+For a PR, use the absolute path of [pr-history.mjs](scripts/pr-history.mjs) for `<script>`. Read `node "<script>" --help` for the inputs, output and exit codes. Run the script in the target repo.
 
 ## Review the change
 
