@@ -67,11 +67,11 @@ An earlier review round is a review on GitHub or a report that the user gives yo
 
 Run `node "<script>" <N>`. For a report from the user that is newer than the rounds on GitHub, add `--reviewed <commit>`. Use the commit that the report covers. If you do not know it, ask the user.
 
-Check the Act on and Consider findings that are still open against the current change:
+Check the Act on and Consider findings that are still open against the current change. A finding is open until a later round gives it `Outcome: fixed` or `Outcome: declined`. In a thread, a reply after that outcome keeps the finding open. The script prints the thread of a closed finding in short form.
 
-- The findings of the last round.
-- The earlier findings with a thread that the script prints in full.
-- The earlier findings that have no thread and no outcome in a later round.
+- `Outcome: fixed`: You verified the fix.
+- `Outcome: declined`: The author declined the finding, and the reason still applies.
+- `Outcome: not fixed`: The problem remains.
 
 For each of these findings:
 
@@ -100,7 +100,7 @@ Give the reviewed commit and the intent. If you could not verify something, stat
 
 Start each finding with one line that gives its group and the problem. Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
 
-Give the outcome and evidence for each earlier finding that you checked. Link its thread if it has one.
+Give the outcome line and evidence for each earlier finding that you checked. Link its thread if it has one.
 
 Do not report a check that found no problem.
 
@@ -115,11 +115,7 @@ Publish the report as one GitHub review on the reviewed commit, not as a convers
 
 Put the new threads and the replies in the review. With the GraphQL API, create a pending review with `addPullRequestReview`, add each reply with `addPullRequestReviewThreadReply` and the ID of that review, and then submit it with `submitPullRequestReview`. A reply outside the review does not count as the outcome of a round.
 
-Start each reply with one of these lines. The script prints a thread in short form only after `Outcome: fixed` or `Outcome: declined`.
-
-- `Outcome: fixed`: You verified the fix.
-- `Outcome: declined`: The author declined the finding, and the reason still applies.
-- `Outcome: not fixed`: The problem remains.
+Start each reply with its outcome line.
 
 Before you act on GitHub, show the user the plan (see `AGENTS.md`):
 

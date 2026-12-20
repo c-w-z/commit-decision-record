@@ -37,7 +37,8 @@ Output:
   A reply has no link: link its thread.
   A thread is short when its last reply is in a later round and its first line with text is
   "Outcome: fixed" or "Outcome: declined": the reviewer of that round closed the finding.
-  A reply that the author posts later is not in a round. The resolution does not matter.
+  A reply outside the review of a round, for example a separate reply, is not in a round.
+  The resolution does not matter.
   A short thread ends its line with ", short" and gives the author line, the first line with
   text of the root comment and the last reply. A line counts the replies that it leaves out.
   A thread whose review is not a round or was not read goes in a separate block.
@@ -316,7 +317,7 @@ function run(args, git, gh) {
   const printed = new Set();
   // A thread is short when its last reply closes the finding in a later round. Only the reviewer of
   // a round knows if it verified the fix, so the script reads the outcome that the reply states.
-  // The resolution and a reply of the author do not show a verification.
+  // The resolution and a reply outside a round do not show a verification.
   const roundIndex = new Map(rounds.map((round, i) => [round.id, i]));
   const closes = (reply) => /^Outcome: (fixed|declined)$/.test(lines(reply?.body ?? '').find((line) => line.trim())?.trim() ?? '');
   const printThread = (root, index) => {
