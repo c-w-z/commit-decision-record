@@ -316,8 +316,10 @@ test('without a review round, every comment of the PR author is before the first
 });
 
 test('--before-review exits with 2 when a list is not complete', () => {
-  const result = runIn(work, ['--before-review', '7'], fakeGh(pull(fork, head), {}, { conversation: [] }));
+  // The commit list is complete, so only the conversation makes the result incomplete.
+  const result = runIn(work, ['--before-review', '7'], fakeGh({ ...pull(fork, head), commits: 1 }, { commits: [{ sha: head, message: 'fix' }] }, { conversation: [] }));
   assert.equal(result.code, 2);
+  assert.match(result.stdout, /--- commits: read\n/);
   assert.match(result.stdout, /--- conversation: not read: gh: HTTP 502/);
 });
 
