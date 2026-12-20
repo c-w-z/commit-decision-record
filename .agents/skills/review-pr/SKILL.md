@@ -9,7 +9,7 @@ Review the complete change independently before you read earlier review rounds. 
 
 ## Exclusions for all reviews
 
-- Do not repeat the CI jobs in `docs/development.md`. If a CI job failed or has not finished, report it. Do not do its work.
+- Do not repeat the CI jobs in [CI in docs/development.md](../../../docs/development.md#ci). If a CI job failed or has not finished, report it. Do not do its work.
 - Do not report problems that were in the code before the change.
 - Do not report style preferences. "I would write it differently" is not a finding.
 
@@ -17,7 +17,7 @@ Review the complete change independently before you read earlier review rounds. 
 
 - Branch: `git log main..HEAD` and `git diff main...HEAD`.
 - Commit: `git show <sha>`.
-- PR: `gh pr view <N> --json title,body,commits,headRefOid`, `gh pr diff <N>` and `gh pr checks <N>`. Record the head commit.
+- PR: `gh pr view <N> --json title,body,headRefOid,commits --jq '.title, .body, .headRefOid, (.commits[] | .oid, .messageHeadline, .messageBody)'`, `gh pr diff <N>` and `gh pr checks <N>`. Record the head commit.
 
 For a PR, use the absolute path of [pr-history.mjs](scripts/pr-history.mjs) for `<script>`. Read `node "<script>" --help` for the inputs, output and exit codes. Run `node "<script>" --before-review <N>` in the target repo to read the comments of the PR author before the first review round.
 
@@ -28,6 +28,8 @@ State the intent in one paragraph: what the change must do. Use the PR body, the
 For a PR, check its scope first (see Pull requests in `CONTRIBUTING.md`). If you can judge two groups of decisions independently, record a candidate finding that names the groups and proposes a split.
 
 Read each changed file around the change. Read the design docs for the area. The table "What to read first" in `AGENTS.md` names them.
+
+In `docs/doc-rules.md`, `CONTRIBUTING.md` and `docs/development.md`, read only the sections that this skill names.
 
 Use only these checks to find problems:
 
