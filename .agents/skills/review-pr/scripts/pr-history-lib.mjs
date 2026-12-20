@@ -16,9 +16,9 @@ A review with only replies is not a round.
                        Without a round, show all comments of the PR author. The filter uses
                        time and author, not content. It can include a review that the author
                        posted as a comment. It does not fetch or compare commits.
-  --reviewed <commit>  Compare from this commit instead of the commit of the last round. Use
-                       it for a review that is not on GitHub. Give a local commit or a full
-                       hash on origin. The script then reports every change of base branch.
+  --reviewed <commit>  Compare from this commit instead of the commit of the last round.
+                       Give a local commit or a full hash on origin. The script then reports
+                       every change of base branch.
   --help               Print this text.
 
 Comparison:
