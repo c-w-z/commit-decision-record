@@ -103,6 +103,9 @@ jobs:
           | xargs -0 tools/markdown-links/node_modules/.bin/remark
           --use ./tools/markdown-links/check-links.mjs
           --frail --quiet --no-stdout
+      # rule-docs.mjs finds headings with a parser of its own. It fails when it does not find a section
+      # that the review-pr skill links. A change to Markdown files alone does not run its tests.
+      - run: if [ -d .agents/skills/review-pr ]; then node .agents/skills/review-pr/scripts/rule-docs.mjs > /dev/null; fi
 
   # Runs the tests of the script that the trace-decision skill uses, on each OS that a contributor can use.
   trace-decision-tool-os:

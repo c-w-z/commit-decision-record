@@ -50,7 +50,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the checks on PRs and on pushes
 When a job fails, reproduce and fix it on your computer:
 
 - `build-and-test`: Run the commands in [Build and test](#build-and-test).
-- `markdown-links`: A relative link points to a missing file, or an anchor matches no heading. Run the link check below, and fix the links that it shows.
+- `markdown-links`: A relative link points to a missing file, or an anchor matches no heading. Run the link check below, and fix the links that it shows. The job also runs `node .agents/skills/review-pr/scripts/rule-docs.mjs`. If it fails, its stderr names each linked file or section that it does not find.
 - `trace-decision-tool`: A test of `.agents/skills/trace-decision/scripts/` fails on one OS. The failed `trace-decision-tool-os` job names the OS. Run the tests below, and fix the script or the test.
 - `review-design-tool`: A test of `.agents/skills/review-design/scripts/` fails on one OS. The failed `review-design-tool-os` job names the OS. Run the tests below, and fix the script or the test.
 - `review-pr-tool`: A test of `.agents/skills/review-pr/scripts/` fails on one OS. The failed `review-pr-tool-os` job names the OS. Run the tests below, and fix the script or the test.
