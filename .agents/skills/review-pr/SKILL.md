@@ -67,7 +67,13 @@ An earlier review round is a review on GitHub or a report that the user gives yo
 
 Run `node "<script>" <N>`. For a report from the user that is newer than the rounds on GitHub, add `--reviewed <commit>`. Use the commit that the report covers. If you do not know it, ask the user.
 
-Check each earlier Act on and Consider finding against the current change:
+Check the Act on and Consider findings that are still open against the current change. A finding is open until a later round gives it `Outcome: fixed` or `Outcome: declined`. In a thread, a reply after that outcome keeps the finding open. The script prints the thread of a closed finding in short form.
+
+- `Outcome: fixed`: You verified the fix.
+- `Outcome: declined`: The author declined the finding, and the reason still applies.
+- `Outcome: not fixed`: The problem remains.
+
+For each of these findings:
 
 - Check all its locations and the problems that its fix added. A reply or a resolved thread does not prove a fix.
 - If the author declined it and the reason still applies, do not repeat it.
@@ -92,9 +98,9 @@ Give the reviewed commit and the intent. If you could not verify something, stat
 - Cite the doc and section of each rule that applies.
 - List each instance under its finding. Give the evidence for each confirmed instance. For each excluded instance, state which evidence requirement it does not meet and why.
 
-Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
+Start each finding with one line that gives its group and the problem. Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
 
-Give the outcome and evidence for each earlier Act on and Consider finding. Link its thread if it has one.
+Give the outcome line and evidence for each earlier finding that you checked. Link its thread if it has one.
 
 Do not report a check that found no problem.
 
@@ -106,6 +112,16 @@ Publish the report as one GitHub review on the reviewed commit, not as a convers
 - The outcome and evidence of an earlier finding with a thread: a reply in that thread.
 - The Dismissed findings: only in the conversation, for the user. Do not publish them.
 - All other parts: the review body.
+
+Put the new threads and the replies in one review. Use the GraphQL API:
+
+1. Create a pending review with `addPullRequestReview`.
+2. Add each reply with `addPullRequestReviewThreadReply` and the ID of that review.
+3. Submit the review with `submitPullRequestReview`.
+
+A reply outside the review does not count as the outcome of a round.
+
+Start each reply with its outcome line.
 
 Before you act on GitHub, show the user the plan (see `AGENTS.md`):
 
