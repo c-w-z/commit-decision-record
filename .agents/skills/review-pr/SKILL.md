@@ -59,15 +59,19 @@ If all findings are small, leave Act on empty. Do not add findings to fill the r
 
 ## Check earlier review rounds
 
+Skip this step for a branch or a commit.
+
 An earlier review round is a review on GitHub or a report that the user gives you. The last round is the newest of them.
 
 Run `node "<script>" <N>`. For a report from the user that is newer than the rounds on GitHub, add `--reviewed <commit>`. Use the commit that the report covers. If you do not know it, ask the user.
 
-Check each earlier finding against the current change:
+Check each earlier Act on and Consider finding against the current change:
 
 - Check all its locations and the problems that its fix added. A reply or a resolved thread does not prove a fix.
 - If the author declined it and the reason still applies, do not repeat it.
 - If the problem remains, add it to the current findings.
+
+Do not repeat an earlier Noted or Dismissed finding. Give it again only if it is fixed or you now classify it differently.
 
 A new finding is a current finding that no earlier round gave. For each new finding, check whether its problem was in the commit of the last round. Check behavior, not only the changed lines. A changed function can break an unchanged caller.
 
@@ -88,4 +92,6 @@ Give the reviewed commit, the intent, the CI status and the limits of the eviden
 
 Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
 
-Give the outcome and evidence for each earlier finding. Link its thread if it has one.
+Give the outcome and evidence for each earlier Act on and Consider finding. Link its thread if it has one.
+
+Do not report a check that found no problem.
