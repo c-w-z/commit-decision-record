@@ -98,7 +98,7 @@ Give the reviewed commit and the intent. If you could not verify something, stat
 - Cite the doc and section of each rule that applies.
 - List each instance under its finding. Give the evidence for each confirmed instance. For each excluded instance, state which evidence requirement it does not meet and why.
 
-Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
+Start each finding with one line that gives its group and the problem. Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
 
 Give the outcome and evidence for each earlier finding that you checked. Link its thread if it has one.
 
