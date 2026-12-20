@@ -5,7 +5,7 @@ description: Use when the user asks you to review a PR, a branch or a commit.
 
 # Review a PR
 
-Review the complete change independently before you read earlier reviews. Give the report in the conversation. Do not edit code. Ask the user before you post a GitHub comment (see `AGENTS.md`).
+Review the complete change independently before you read earlier review rounds. Give the report in the conversation. Do not edit code. Ask the user before you post a GitHub comment (see `AGENTS.md`).
 
 ## Exclusions for all reviews
 
@@ -19,7 +19,7 @@ Review the complete change independently before you read earlier reviews. Give t
 - Commit: `git show <sha>`.
 - PR: `gh pr view <N> --json title,body,commits,headRefOid`, `gh pr diff <N>` and `gh pr checks <N>`. Record the head commit.
 
-For a PR, use the absolute path of [pr-history.mjs](scripts/pr-history.mjs) for `<script>`. Read `node "<script>" --help` for the inputs, output and exit codes. Run `node "<script>" --before-review <N>` in the target repo for the author's context.
+For a PR, use the absolute path of [pr-history.mjs](scripts/pr-history.mjs) for `<script>`. Read `node "<script>" --help` for the inputs, output and exit codes. Run `node "<script>" --before-review <N>` in the target repo to read the comments of the PR author before the first review round. It does not show the PR body, diff or checks.
 
 ## Review the change
 
@@ -49,7 +49,7 @@ Search the complete change for all instances of each problem. Group them in one 
 
 Exclude all other instances.
 
-Classify each finding before you read earlier reviews:
+Classify each finding before you read earlier review rounds:
 
 - **Act on** and **Consider:** Use the meanings in `docs/design/GLOSSARY.md`. Act on holds, for example, a bug, a broken rule and docs that do not agree with code. For a Consider finding, give the trade-off.
 - **Noted:** True, but not worth work now.
@@ -57,15 +57,15 @@ Classify each finding before you read earlier reviews:
 
 If all findings are small, leave Act on empty. Do not add findings to fill the report. If Act on has more than five findings, sort them again. Some are probably Consider.
 
-## Check earlier reviews (PR only)
+## Check earlier review rounds
 
-Run `node "<script>" <N>`. Include reports from the user. For a report outside GitHub, add `--reviewed <commit>` if you know its commit. Otherwise ask which commit the report covers.
+Run `node "<script>" <N>`. Read the reports that the user gives you, too. For a report outside GitHub, add `--reviewed <commit>` if you know its commit. Otherwise ask which commit the report covers.
 
 Check each earlier finding against the current change, including all locations and any problems the fix introduced. A reply or a resolved thread does not prove a fix. Do not repeat a suggestion if the author's reason for declining it still applies. Combine remaining problems with the current findings.
 
-For each new finding, ask whether the problem occurred in the last reviewed version. Check behavior, not just changed lines. A changed function can break an unchanged caller.
+For each new finding, ask whether the problem occurred in the last review round. Check behavior, not just changed lines. A changed function can break an unchanged caller.
 
-- If the last review missed an Act on finding, flag the omission.
+- If the last review round missed an Act on finding, flag the omission.
 - Move a missed Consider finding to Noted.
 - Otherwise keep the independent classification. If the evidence is incomplete, state what you could not verify.
 
