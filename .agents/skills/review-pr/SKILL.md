@@ -67,7 +67,12 @@ An earlier review round is a review on GitHub or a report that the user gives yo
 
 Run `node "<script>" <N>`. For a report from the user that is newer than the rounds on GitHub, add `--reviewed <commit>`. Use the commit that the report covers. If you do not know it, ask the user.
 
-Check each earlier Act on and Consider finding against the current change:
+The last round checked the findings of the rounds before it. Check the Act on and Consider findings that the last round left open against the current change:
+
+- The findings of the last round.
+- The earlier findings with an unresolved thread.
+
+For each of these findings:
 
 - Check all its locations and the problems that its fix added. A reply or a resolved thread does not prove a fix.
 - If the author declined it and the reason still applies, do not repeat it.
@@ -94,7 +99,7 @@ Give the reviewed commit and the intent. If you could not verify something, stat
 
 Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
 
-Give the outcome and evidence for each earlier Act on and Consider finding. Link its thread if it has one.
+Give the outcome and evidence for each earlier finding that you checked. Link its thread if it has one.
 
 Do not report a check that found no problem.
 
