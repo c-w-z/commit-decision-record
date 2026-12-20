@@ -82,7 +82,7 @@ A new finding is a current finding that no earlier round gave. For each new find
 
 ## Report
 
-Count the distinct Act on and Consider findings of this round and of the earlier review rounds. Count findings, not locations. If three or more are in the same section or function, or share a cause, run `review-design` on them. Put its cause and verdict in the report in place of the findings of this round in that group.
+If a current Act on or Consider finding is in a section or function where an earlier review round had one, run `review-design` on these findings. Put its cause and verdict in place of the findings that it explains.
 
 Give the reviewed commit and the intent. If you could not verify something, state what and why. Then give the findings by group in the order above:
 
