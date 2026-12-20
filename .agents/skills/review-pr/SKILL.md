@@ -113,7 +113,13 @@ Publish the report as one GitHub review on the reviewed commit, not as a convers
 - The Dismissed findings: only in the conversation, for the user. Do not publish them.
 - All other parts: the review body.
 
-Put the new threads and the replies in the review. With the GraphQL API, create a pending review with `addPullRequestReview`, add each reply with `addPullRequestReviewThreadReply` and the ID of that review, and then submit it with `submitPullRequestReview`. A reply outside the review does not count as the outcome of a round.
+Put the new threads and the replies in one review. Use the GraphQL API:
+
+1. Create a pending review with `addPullRequestReview`.
+2. Add each reply with `addPullRequestReviewThreadReply` and the ID of that review.
+3. Submit the review with `submitPullRequestReview`.
+
+A reply outside the review does not count as the outcome of a round.
 
 Start each reply with its outcome line.
 

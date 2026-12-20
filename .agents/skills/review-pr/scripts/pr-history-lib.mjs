@@ -35,8 +35,8 @@ Output:
   A thread gives its original location, GraphQL thread ID and resolution. Outdated refers to
   the lines, not resolution.
   A reply has no link: link its thread.
-  A thread is short when its last reply is in a later round and its first line with text is
-  "Outcome: fixed" or "Outcome: declined": the reviewer of that round closed the finding.
+  A thread is short when the reviewer of a later round closed its finding. Its last reply is
+  then in that round, and its first line with text is "Outcome: fixed" or "Outcome: declined".
   A reply outside the review of a round, for example a separate reply, is not in a round.
   The resolution does not matter.
   A short thread ends its line with ", short" and gives the author line, the first line with
