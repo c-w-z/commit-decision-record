@@ -5,7 +5,7 @@ description: Use when the user asks you to review a PR, a branch or a commit.
 
 # Review a PR
 
-Review the complete change independently before you read earlier review rounds. Give the report in the conversation. Do not edit code. Ask the user before you post a GitHub comment (see `AGENTS.md`).
+Review the complete change independently before you read earlier review rounds. Give the report in the conversation. Do not edit code.
 
 ## Exclusions for all reviews
 
@@ -95,3 +95,19 @@ Give the location of each instance. Use `file:line` for a file. For the PR body,
 Give the outcome and evidence for each earlier Act on and Consider finding. Link its thread if it has one.
 
 Do not report a check that found no problem.
+
+## Publish only with permission
+
+Publish the report as one GitHub review on the reviewed commit, not as a conversation comment. Put each part of the report in one place:
+
+- A finding with a diff location, with its evidence: a new thread at that location.
+- The outcome and evidence of an earlier finding with a thread: a reply in that thread.
+- All other parts: the review body.
+
+Before you act on GitHub, show the user the plan (see `AGENTS.md`):
+
+- The review, with its event.
+- The new threads and the replies.
+- The threads to resolve.
+
+Do only the parts of the plan that the user authorizes. Resolve a thread only after you post its reply, and only if you verified the fix or the reason to decline.
