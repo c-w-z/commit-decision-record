@@ -29,7 +29,7 @@ For a PR, check its scope first (see [Pull requests](../../../CONTRIBUTING.md#pu
 
 Read each changed file around the change. Read the design docs for the area. The table "What to read first" in `AGENTS.md` names them.
 
-Use the absolute path of [rule-docs.mjs](scripts/rule-docs.mjs) for `<rule-docs>`. Run `node "<rule-docs>"` to read the rule docs that this skill links. Do not read the other parts of these docs as background. Read a changed part of these docs like any changed file.
+Use the absolute path of [rule-docs.mjs](scripts/rule-docs.mjs) for `<rule-docs>`. Run `node "<rule-docs>"` in the root folder of the target repo to read the rule docs that this skill links. Do not read the other parts of these docs as background. Read a changed part of these docs like any changed file.
 
 Use only these checks to find problems:
 

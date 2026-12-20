@@ -1,17 +1,19 @@
 // The logic of rule-docs.mjs. Tests call collect() with a skill file of their own.
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 
 export const HELP = `Usage: node "<rule-docs>"
 
 Print the rule docs that SKILL.md of the review-pr skill links: each Markdown file outside the
-skill folder. Run it in the target repo.
+skill folder. Run it in the root folder of the target repo. The script reads each linked file at
+the same path in that folder, also when the skill is in another repo. The skill folder must be
+.agents/skills/<name>/ of its repo.
 
   --help  Print this text.
 
 Output:
   "=== <path>#<anchor>" starts a linked section. "=== <path>" starts a linked file without an
-  anchor. A path is relative to the current folder.
+  anchor. A path is relative to the root folder of the repo.
   A section goes from its heading to the next heading of the same or a higher level. A line in
   a fenced code block is not a heading. A section that is in another printed section of the
   same file is not printed again. The output follows the order of the first link to each file.
@@ -53,15 +55,17 @@ function headings(lines) {
 }
 
 // The Markdown files and anchors that the skill file links, outside the skill folder, in link order.
+// Each path is relative to the root folder of the repo of the skill: three folders above the skill folder.
 function links(skillFile) {
   const folder = dirname(skillFile);
+  const root = resolve(folder, '..', '..', '..');
   const targets = [];
   for (const match of readFileSync(skillFile, 'utf8').matchAll(/\]\(([^)\s]+)\)/g)) {
     const [target, anchor = ''] = match[1].split('#');
     if (/^[a-z]+:/i.test(target) || !target.endsWith('.md')) continue;
     const file = resolve(folder, target);
     if (file.startsWith(folder + sep)) continue;
-    targets.push({ file, anchor: decodeURIComponent(anchor) });
+    targets.push({ name: relative(root, file).split(sep).join('/'), anchor: decodeURIComponent(anchor) });
   }
   return targets;
 }
@@ -72,18 +76,18 @@ export function collect({ args, skillFile, cwd }) {
 
   const errors = [];
   const files = new Map();
-  for (const { file, anchor } of links(skillFile)) {
-    const name = relative(cwd, file).split(sep).join('/');
-    if (!files.has(file)) {
-      if (!existsSync(file)) {
-        errors.push(`linked file does not exist: ${name}`);
-        files.set(file, undefined);
+  for (const { name, anchor } of links(skillFile)) {
+    if (!files.has(name)) {
+      const file = join(cwd, name);
+      if (name.startsWith('../') || !existsSync(file)) {
+        errors.push(name.startsWith('../') ? `link outside the repo: ${name}` : `linked file does not exist: ${name}`);
+        files.set(name, undefined);
         continue;
       }
       const lines = readFileSync(file, 'utf8').replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n');
-      files.set(file, { name, lines, heads: headings(lines), parts: [] });
+      files.set(name, { name, lines, heads: headings(lines), parts: [] });
     }
-    const doc = files.get(file);
+    const doc = files.get(name);
     if (!doc) continue;
     if (!anchor) {
       doc.parts.push({ label: doc.name, start: 0, end: doc.lines.length });
