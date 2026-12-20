@@ -4,15 +4,16 @@ import { execFileSync } from 'node:child_process';
 export const HELP = `Usage: node "<script>" [--before-review | --reviewed <commit>] <pr>
 
 Read the review history of a pull request for the review-pr skill. The script does not show
-the PR body, diff or checks. Run it in the target repo with Git and an authenticated GitHub
-CLI (gh). Example: node "<script>" 36
+the diff or the checks. Run it in the target repo with Git and an authenticated GitHub CLI
+(gh). Example: node "<script>" 36
 
 A round is a review on GitHub with text, an approval, a change request or a new thread.
 A review with only replies is not a round.
 
   (no option)          Show the PR, each round with its threads and replies, the other
                        conversation comments, and the comparison.
-  --before-review      Show the PR and the comments of the PR author before the first round.
+  --before-review      Show the PR with its title, body and commits, and the comments of the
+                       PR author before the first round.
                        Without a round, show all comments of the PR author. The filter uses
                        time and author, not content. It can include a review that the author
                        posted as a comment. It does not fetch or compare commits.
@@ -30,7 +31,8 @@ Comparison:
 Output:
   === starts a block. --- starts a record or a status line. Text from Git and GitHub is indented.
   The PR block gives the URL, state, author, base and head, and a status line for each list
-  that the script reads from GitHub.
+  that the script reads from GitHub. With --before-review, it also gives the title and the
+  body, and a commits block gives the hash and the message of each commit.
   Each round gives its commit and the relation of that commit to the head.
   A thread gives its original location, GraphQL thread ID and resolution. Outdated refers to
   the lines, not resolution.
@@ -258,9 +260,18 @@ function run(args, git, gh) {
   const comments = readList(gh, `repos/{owner}/{repo}/pulls/${number}/comments`);
   const conversation = readList(gh, `repos/{owner}/{repo}/issues/${number}/comments`);
   const timeline = beforeReview ? { rows: [] } : readList(gh, `repos/{owner}/{repo}/issues/${number}/timeline`);
+  // GitHub lists at most 250 commits of a PR, so the count in the PR shows a gap.
+  const prCommits = beforeReview ? readList(gh, `repos/{owner}/{repo}/pulls/${number}/commits`, [], '.[] | {sha, message: .commit.message}') : { rows: [] };
+  if (beforeReview && !prCommits.gap && Number.isInteger(pr.commits) && prCommits.rows.length < pr.commits) {
+    prCommits.gap = `GitHub listed ${prCommits.rows.length} of ${pr.commits} commits`;
+  }
+  if (beforeReview) {
+    out.push(indent(`title: ${pr.title ?? ''}`));
+    out.push(pr.body?.trim() ? `--- body\n${indent(pr.body)}` : '--- body: none');
+  }
   out.push(listStatus('reviews', reviews), listStatus('review comments', comments), listStatus('conversation', conversation));
-  if (!beforeReview) out.push(listStatus('timeline', timeline));
-  for (const list of [reviews, comments, conversation, timeline]) if (list.gap) incomplete = true;
+  out.push(listStatus(beforeReview ? 'commits' : 'timeline', beforeReview ? prCommits : timeline));
+  for (const list of [reviews, comments, conversation, timeline, prCommits]) if (list.gap) incomplete = true;
 
   let reviewedCommit;
   if (reviewed) {
@@ -288,6 +299,8 @@ function run(args, git, gh) {
   const firstRound = rounds[0]?.submitted_at;
   const intro = conversation.rows.filter((comment) => comment.user?.login === prAuthor && (!firstRound || comment.created_at < firstRound));
   if (beforeReview) {
+    out.push('=== commits of the pull request');
+    for (const commit of prCommits.rows) out.push(`--- commit: ${commit.sha}`, indent(commit.message ?? ''));
     out.push('=== comments of the PR author before the first review round', `--- first review round: ${firstRound ?? 'none'}`);
     if (intro.length === 0) out.push('--- comments: none');
     for (const comment of intro) out.push('--- comment', commentText(comment, prAuthor));
