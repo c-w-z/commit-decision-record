@@ -307,13 +307,13 @@ test('.template-source gets the template comments of <latest> and keeps each com
 test('.template-source does not get the template comments of a section that the merge does not write', () => {
   const sections = '# Above README.\n[path "README.md"]\n\tskip = true\n# Above LICENSE.\n[path "LICENSE"]\n\tskip = true\n';
   const template = makeTemplate({
-    '.template-source': `[template]\n\turl = https://example.com/template.git\n\tcommit = none\n${sections}`,
+    '.template-source': `# Shared.\n[template]\n\turl = https://example.com/template.git\n\tcommit = none\n${sections}`,
   });
   const project = makeProject(template);
   const v1 = gitIn(template, 'rev-parse', 'HEAD');
   // The repository deletes the README.md section and its comment.
   setup(project, v1, () => {
-    write(project, '.template-source', `[template]\n\turl = https://example.com/template.git\n\tcommit = ${v1}\n# Above LICENSE.\n[path "LICENSE"]\n\tskip = true\n`);
+    write(project, '.template-source', `# Shared.\n[template]\n\turl = https://example.com/template.git\n\tcommit = ${v1}\n# Above LICENSE.\n[path "LICENSE"]\n\tskip = true\n`);
   });
   write(template, 'docs/b.md', 'b changed\n');
   const latest = commit(template, 'docs: change b');
@@ -323,7 +323,7 @@ test('.template-source does not get the template comments of a section that the 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(
     read(project, '.template-source'),
-    `[template]\n\turl = https://example.com/template.git\n\tcommit = ${latest}\n# Above LICENSE.\n[path "LICENSE"]\n\tskip = true\n`,
+    `# Shared.\n[template]\n\turl = https://example.com/template.git\n\tcommit = ${latest}\n# Above LICENSE.\n[path "LICENSE"]\n\tskip = true\n`,
   );
 });
 

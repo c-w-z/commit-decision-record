@@ -258,7 +258,7 @@ function mergeSections(base, latest, head) {
     const inHead = head.get(from);
     const rule = ruleText(inHead) === ruleText(base.get(from)) ? latest.get(from) : inHead;
     if (rule) merged.set(from, rule);
-    if (ruleText(rule) !== ruleText(inHead)) changes.push({ from, rule, inHead });
+    if (ruleText(rule) !== ruleText(inHead)) changes.push({ from, rule });
   }
   return { merged, changes };
 }
