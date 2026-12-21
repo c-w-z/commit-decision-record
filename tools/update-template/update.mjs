@@ -58,9 +58,11 @@ be at a path that the update writes. The script needs Git 2.40 or later.
   .template-source, the script uses the file of <latest>.
   The comment lines at the top are the lines before the first line that is not empty and not a
   comment ("#" or ";"). The script merges the template changes to these lines like the lines of
-  a file. If HEAD and <latest> changed the same lines, these lines get conflict markers. The
-  index then holds the file with the comment lines of each side as the conflict stages. The
-  script does not change the other comment lines.
+  a file. If HEAD and <latest> changed the same lines or adjacent lines, these lines get
+  conflict markers. The index then holds the file with the comment lines of each side as the
+  conflict stages. The script does not merge the other comment lines. When it deletes or
+  replaces a [path] section, it also deletes the comment lines from that section to the next
+  section.
 
 Which template paths the script merges, after the [path] sections map them:
   - A path in the base and in HEAD: a three-way merge. If the template deleted the path, the
