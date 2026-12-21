@@ -2,7 +2,7 @@
 // Merges the template changes since the recorded template commit into the repository. See --help.
 // docs/template.md of the template runs this file from a fetched template commit, so it imports no other file of the template.
 import { spawnSync } from 'node:child_process';
-import { lstatSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -56,6 +56,11 @@ be at a path that the update writes. The script needs Git 2.40 or later.
   After the merge, the script sets template.commit to <latest>, sets template.url to the value
   in <latest>, writes the merged [path] sections, and stages .template-source. If HEAD has no
   .template-source, the script uses the file of <latest>.
+  The comment lines at the top are the lines before the first line that is not empty and not a
+  comment ("#" or ";"). The script merges the template changes to these lines like the lines of
+  a file. If HEAD and <latest> changed the same lines, these lines get conflict markers. The
+  index then holds the file with the comment lines of each side as the conflict stages. The
+  script does not change the other comment lines.
 
 Which template paths the script merges, after the [path] sections map them:
   - A path in the base and in HEAD: a three-way merge. If the template deleted the path, the
@@ -142,6 +147,19 @@ function commitOf(rev, name) {
 }
 
 const hasPath = (spec) => run(['cat-file', '-e', spec], { codes: [0, 128] }).status === 0;
+
+// Splits the text of a record into the comment lines at the top and the rest. See .template-source in --help.
+function splitTop(text) {
+  let end = 0;
+  while (end < text.length) {
+    const newline = text.indexOf('\n', end);
+    const next = newline < 0 ? text.length : newline + 1;
+    const line = text.slice(end, next).trim();
+    if (line !== '' && !line.startsWith('#') && !line.startsWith(';')) break;
+    end = next;
+  }
+  return [text.slice(0, end), text.slice(end)];
+}
 
 // Returns the entries of a Git config blob as [key, value] pairs. The value is null for a key with no "=".
 function readConfig(spec) {
@@ -290,10 +308,15 @@ class Scratch {
   }
 
   // Returns the record file for the merge: the file of the commit `from`, or an empty file, with template.commit set to
-  // latest, template.url set to the value of latest, and the changes of the merge of the [path] sections.
-  record(from, latest, sectionChanges) {
+  // latest, template.url set to the value of latest, and the changes of the merge of the [path] sections. From HEAD, the
+  // comment lines at the top get a three-way merge with those of base and latest. With a conflict, `stages` holds the
+  // file with the comment lines of each side.
+  record(from, base, latest, sectionChanges) {
     const file = join(this.dir, 'record');
-    writeFileSync(file, from ? git(['cat-file', 'blob', `${from}:${RECORD}`]) : '');
+    const [top, rest] = splitTop(from ? git(['cat-file', 'blob', `${from}:${RECORD}`]) : '');
+    // git config cannot parse conflict markers, and a removed first section would move later comments into the top.
+    // So it changes the file without the top.
+    writeFileSync(file, rest);
     git(['config', '--file', file, 'template.commit', latest]);
     for (const { from: path, rule, inHead } of sectionChanges) {
       if (inHead) git(['config', '--file', file, '--remove-section', `path.${path}`]);
@@ -303,7 +326,33 @@ class Scratch {
       ? readConfig(`${latest}:${RECORD}`).find(([key]) => key === 'template.url')?.[1]
       : undefined;
     if (url) git(['config', '--file', file, 'template.url', url]);
-    return { mode: '100644', oid: git(['hash-object', '-w', `--path=${RECORD}`, file]).trim() };
+    const body = readFileSync(file, 'utf8');
+    const blob = (text) => ({ mode: '100644', oid: git(['hash-object', '-w', `--path=${RECORD}`, '--stdin'], { input: text }).trim() });
+    if (from !== 'HEAD') return { file: blob(top + body), stages: [] };
+
+    const tops = {
+      repository: top,
+      base: base !== null && hasPath(`${base}:${RECORD}`) ? splitTop(git(['cat-file', 'blob', `${base}:${RECORD}`]))[0] : '',
+      template: hasPath(`${latest}:${RECORD}`) ? splitTop(git(['cat-file', 'blob', `${latest}:${RECORD}`]))[0] : '',
+    };
+    const paths = {};
+    for (const [name, text] of Object.entries(tops)) {
+      paths[name] = join(this.dir, `top-${name}`);
+      writeFileSync(paths[name], text);
+    }
+    // merge-file exits with the number of conflicts, at most 127, and with a higher code on an error.
+    const merged = run(
+      ['merge-file', '-p', '-L', 'repository', '-L', 'base', '-L', 'template', paths.repository, paths.base, paths.template],
+      { codes: [...Array(128).keys()] },
+    );
+    const result = blob(merged.stdout + body);
+    if (merged.status === 0) return { file: result, stages: [] };
+    const stages = [tops.base, tops.repository, tops.template].map((text, i) => ({
+      ...blob(text + body),
+      stage: `${i + 1}`,
+      path: RECORD,
+    }));
+    return { file: result, stages };
   }
 
   remove() {
@@ -504,10 +553,12 @@ function update({ base: baseArg, noBase, latest: latestArg }) {
     }
     merge.changes = changes;
     // The record goes into the same tree as the merge, so a failure before read-tree leaves the repository as it was.
-    const record = new Map(changes).set(
-      RECORD,
-      scratch.record(recordInHead ? 'HEAD' : recordInLatest ? latest : null, latest, sections.changes),
-    );
+    const recordFile = scratch.record(recordInHead ? 'HEAD' : recordInLatest ? latest : null, base, latest, sections.changes);
+    if (recordFile.stages.length > 0) {
+      merge.stages.push(...recordFile.stages);
+      merge.messages.push(`CONFLICT (content): Merge conflict in the comment lines at the top of ${RECORD}`);
+    }
+    const record = new Map(changes).set(RECORD, recordFile.file);
     const target = scratch.treeOfHead(record, nullOid);
     // The merge deletes only the paths that it plans to delete. Any other deletion is a bug of this script, and it
     // would remove files of the repository without a report.

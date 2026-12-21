@@ -276,6 +276,53 @@ test('a [path] section that the template added since the base is added, and a se
   assert.match(result.stdout, /^ {2}\[path "LICENSE"\] skip = true$/m);
 });
 
+const TOP_RECORD = `# One.
+# Two.
+# Three.
+${RECORD.slice(RECORD.indexOf('[template]'))}`;
+
+test('merges the template changes to the comment lines at the top of .template-source, and keeps the other comment lines', () => {
+  const template = makeTemplate({ '.template-source': TOP_RECORD });
+  const project = makeProject(template);
+  setup(project, gitIn(template, 'rev-parse', 'HEAD'), () => {
+    write(project, '.template-source', read(project, '.template-source').replace('# Three.', '# Three of the project.'));
+    appendFileSync(join(project, '.template-source'), '# Own.\n[path "LICENSE"]\n\tskip = true\n');
+  });
+  write(template, '.template-source', TOP_RECORD.replace('# One.', '# One, new.'));
+  const latest = commit(template, 'docs: change the comment');
+
+  const result = run(project, fetch(project, template));
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(read(project, '.template-source'), /^# One, new\.\n# Two\.\n# Three of the project\.\n\[template\]\n/);
+  assert.match(read(project, '.template-source'), /\n# Own\.\n\[path "LICENSE"\]\n/);
+  assert.equal(recorded(project), latest);
+});
+
+test('a comment line at the top that both sides changed is a conflict, and each stage holds the merged settings', () => {
+  const template = makeTemplate({ '.template-source': TOP_RECORD });
+  const project = makeProject(template);
+  setup(project, gitIn(template, 'rev-parse', 'HEAD'), () => {
+    write(project, '.template-source', read(project, '.template-source').replace('# One.', '# One of the project.'));
+  });
+  write(template, '.template-source', TOP_RECORD.replace('# One.', '# One, new.'));
+  const latest = commit(template, 'docs: change the comment');
+
+  const result = run(project, fetch(project, template));
+
+  assert.equal(result.status, 2, result.stderr);
+  assert.match(
+    read(project, '.template-source'),
+    /^<{7} repository\n# One of the project\.\n={7}\n# One, new\.\n>{7} template\n# Two\.\n# Three\.\n\[template\]\n/,
+  );
+  assert.equal(unmerged(project, '.template-source').length, 3);
+  const stage = (n) => gitIn(project, 'show', `:${n}:.template-source`);
+  assert.match(stage(2), /^# One of the project\.\n/);
+  assert.match(stage(3), /^# One, new\.\n/);
+  for (const n of [1, 2, 3]) assert.match(stage(n), new RegExp(`\\n\\tcommit = ${latest}\\n`));
+  assert.match(result.stdout, /Conflicts[^\n]*\n {2}[^\n]*\.template-source/);
+});
+
 test('with no template commit in .template-source, the base is the template commit with the files of the first commit', () => {
   const template = makeTemplate();
   write(template, 'docs/b.md', 'b two\n');
