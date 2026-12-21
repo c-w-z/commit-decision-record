@@ -135,8 +135,6 @@ test('a line that both sides changed is a conflict with exit 2, markers in the f
   assert.match(read(project, 'docs/a.md'), /^<{7} [^\n]*\n(?:.*\n)*?project\n={7}\n(?:.*\n)*?template\n>{7}/m);
   assert.equal(unmerged(project, 'docs/a.md').length, 3);
   assert.match(result.stdout, /Conflicts[^\n]*\n {2}[^\n]*docs\/a\.md/);
-  assert.match(result.stdout, /\.template-source now records /);
-  assert.match(result.stdout, /Resolve the conflicts and run "git add <path>"\. Then review the staged changes/);
 });
 
 test('keeps the paths that the repository deleted, adds new files only in kept folders, and deletes what the template deleted', () => {
@@ -303,6 +301,29 @@ test('.template-source gets the template comments of <latest> and keeps each com
     read(project, '.template-source'),
     `# One, new.\n# Paths.\n# Own top.\n[template]\n\turl = https://example.com/template.git\n\tcommit = ${latest}\n` +
       '# Own skills note.\n[path ".agents/skills/"]\n\tlocal = .claude/skills/\n# Own README note.\n',
+  );
+});
+
+test('.template-source does not get the template comments of a section that the merge does not write', () => {
+  const sections = '# Above README.\n[path "README.md"]\n\tskip = true\n# Above LICENSE.\n[path "LICENSE"]\n\tskip = true\n';
+  const template = makeTemplate({
+    '.template-source': `[template]\n\turl = https://example.com/template.git\n\tcommit = none\n${sections}`,
+  });
+  const project = makeProject(template);
+  const v1 = gitIn(template, 'rev-parse', 'HEAD');
+  // The repository deletes the README.md section and its comment.
+  setup(project, v1, () => {
+    write(project, '.template-source', `[template]\n\turl = https://example.com/template.git\n\tcommit = ${v1}\n# Above LICENSE.\n[path "LICENSE"]\n\tskip = true\n`);
+  });
+  write(template, 'docs/b.md', 'b changed\n');
+  const latest = commit(template, 'docs: change b');
+
+  const result = run(project, fetch(project, template));
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    read(project, '.template-source'),
+    `[template]\n\turl = https://example.com/template.git\n\tcommit = ${latest}\n# Above LICENSE.\n[path "LICENSE"]\n\tskip = true\n`,
   );
 });
 

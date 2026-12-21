@@ -54,13 +54,13 @@ be at a path that the update writes. The script needs Git 2.40 or later.
   files. A section that HEAD did not change since the base gets the section of <latest>: the
   script adds, changes or deletes it. HEAD keeps a section that it added, changed or deleted.
   After the merge, the script writes .template-source again and stages it. The file holds:
-    - template.commit set to <latest>, and template.url set to the value in <latest>, or to
-      the value in HEAD if <latest> has none.
+    - template.commit set to <latest>, and template.url set to the value in <latest>.
     - The merged [path] sections. The sections of <latest> come first, in the order of
       <latest>. The other sections follow, in the order of HEAD.
     - The template comments: the comment lines ("#" or ";") of the file of <latest>, each above
-      the same section as in <latest>. A comment line of HEAD that a version of the file in the
-      history of <latest> has is a template comment, so the file of <latest> replaces it.
+      the same section as in <latest>. The script writes them only above a section that it
+      writes. A comment line of HEAD is a template comment if a version of the file in the
+      history of <latest> has it. The script does not keep these lines of HEAD.
     - The comments of the repository: each other comment line of HEAD. The script writes it
       above the section that follows it in HEAD. If the merge deleted that section, or no
       section follows it, the script writes it at the end of the file.
@@ -335,8 +335,8 @@ class Scratch {
     return git(['write-tree'], { env }).trim();
   }
 
-  // Returns the record file for the merge. See .template-source in --help. The comment lines decide where a comment
-  // goes: the history of the template knows every template comment, so a line that it does not know is the repository's.
+  // Returns the record file for the merge. See .template-source in --help. The history of the template has every
+  // template comment. A comment line that the history does not have belongs to the repository.
   record(latest, url, merged, recordInHead) {
     const file = join(this.dir, 'record');
     writeFileSync(file, '');
@@ -353,9 +353,9 @@ class Scratch {
     keys.delete('');
     const written = new Set();
     for (const key of keys) {
-      append(template.get(key) ?? []);
       const rule = key.startsWith('path ') ? merged.get(key.slice('path '.length)) : undefined;
       if (key !== 'template' && !rule) continue;
+      append(template.get(key) ?? []);
       append(own.get(key) ?? []);
       written.add(key);
       if (rule) {
@@ -568,7 +568,7 @@ function update({ base: baseArg, noBase, latest: latestArg }) {
     }
     merge.changes = changes;
     // The record goes into the same tree as the merge, so a failure before read-tree leaves the repository as it was.
-    const url = [latestConfig, config].map((entries) => entries.find(([key]) => key === 'template.url')?.[1]).find(Boolean);
+    const url = latestConfig.find(([key]) => key === 'template.url')?.[1];
     const record = new Map(changes).set(RECORD, scratch.record(latest, url, sections.merged, recordInHead));
     const target = scratch.treeOfHead(record, nullOid);
     // The merge deletes only the paths that it plans to delete. Any other deletion is a bug of this script, and it
@@ -629,10 +629,8 @@ function update({ base: baseArg, noBase, latest: latestArg }) {
         sections.changes.map(({ from, rule }) => `[path "${from}"] ${rule ? ruleText(rule) : '(deleted)'}`),
       ) +
       list('Breaking changes. Do the steps that the files do not hold, for example labels and settings:', breaking) +
-      `\n${RECORD} now records ${latest}. ` +
-      (conflicted.length > 0 ? 'Resolve the conflicts and run "git add <path>". Then review' : 'Review') +
-      ' the staged changes, and commit them in one commit.\n' +
-      'The merge can bring new placeholders and template comments. Quick start step 2 of docs/template.md in the template gives the command that finds them.\n',
+      `\n${RECORD} now records ${latest}. Review the staged changes, then commit them in one commit.\n` +
+      'The merge can bring new placeholders and TEMPLATE: comments. Quick start step 2 of docs/template.md in the template gives the command that finds them.\n',
   );
   return conflicted.length > 0 ? 2 : 0;
 }
