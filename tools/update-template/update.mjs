@@ -2,7 +2,7 @@
 // Merges the template changes since the recorded template commit into the repository. See --help.
 // docs/template.md of the template runs this file from a fetched template commit, so it imports no other file of the template.
 import { spawnSync } from 'node:child_process';
-import { lstatSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, lstatSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -53,9 +53,18 @@ be at a path that the update writes. The script needs Git 2.40 or later.
   The script merges the [path] sections of the base, <latest> and HEAD before it merges the
   files. A section that HEAD did not change since the base gets the section of <latest>: the
   script adds, changes or deletes it. HEAD keeps a section that it added, changed or deleted.
-  After the merge, the script sets template.commit to <latest>, sets template.url to the value
-  in <latest>, writes the merged [path] sections, and stages .template-source. If HEAD has no
-  .template-source, the script uses the file of <latest>.
+  After the merge, the script writes .template-source again and stages it. The file holds only
+  these parts:
+    - template.commit set to <latest>, and template.url set to the value in <latest>.
+    - The merged [path] sections. The sections of <latest> come first, in the order of
+      <latest>. The other sections follow, in the order of HEAD.
+    - The template comments: the comment lines ("#" or ";") of the file of <latest>, each above
+      the same section as in <latest>. The script writes them only above a section that it
+      writes. A comment line of HEAD is a template comment if a version of the file in the
+      history of <latest> has it. The script does not keep these lines of HEAD.
+    - The comments of the repository: each other comment line of HEAD. The script writes it
+      above the section that follows it in HEAD. If the merge deleted that section, or no
+      section follows it, the script writes it at the end of the file.
 
 Which template paths the script merges, after the [path] sections map them:
   - A path in the base and in HEAD: a three-way merge. If the template deleted the path, the
@@ -143,6 +152,42 @@ function commitOf(rev, name) {
 
 const hasPath = (spec) => run(['cat-file', '-e', spec], { codes: [0, 128] }).status === 0;
 
+const readRecord = (rev) => (hasPath(`${rev}:${RECORD}`) ? git(['cat-file', 'blob', `${rev}:${RECORD}`]) : '');
+const isComment = (line) => line.startsWith('#') || line.startsWith(';');
+
+// Returns the comment lines of a record, each under the key of the section below it: "template", "path <template path>",
+// or "" after the last section. Keys keep the order of the file.
+function recordComments(text) {
+  const comments = new Map();
+  let lines = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (isComment(line)) {
+      lines.push(line);
+      continue;
+    }
+    const header = /^\[\s*([^\s\]"]+)\s*(?:"((?:[^"\\]|\\.)*)")?\s*\]/.exec(line);
+    if (!header) continue;
+    const name = header[1].toLowerCase();
+    const key = header[2] === undefined ? name : `${name} ${header[2].replace(/\\(.)/g, '$1')}`;
+    comments.set(key, [...(comments.get(key) ?? []), ...lines]);
+    lines = [];
+  }
+  comments.set('', lines);
+  return comments;
+}
+
+// Returns each comment line that a version of the record in the history of a template commit has.
+function templateComments(latest) {
+  const known = new Set();
+  const log = git(['log', '--no-show-signature', '--format=', '--raw', '--no-abbrev', latest, '--', RECORD]);
+  for (const [, oid] of log.matchAll(/^:\S+ \S+ \S+ (\S+) /gm)) {
+    if (/^0+$/.test(oid)) continue;
+    for (const line of git(['cat-file', 'blob', oid]).split('\n')) if (isComment(line.trim())) known.add(line.trim());
+  }
+  return known;
+}
+
 // Returns the entries of a Git config blob as [key, value] pairs. The value is null for a key with no "=".
 function readConfig(spec) {
   return git(['config', '--blob', spec, '--list', '-z'])
@@ -212,7 +257,7 @@ function mergeSections(base, latest, head) {
     const inHead = head.get(from);
     const rule = ruleText(inHead) === ruleText(base.get(from)) ? latest.get(from) : inHead;
     if (rule) merged.set(from, rule);
-    if (ruleText(rule) !== ruleText(inHead)) changes.push({ from, rule, inHead });
+    if (ruleText(rule) !== ruleText(inHead)) changes.push({ from, rule });
   }
   return { merged, changes };
 }
@@ -289,20 +334,38 @@ class Scratch {
     return git(['write-tree'], { env }).trim();
   }
 
-  // Returns the record file for the merge: the file of the commit `from`, or an empty file, with template.commit set to
-  // latest, template.url set to the value of latest, and the changes of the merge of the [path] sections.
-  record(from, latest, sectionChanges) {
+  // Returns the record file for the merge. See .template-source in --help. The history of the template has every
+  // template comment. A comment line that the history does not have belongs to the repository.
+  record(latest, url, merged) {
     const file = join(this.dir, 'record');
-    writeFileSync(file, from ? git(['cat-file', 'blob', `${from}:${RECORD}`]) : '');
-    git(['config', '--file', file, 'template.commit', latest]);
-    for (const { from: path, rule, inHead } of sectionChanges) {
-      if (inHead) git(['config', '--file', file, '--remove-section', `path.${path}`]);
-      if (rule) git(['config', '--file', file, `path.${path}.${rule.skip ? 'skip' : 'local'}`, rule.skip ? 'true' : rule.local]);
+    writeFileSync(file, '');
+    const template = recordComments(readRecord(latest));
+    const known = templateComments(latest);
+    const own = new Map();
+    for (const [key, lines] of recordComments(readRecord('HEAD'))) {
+      own.set(key, lines.filter((line) => !known.has(line)));
     }
-    const url = hasPath(`${latest}:${RECORD}`)
-      ? readConfig(`${latest}:${RECORD}`).find(([key]) => key === 'template.url')?.[1]
-      : undefined;
-    if (url) git(['config', '--file', file, 'template.url', url]);
+    const append = (lines) => appendFileSync(file, lines.map((line) => `${line}\n`).join(''));
+    // git config adds a new section at the end of the file, so the sections and the comments come in the order of the calls.
+    const set = (key, value) => git(['config', '--file', file, key, value]);
+    const keys = new Set([...template.keys(), 'template', ...own.keys(), ...[...merged.keys()].map((from) => `path ${from}`)]);
+    keys.delete('');
+    const written = new Set();
+    for (const key of keys) {
+      const rule = key.startsWith('path ') ? merged.get(key.slice('path '.length)) : undefined;
+      if (key !== 'template' && !rule) continue;
+      append(template.get(key) ?? []);
+      append(own.get(key) ?? []);
+      written.add(key);
+      if (rule) {
+        set(`path.${rule.from}.${rule.skip ? 'skip' : 'local'}`, rule.skip ? 'true' : rule.local);
+      } else {
+        if (url) set('template.url', url);
+        set('template.commit', latest);
+      }
+    }
+    append(template.get('') ?? []);
+    for (const [key, lines] of own) if (!written.has(key)) append(lines);
     return { mode: '100644', oid: git(['hash-object', '-w', `--path=${RECORD}`, file]).trim() };
   }
 
@@ -504,10 +567,8 @@ function update({ base: baseArg, noBase, latest: latestArg }) {
     }
     merge.changes = changes;
     // The record goes into the same tree as the merge, so a failure before read-tree leaves the repository as it was.
-    const record = new Map(changes).set(
-      RECORD,
-      scratch.record(recordInHead ? 'HEAD' : recordInLatest ? latest : null, latest, sections.changes),
-    );
+    const url = latestConfig.find(([key]) => key === 'template.url')?.[1];
+    const record = new Map(changes).set(RECORD, scratch.record(latest, url, sections.merged));
     const target = scratch.treeOfHead(record, nullOid);
     // The merge deletes only the paths that it plans to delete. Any other deletion is a bug of this script, and it
     // would remove files of the repository without a report.
@@ -568,7 +629,7 @@ function update({ base: baseArg, noBase, latest: latestArg }) {
       ) +
       list('Breaking changes. Do the steps that the files do not hold, for example labels and settings:', breaking) +
       `\n${RECORD} now records ${latest}. Review the staged changes, then commit them in one commit.\n` +
-      'The merge can bring new placeholders and template comments. Quick start step 2 of docs/template.md in the template gives the command that finds them.\n',
+      'The merge can bring new placeholders and TEMPLATE: comments. Quick start step 2 of docs/template.md in the template gives the command that finds them.\n',
   );
   return conflicted.length > 0 ? 2 : 0;
 }

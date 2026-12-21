@@ -276,6 +276,75 @@ test('a [path] section that the template added since the base is added, and a se
   assert.match(result.stdout, /^ {2}\[path "LICENSE"\] skip = true$/m);
 });
 
+test('.template-source gets the template comments of <latest> and keeps each comment of the repository above its section', () => {
+  const template = makeTemplate({
+    '.template-source': '# One.\n[template]\n\turl = https://example.com/template.git\n\tcommit = none\n# Paths.\n[path "README.md"]\n\tskip = true\n',
+  });
+  const project = makeProject(template);
+  const v1 = gitIn(template, 'rev-parse', 'HEAD');
+  setup(project, v1, () => {
+    write(
+      project,
+      '.template-source',
+      `# Own top.\n# One.\n[template]\n\turl = https://example.com/template.git\n\tcommit = ${v1}\n# Paths.\n# Own README note.\n` +
+        '[path "README.md"]\n\tskip = true\n# Own skills note.\n[path ".agents/skills/"]\n\tlocal = .claude/skills/\n',
+    );
+  });
+  // The template changes a comment, moves "# Paths." to the top, and deletes the README.md section.
+  write(template, '.template-source', '# One, new.\n# Paths.\n[template]\n\turl = https://example.com/template.git\n\tcommit = none\n');
+  const latest = commit(template, 'feat: change the record');
+
+  const result = run(project, fetch(project, template));
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    read(project, '.template-source'),
+    `# One, new.\n# Paths.\n# Own top.\n[template]\n\turl = https://example.com/template.git\n\tcommit = ${latest}\n` +
+      '# Own skills note.\n[path ".agents/skills/"]\n\tlocal = .claude/skills/\n# Own README note.\n',
+  );
+});
+
+test('.template-source does not get the template comments of a section that the merge does not write', () => {
+  const sections = '# Above README.\n[path "README.md"]\n\tskip = true\n# Above LICENSE.\n[path "LICENSE"]\n\tskip = true\n';
+  const template = makeTemplate({
+    '.template-source': `# Shared.\n[template]\n\turl = https://example.com/template.git\n\tcommit = none\n${sections}`,
+  });
+  const project = makeProject(template);
+  const v1 = gitIn(template, 'rev-parse', 'HEAD');
+  // The repository deletes the README.md section and its comment.
+  setup(project, v1, () => {
+    write(project, '.template-source', `# Shared.\n[template]\n\turl = https://example.com/template.git\n\tcommit = ${v1}\n# Above LICENSE.\n[path "LICENSE"]\n\tskip = true\n`);
+  });
+  write(template, 'docs/b.md', 'b changed\n');
+  const latest = commit(template, 'docs: change b');
+
+  const result = run(project, fetch(project, template));
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    read(project, '.template-source'),
+    `# Shared.\n[template]\n\turl = https://example.com/template.git\n\tcommit = ${latest}\n# Above LICENSE.\n[path "LICENSE"]\n\tskip = true\n`,
+  );
+});
+
+test('a template comment that an earlier update did not change in .template-source gets the text of <latest>', () => {
+  const template = makeTemplate({ '.template-source': '# link: OLD\n[template]\n\turl = https://example.com/template.git\n\tcommit = none\n' });
+  const project = makeProject(template);
+  write(template, '.template-source', '# link: NEW\n[template]\n\turl = https://example.com/template.git\n\tcommit = none\n');
+  // The project records the commit with the new link, but its file has the old link.
+  setup(project, commit(template, 'docs: change the link'));
+  write(template, 'docs/b.md', 'b changed\n');
+  const latest = commit(template, 'docs: change b');
+
+  const result = run(project, fetch(project, template));
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    read(project, '.template-source'),
+    `# link: NEW\n[template]\n\turl = https://example.com/template.git\n\tcommit = ${latest}\n`,
+  );
+});
+
 test('with no template commit in .template-source, the base is the template commit with the files of the first commit', () => {
   const template = makeTemplate();
   write(template, 'docs/b.md', 'b two\n');
