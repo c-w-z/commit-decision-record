@@ -135,6 +135,7 @@ test('a line that both sides changed is a conflict with exit 2, markers in the f
   assert.match(read(project, 'docs/a.md'), /^<{7} [^\n]*\n(?:.*\n)*?project\n={7}\n(?:.*\n)*?template\n>{7}/m);
   assert.equal(unmerged(project, 'docs/a.md').length, 3);
   assert.match(result.stdout, /Conflicts[^\n]*\n {2}[^\n]*docs\/a\.md/);
+  assert.match(result.stdout, /\.template-source now records /);
   assert.match(result.stdout, /Resolve the conflicts and run "git add <path>"\. Then review the staged changes/);
 });
 
@@ -323,6 +324,7 @@ test('a comment line at the top that both sides changed is a conflict, and each 
   for (const n of [1, 2, 3]) assert.match(stage(n), new RegExp(`\\n\\tcommit = ${latest}\\n`));
   assert.match(result.stdout, /Conflicts[^\n]*\n {2}[^\n]*\.template-source/);
   assert.match(result.stdout, /^ {2}C \.template-source$/m);
+  assert.doesNotMatch(result.stdout, /now records/);
   assert.match(result.stdout, /Resolve the conflicts and run "git add <path>"\. Then review the staged changes/);
 });
 

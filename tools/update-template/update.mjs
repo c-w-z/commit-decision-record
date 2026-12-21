@@ -620,7 +620,8 @@ function update({ base: baseArg, noBase, latest: latestArg }) {
         sections.changes.map(({ from, rule }) => `[path "${from}"] ${rule ? ruleText(rule) : '(deleted)'}`),
       ) +
       list('Breaking changes. Do the steps that the files do not hold, for example labels and settings:', breaking) +
-      `\n${RECORD} now records ${latest}. ` +
+      // With a conflict, each stage of the record holds <latest>, but the record is unmerged until the reader resolves it.
+      `\n${conflicted.includes(RECORD) ? '' : `${RECORD} now records ${latest}. `}` +
       (conflicted.length > 0 ? 'Resolve the conflicts and run "git add <path>". Then review' : 'Review') +
       ' the staged changes, and commit them in one commit.\n' +
       'The merge can bring new placeholders and template comments. Quick start step 2 of docs/template.md in the template gives the command that finds them.\n',
