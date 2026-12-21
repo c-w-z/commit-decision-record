@@ -336,13 +336,13 @@ class Scratch {
 
   // Returns the record file for the merge. See .template-source in --help. The history of the template has every
   // template comment. A comment line that the history does not have belongs to the repository.
-  record(latest, url, merged, recordInHead) {
+  record(latest, url, merged) {
     const file = join(this.dir, 'record');
     writeFileSync(file, '');
     const template = recordComments(readRecord(latest));
     const known = templateComments(latest);
     const own = new Map();
-    for (const [key, lines] of recordComments(recordInHead ? readRecord('HEAD') : '')) {
+    for (const [key, lines] of recordComments(readRecord('HEAD'))) {
       own.set(key, lines.filter((line) => !known.has(line)));
     }
     const append = (lines) => appendFileSync(file, lines.map((line) => `${line}\n`).join(''));
@@ -568,7 +568,7 @@ function update({ base: baseArg, noBase, latest: latestArg }) {
     merge.changes = changes;
     // The record goes into the same tree as the merge, so a failure before read-tree leaves the repository as it was.
     const url = latestConfig.find(([key]) => key === 'template.url')?.[1];
-    const record = new Map(changes).set(RECORD, scratch.record(latest, url, sections.merged, recordInHead));
+    const record = new Map(changes).set(RECORD, scratch.record(latest, url, sections.merged));
     const target = scratch.treeOfHead(record, nullOid);
     // The merge deletes only the paths that it plans to delete. Any other deletion is a bug of this script, and it
     // would remove files of the repository without a report.
