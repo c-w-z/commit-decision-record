@@ -598,6 +598,8 @@ function update({ base: baseArg, noBase, latest: latestArg }) {
     const mark = conflicted.includes(path) ? 'C' : !file ? 'D' : inputs.head.has(path) ? 'M' : 'A';
     return `${mark} ${path}`;
   });
+  // The record is not in merge.changes, because the script writes it after the merge.
+  if (conflicted.includes(RECORD)) changed.push(`C ${RECORD}`);
   const breaking = (base === null ? [] : breakingChanges(base, latest)).map(({ head, section }) =>
     `${head}\n${(section ?? '(The commit has no "## Breaking change" section. Read its pull request.)').replace(/^/gm, '    ')}`,
   );
@@ -618,7 +620,9 @@ function update({ base: baseArg, noBase, latest: latestArg }) {
         sections.changes.map(({ from, rule }) => `[path "${from}"] ${rule ? ruleText(rule) : '(deleted)'}`),
       ) +
       list('Breaking changes. Do the steps that the files do not hold, for example labels and settings:', breaking) +
-      `\n${RECORD} now records ${latest}. Review the staged changes, then commit them in one commit.\n` +
+      `\n${RECORD} now records ${latest}. ` +
+      (conflicted.length > 0 ? 'Resolve the conflicts and run "git add <path>". Then review' : 'Review') +
+      ' the staged changes, and commit them in one commit.\n' +
       'The merge can bring new placeholders and template comments. Quick start step 2 of docs/template.md in the template gives the command that finds them.\n',
   );
   return conflicted.length > 0 ? 2 : 0;

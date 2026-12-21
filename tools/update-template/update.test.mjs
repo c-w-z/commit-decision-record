@@ -135,6 +135,7 @@ test('a line that both sides changed is a conflict with exit 2, markers in the f
   assert.match(read(project, 'docs/a.md'), /^<{7} [^\n]*\n(?:.*\n)*?project\n={7}\n(?:.*\n)*?template\n>{7}/m);
   assert.equal(unmerged(project, 'docs/a.md').length, 3);
   assert.match(result.stdout, /Conflicts[^\n]*\n {2}[^\n]*docs\/a\.md/);
+  assert.match(result.stdout, /Resolve the conflicts and run "git add <path>"\. Then review the staged changes/);
 });
 
 test('keeps the paths that the repository deleted, adds new files only in kept folders, and deletes what the template deleted', () => {
@@ -321,6 +322,8 @@ test('a comment line at the top that both sides changed is a conflict, and each 
   assert.match(stage(3), /^# One, new\.\n/);
   for (const n of [1, 2, 3]) assert.match(stage(n), new RegExp(`\\n\\tcommit = ${latest}\\n`));
   assert.match(result.stdout, /Conflicts[^\n]*\n {2}[^\n]*\.template-source/);
+  assert.match(result.stdout, /^ {2}C \.template-source$/m);
+  assert.match(result.stdout, /Resolve the conflicts and run "git add <path>"\. Then review the staged changes/);
 });
 
 test('with no template commit in .template-source, the base is the template commit with the files of the first commit', () => {
