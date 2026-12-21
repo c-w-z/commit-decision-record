@@ -53,7 +53,8 @@ be at a path that the update writes. The script needs Git 2.40 or later.
   The script merges the [path] sections of the base, <latest> and HEAD before it merges the
   files. A section that HEAD did not change since the base gets the section of <latest>: the
   script adds, changes or deletes it. HEAD keeps a section that it added, changed or deleted.
-  After the merge, the script writes .template-source again and stages it. The file holds:
+  After the merge, the script writes .template-source again and stages it. The file holds only
+  these parts:
     - template.commit set to <latest>, and template.url set to the value in <latest>.
     - The merged [path] sections. The sections of <latest> come first, in the order of
       <latest>. The other sections follow, in the order of HEAD.
@@ -64,8 +65,6 @@ be at a path that the update writes. The script needs Git 2.40 or later.
     - The comments of the repository: each other comment line of HEAD. The script writes it
       above the section that follows it in HEAD. If the merge deleted that section, or no
       section follows it, the script writes it at the end of the file.
-  The script does not keep empty lines, the text after a value on the same line, or sections
-  other than [template] and [path].
 
 Which template paths the script merges, after the [path] sections map them:
   - A path in the base and in HEAD: a three-way merge. If the template deleted the path, the
