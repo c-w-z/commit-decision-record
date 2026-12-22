@@ -51,11 +51,13 @@ When a job fails, reproduce and fix it on your computer:
 
 - `build-and-test`: Run the commands in [Build and test](#build-and-test).
 - `markdown-links`: A relative link points to a missing file, or an anchor matches no heading. Run the link check below, and fix the links that it shows. The job also runs `node .agents/skills/review-pr/scripts/rule-docs.mjs`. If it fails, its stderr names each linked file or section that it does not find.
-- `trace-decision-tool`: A test of `.agents/skills/trace-decision/scripts/` fails on one OS. The failed `trace-decision-tool-os` job names the OS. Run the tests below, and fix the script or the test.
-- `review-design-tool`: A test of `.agents/skills/review-design/scripts/` fails on one OS. The failed `review-design-tool-os` job names the OS. Run the tests below, and fix the script or the test.
-- `review-pr-tool`: A test of `.agents/skills/review-pr/scripts/` fails on one OS. The failed `review-pr-tool-os` job names the OS. Run the tests below, and fix the script or the test.
-- `update-template-tool`: A test of `tools/update-template/` fails on one OS. The failed `update-template-tool-os` job names the OS. Run the tests below, and fix the script or the test.
+- `trace-decision-tool-os` or `trace-decision-tool-macos`: Run the `trace-decision` tests below.
+- `review-design-tool-os` or `review-design-tool-macos`: Run the `review-design` tests below.
+- `review-pr-tool-os` or `review-pr-tool-macos`: Run the `review-pr` tests below.
+- `update-template-tool-os` or `update-template-tool-macos`: Run the template update tests below.
 - `pr-description`: The PR body has no `## Summary` section with text, or a test of `tools/pr-description/` fails. To check a PR body on your computer, set `pr` to the PR number and run `body="$(gh pr view "$pr" --json body --jq .body)" && PR_BODY="$body" node tools/pr-description/check.mjs`. The `&&` stops the check if `gh` fails. Its `--help` text gives the rule. A test can fail after a change to `.github/pull_request_template.md`, because a test reads the template. Run the tests below, and fix the template, the script or the test.
+
+If a required `*-tool` check fails, open its `*-tool-os` job for the Ubuntu or Windows result. Check `*-tool-macos` separately for macOS failures. The ruleset does not require the macOS result.
 
 The link check tool is in `tools/markdown-links/`. To run it on your computer, install [Node.js](https://nodejs.org/). Then run:
 
@@ -146,7 +148,7 @@ The maintainer applies the file once:
 gh api -X POST 'repos/{owner}/{repo}/rulesets' --input .github/rulesets/main.json
 ```
 
-When you add or rename a CI job, change `required_status_checks` in the file. After each change to the file, the maintainer applies it again:
+When you add or rename a required CI check, change `required_status_checks` in the file. After each change to the file, the maintainer applies it again:
 
 ```sh
 id=$(gh api 'repos/{owner}/{repo}/rulesets' --jq '.[] | select(.name == "main") | .id')

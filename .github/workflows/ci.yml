@@ -107,23 +107,28 @@ jobs:
       # that the review-pr skill links. A change to Markdown files alone does not run its tests.
       - run: if [ -d .agents/skills/review-pr ]; then node .agents/skills/review-pr/scripts/rule-docs.mjs > /dev/null; fi
 
-  # Runs the tests of the script that the trace-decision skill uses, on each OS that a contributor can use.
+  # Keep macOS jobs outside the required check dependencies so runner queues do not block merges.
+  # The ruleset uses fixed check names because the matrix gives one check per OS.
   trace-decision-tool-os:
     needs: changes
     if: needs.changes.outputs.tools == 'true'
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &trace-decision-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node --test .agents/skills/trace-decision/scripts/collect.test.mjs
 
-  # The ruleset requires a check with a fixed name. The matrix job above gives one check for each OS.
-  # This job fails when a test fails on one OS. It is skipped when the changes job does not select the skill.
+  trace-decision-tool-macos:
+    needs: changes
+    if: needs.changes.outputs.tools == 'true'
+    runs-on: macos-latest
+    steps: *trace-decision-steps
+
   trace-decision-tool:
     needs: [changes, trace-decision-tool-os]
     if: ${{ !cancelled() && needs.changes.outputs.tools == 'true' }}
@@ -133,23 +138,26 @@ jobs:
           RESULT: ${{ needs.trace-decision-tool-os.result }}
         run: test "$RESULT" = success
 
-  # Runs the tests of the script that the review-design skill uses, on each OS that a contributor can use.
   review-design-tool-os:
     needs: changes
     if: needs.changes.outputs.review-design == 'true'
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &review-design-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node --test .agents/skills/review-design/scripts/fix-history.test.mjs
 
-  # The ruleset requires a check with a fixed name. The matrix job above gives one check for each OS.
-  # This job fails when a test fails on one OS. It is skipped when the changes job does not select the skill.
+  review-design-tool-macos:
+    needs: changes
+    if: needs.changes.outputs.review-design == 'true'
+    runs-on: macos-latest
+    steps: *review-design-steps
+
   review-design-tool:
     needs: [changes, review-design-tool-os]
     if: ${{ !cancelled() && needs.changes.outputs.review-design == 'true' }}
@@ -159,23 +167,26 @@ jobs:
           RESULT: ${{ needs.review-design-tool-os.result }}
         run: test "$RESULT" = success
 
-  # Runs the tests of the scripts that the review-pr skill uses, on each OS that a contributor can use.
   review-pr-tool-os:
     needs: changes
     if: needs.changes.outputs.review-pr == 'true'
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &review-pr-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node --test .agents/skills/review-pr/scripts/pr-history.test.mjs .agents/skills/review-pr/scripts/rule-docs.test.mjs
 
-  # The ruleset requires a check with a fixed name. The matrix job above gives one check for each OS.
-  # This job fails when a test fails on one OS. It is skipped when the changes job does not select the skill.
+  review-pr-tool-macos:
+    needs: changes
+    if: needs.changes.outputs.review-pr == 'true'
+    runs-on: macos-latest
+    steps: *review-pr-steps
+
   review-pr-tool:
     needs: [changes, review-pr-tool-os]
     if: ${{ !cancelled() && needs.changes.outputs.review-pr == 'true' }}
@@ -185,23 +196,26 @@ jobs:
           RESULT: ${{ needs.review-pr-tool-os.result }}
         run: test "$RESULT" = success
 
-  # Runs the tests of the template update script, on each OS that a contributor can use.
   update-template-tool-os:
     needs: changes
     if: needs.changes.outputs.update-template == 'true'
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &update-template-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node --test tools/update-template/update.test.mjs
 
-  # The ruleset requires a check with a fixed name. The matrix job above gives one check for each OS.
-  # This job fails when a test fails on one OS. It is skipped when the changes job does not select the script.
+  update-template-tool-macos:
+    needs: changes
+    if: needs.changes.outputs.update-template == 'true'
+    runs-on: macos-latest
+    steps: *update-template-steps
+
   update-template-tool:
     needs: [changes, update-template-tool-os]
     if: ${{ !cancelled() && needs.changes.outputs.update-template == 'true' }}
