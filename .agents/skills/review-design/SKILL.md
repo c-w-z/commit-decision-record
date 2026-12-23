@@ -19,7 +19,7 @@ Before you start, read the Vocabulary and the Principles in `.agents/skills/revi
 
 Use these sources:
 
-- Findings from `review-pr` (Act on and Consider), review threads and issues.
+- Findings that `review-pr` did not dismiss, review threads and issues.
 - Fix history of the paths. Use the script below.
   Resolve [scripts/fix-history.mjs](scripts/fix-history.mjs) from the directory of this `SKILL.md`. Replace `<script>` with its absolute path.
   Before you judge its output, read its `--help` text: `node "<script>" --help`. It gives the parameter, which commits the script lists, the output format and the exit codes.
