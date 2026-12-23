@@ -93,6 +93,14 @@ function comment(id, reviewId, commit, extra = {}) {
   };
 }
 
+// gh reads the pages after the first only if the command and the query agree with "--paginate" in `gh api --help`.
+function readsAllThreadPages(args) {
+  const query = args.find((arg) => arg.startsWith('query=')) ?? '';
+  const pageInfo = /\bpageInfo\s*\{([^}]*)\}/.exec(query)?.[1] ?? '';
+  return args.includes('--paginate') && /\$endCursor\s*:\s*String\b/.test(query) && /\bafter\s*:\s*\$endCursor\b/.test(query)
+    && /\bhasNextPage\b/.test(pageInfo) && /\bendCursor\b/.test(pageInfo);
+}
+
 // lists: the records of each GitHub list. failures: a list name and the records that gh wrote before the failure.
 function fakeGh(pr, lists = {}, failures = {}) {
   return (args) => {
@@ -100,7 +108,9 @@ function fakeGh(pr, lists = {}, failures = {}) {
     if (/\/pulls\/\d+$/.test(endpoint)) return JSON.stringify(pr);
     const name = args.includes('graphql') ? 'threads' : endpoint.endsWith('/reviews') ? 'reviews' : endpoint.endsWith('/timeline') ? 'timeline'
       : endpoint.endsWith('/commits') ? 'commits' : endpoint.includes('/pulls/') ? 'comments' : 'conversation';
-    const text = (lists[name] ?? []).map((row) => `${JSON.stringify(row)}\n`).join('');
+    let rows = lists[name] ?? [];
+    if (name === 'threads' && !readsAllThreadPages(args)) rows = rows.slice(0, 100);
+    const text = rows.map((row) => `${JSON.stringify(row)}\n`).join('');
     if (name in failures) {
       throw Object.assign(new Error('failed'), { stdout: failures[name].map((row) => `${JSON.stringify(row)}\n`).join(''), stderr: 'gh: HTTP 502' });
     }
@@ -185,6 +195,14 @@ test('a missing thread never takes the resolution of another thread, even after 
     assert.match(result.stdout, /T12, resolved\n.*discussion_r12\n    comment 12/);
     if (failures.threads) assert.match(result.stdout, /review threads: not read in full: gh: HTTP 502/);
   }
+});
+
+test('a thread after the first page of 100 keeps its ID and resolution', () => {
+  const comments = Array.from({ length: 101 }, (_, i) => comment(1000 + i, 1, reviewed));
+  const threads = comments.map(({ id, html_url }) => ({ id: `T${id}`, isResolved: id === 1100, comments: { nodes: [{ url: html_url }] } }));
+  const result = runIn(work, ['7'], fakeGh(pull(fork, head), { reviews: [review(1, reviewed)], comments, threads }));
+  assert.equal(result.code, 0, result.stdout);
+  assert.match(result.stdout, /T1100, resolved\n.*discussion_r1100\n {4}comment 1100/);
 });
 
 test('after a rebase, the comparison leaves out the changes of the base branch and fetches the reviewed commit', () => {
