@@ -122,12 +122,11 @@ Do not report a check that found no problem.
 
 ## Publish only with permission
 
-Publish the report as one GitHub review on the reviewed commit, not as a conversation comment. Put each part of the report in one place:
+Publish the report as one GitHub review on the reviewed commit, not as a conversation comment. Do not publish the dismissed findings. Put each other part of the report only in the first place that applies:
 
-- A finding or a question with a diff location, with its evidence: a new thread at that location.
-- The outcome and evidence of an earlier finding or question with a thread: a reply in that thread.
-- The dismissed findings: only in the conversation, for the user. Do not publish them.
-- All other parts: the review body.
+1. If the finding or question already has a thread: a reply in that thread.
+2. If the finding or question is new and has a diff location: a new thread at that location.
+3. The review body.
 
 Put the new threads and the replies in one review. Use the GraphQL API:
 
