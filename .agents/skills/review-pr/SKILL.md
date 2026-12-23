@@ -59,8 +59,8 @@ Dismiss a finding if one of these is true. Give the reason. The user can overtur
 
 Classify each other finding before you read earlier review rounds. Use the meanings in [docs/design/GLOSSARY.md](../../../docs/design/GLOSSARY.md):
 
-- **Act on:** For example, a bug, a broken rule and docs that do not agree with code.
-- **Consider:** Give the trade-off. If the fix affects a design decision, state that the maintainer decides.
+- **Act on:** For example, a bug, a broken rule and docs that do not agree with code. Only the maintainer can decline it.
+- **Consider:** Give the trade-off. The author can decline it, but only the maintainer can if the fix affects a design decision.
 
 If you cannot tell whether a behavior is a problem, search the repo for the missing information. If the repo does not give it, write a question in place of a finding:
 
@@ -89,9 +89,7 @@ Give each of them one outcome:
 
 Use `no fix needed` only in these cases:
 
-- The author declined a Consider finding, and the reason applies.
-- The maintainer declined an Act on finding.
-- The person who can decline the finding moved the work to an issue. Link the issue.
+- A person who can decline the finding declined it, and the reason applies. If the work moved to an issue, link the issue.
 - The finding was wrong.
 - The answer to the question shows that there is no problem.
 

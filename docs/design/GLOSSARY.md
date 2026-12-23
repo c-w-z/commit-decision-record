@@ -40,4 +40,4 @@ Definitions of shared terms and their names in code. See Names in [Writing style
 | Term | Code name | Meaning |
 |---|---|---|
 | Act on | — | A group of findings that the author must fix before the change merges. |
-| Consider | — | A group of findings whose fix the author decides on. |
+| Consider | — | A group of findings whose fix is optional. |
