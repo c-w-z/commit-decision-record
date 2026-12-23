@@ -34,10 +34,3 @@ Definitions of shared terms and their names in code. See Names in [Writing style
 | Term | Code name | Meaning |
 |---|---|---|
 | module | — | A thing with an interface and an implementation: a function, a class, a project. |
-
-## Reviews
-
-| Term | Code name | Meaning |
-|---|---|---|
-| Act on | — | A group of findings that the author must fix before the change merges. |
-| Consider | — | A group of findings whose fix is optional. |

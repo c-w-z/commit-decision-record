@@ -57,10 +57,10 @@ Dismiss a finding if one of these is true. Give the reason. The user can overtur
 - No instance meets the evidence requirements.
 - The problem is not worth a change.
 
-Classify each other finding before you read earlier review rounds. Use the meanings in [docs/design/GLOSSARY.md](../../../docs/design/GLOSSARY.md):
+Classify each other finding before you read earlier review rounds:
 
-- **Act on:** For example, a bug, a broken rule and docs that do not agree with code. Only the maintainer can decline it.
-- **Consider:** Give the trade-off. The author can decline it, but only the maintainer can if the fix affects a design decision.
+- **Act on:** The author must fix it before the merge, for example a bug, a broken rule or docs that do not agree with code. Only the maintainer can decline it.
+- **Consider:** The fix is optional. Give the trade-off. The author can decline it, but only the maintainer can if the fix affects a design decision.
 
 If you cannot tell whether a behavior is a problem, search the repo for the missing information. If the repo does not give it, write a question in place of a finding:
 
@@ -91,7 +91,7 @@ Use `no fix needed` only in these cases:
 
 - A person who can decline the finding declined it, and the reason applies. If the work moved to an issue, link the issue.
 - The finding was wrong.
-- The answer to the question shows that there is no problem.
+- The person who can answer the question answered it, and the answer shows that there is no problem.
 
 For each finding, check all its locations and the problems that its fix added. A reply or a resolved thread does not prove a fix. If the finding is still open, add it to the current findings.
 
@@ -106,11 +106,13 @@ A new finding is a current finding that no earlier round gave or asked about. Fo
 
 If a current finding is in a section or function where an earlier review round had one, run `review-design` on these findings. Put its cause and verdict in place of the findings that it explains.
 
-Give the reviewed commit and the intent. If you could not verify something, state what and why. Then give the Act on findings, the Consider findings, the questions and the dismissed findings, in this order:
+Give the reviewed commit and the intent. If you could not verify something, state what and why. Then give the Act on findings, the Consider findings, the questions and the dismissed findings, in this order.
 
-- Give the reason for each finding.
+For each finding:
+
+- Give the reason.
 - Cite the doc and section of each rule that applies.
-- List each instance under its finding. Give the evidence for each confirmed instance. For each excluded instance, state which evidence requirement it does not meet and why.
+- List each instance under the finding. Give the evidence for each confirmed instance. For each excluded instance, state which evidence requirement it does not meet and why.
 
 Start each finding with one line that gives its group and the problem. Start each question with one line that asks it. Give the location of each question and of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
 
