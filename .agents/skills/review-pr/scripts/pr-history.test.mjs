@@ -137,7 +137,7 @@ test('replies go to their threads, and the comparison lists each file of the PR 
   assert.match(result.stdout, /--- same: 1 file with the same PR change/);
 });
 
-test('a thread is short only when its last reply closes the finding in a later round', () => {
+test('a thread is short only when its last reply closes it in a later round', () => {
   const thread = (id, isResolved) => ({ id: `T${id}`, isResolved, comments: { nodes: [{ url: `https://github.com/o/r/pull/7#discussion_r${id}` }] } });
   const reply = (id, to, reviewId, body, login = 'reviewer') => comment(id, reviewId, head, { in_reply_to_id: to, user: { login }, body });
   const lists = {
@@ -147,12 +147,13 @@ test('a thread is short only when its last reply closes the finding in a later r
       comment(10, 1, reviewed, { body: '\nAct on: first line\n\ndetails of 10' }), reply(11, 10, 1, 'Declined', 'author'), reply(12, 10, 2, 'Outcome: fixed\nVerified in abc'),
       comment(20, 1, reviewed, { body: 'open finding\ndetails of 20' }),
       comment(30, 2, head, { body: 'last round\ndetails of 30' }),
-      comment(40, 1, reviewed, { body: 'claimed fix\ndetails of 40' }), reply(41, 40, 2, 'Outcome: not fixed'), reply(42, 40, 3, 'Fixed in abc', 'author'),
-      comment(50, 1, reviewed, { body: 'resolved without a reply\ndetails of 50' }), reply(51, 50, 2, 'Outcome: not fixed'),
+      comment(40, 1, reviewed, { body: 'claimed fix\ndetails of 40' }), reply(41, 40, 2, 'Outcome: open'), reply(42, 40, 3, 'Fixed in abc', 'author'),
+      comment(50, 1, reviewed, { body: 'resolved without a reply\ndetails of 50' }), reply(51, 50, 2, 'Outcome: open'),
       comment(60, 1, reviewed, { body: 'no outcome line\ndetails of 60' }), reply(61, 60, 2, 'Looks fixed'),
       comment(70, 1, reviewed, { body: 'reply after a close\ndetails of 70' }), reply(71, 70, 2, 'Outcome: fixed'), reply(72, 70, 3, 'It broke again', 'author'),
+      comment(80, 1, reviewed, { body: 'Must the command accept empty input?\ndetails of 80' }), reply(81, 80, 2, 'Outcome: no fix needed\nEmpty input means stdin.'),
     ],
-    threads: [thread(10, false), thread(20, false), thread(30, true), thread(40, true), thread(50, true), thread(60, true), thread(70, true)],
+    threads: [thread(10, false), thread(20, false), thread(30, true), thread(40, true), thread(50, true), thread(60, true), thread(70, true), thread(80, false)],
   };
   const result = runIn(work, ['7'], fakeGh(pull(fork, head), lists));
   assert.equal(result.code, 0, result.stdout);
@@ -161,8 +162,10 @@ test('a thread is short only when its last reply closes the finding in a later r
   assert.doesNotMatch(result.stdout, /details of 10|Declined/);
   assert.match(result.stdout, /T20, unresolved\n.*\n {4}open finding\n {4}details of 20/);
   assert.match(result.stdout, /T30, resolved\n.*\n {4}last round\n {4}details of 30/);
-  // The author resolved these threads after the reviewer found the problem not fixed, or the reply has no outcome line.
-  assert.match(result.stdout, /T40, resolved\n.*\n {4}claimed fix\n {4}details of 40\n--- reply\n.*\n {4}Outcome: not fixed\n--- reply\n.*\n {4}Fixed in abc/);
+  assert.match(result.stdout, /T80, unresolved, short\n.*\n {4}Must the command accept empty input\?\n--- reply\n.*\n {4}Outcome: no fix needed\n {4}Empty input means stdin\.\n/);
+  assert.doesNotMatch(result.stdout, /details of 80/);
+  // The author resolved these threads after the reviewer left them open, or the reply has no outcome line.
+  assert.match(result.stdout, /T40, resolved\n.*\n {4}claimed fix\n {4}details of 40\n--- reply\n.*\n {4}Outcome: open\n--- reply\n.*\n {4}Fixed in abc/);
   assert.match(result.stdout, /T50, resolved\n.*\n {4}resolved without a reply\n {4}details of 50/);
   assert.match(result.stdout, /T60, resolved\n.*\n {4}no outcome line\n {4}details of 60/);
   // A reply after a closing outcome keeps the finding open.

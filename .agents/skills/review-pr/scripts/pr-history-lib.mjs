@@ -37,8 +37,8 @@ Output:
   A thread gives its original location, GraphQL thread ID and resolution. Outdated refers to
   the lines, not resolution.
   A reply has no link: link its thread.
-  A thread is short when the reviewer of a later round closed its finding. Its last reply is
-  then in that round, and its first line with text is "Outcome: fixed" or "Outcome: declined".
+  A thread is short when the reviewer of a later round closed it. Its last reply is then in that
+  round, and its first line with text is "Outcome: fixed" or "Outcome: no fix needed".
   A reply outside the review of a round, for example a separate reply, is not in a round.
   The resolution does not matter.
   A short thread ends its line with ", short" and gives the author line, the first line with
@@ -330,11 +330,11 @@ function run(args, git, gh) {
   // A thread whose root comment is not in a round, for example because the reviews list is not
   // complete, still goes into the output.
   const printed = new Set();
-  // A thread is short when its last reply closes the finding in a later round. Only the reviewer of
-  // a round knows if it verified the fix, so the script reads the outcome that the reply states.
+  // A thread is short when its last reply closes it in a later round. Only the reviewer of a round
+  // knows if it verified the fix, so the script reads the outcome that the reply states.
   // The resolution and a reply outside a round do not show a verification.
   const roundIndex = new Map(rounds.map((round, i) => [round.id, i]));
-  const closes = (reply) => /^Outcome: (fixed|declined)$/.test(lines(reply?.body ?? '').find((line) => line.trim())?.trim() ?? '');
+  const closes = (reply) => /^Outcome: (fixed|no fix needed)$/.test(lines(reply?.body ?? '').find((line) => line.trim())?.trim() ?? '');
   const printThread = (root, index) => {
     printed.add(root.id);
     const outdated = root.line == null && root.subject_type !== 'file' ? ', outdated' : '';

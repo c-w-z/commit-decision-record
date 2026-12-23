@@ -23,7 +23,7 @@ For a PR, use the absolute path of [pr-history.mjs](scripts/pr-history.mjs) for 
 
 ## Review the change
 
-State the intent in one paragraph: what the change must do. Use the PR body, the reasons in the commit messages, and the linked issue or design section. If the intent is not clear, ask the user before you continue. Judge how well the change does the intent. Do not judge the intent.
+State the intent in one paragraph: what the change must do. Use the PR body, the reasons in the commit messages, and the linked issue or design section. If the intent of the whole change is not clear, ask the user before you continue. Judge how well the change does the intent. Do not judge the intent.
 
 For a PR, check its scope first (see [Pull requests](../../../CONTRIBUTING.md#pull-requests)). If you can judge two groups of decisions independently, record a candidate finding that names the groups and proposes a split.
 
@@ -51,11 +51,23 @@ Search the complete change for all instances of each problem. Group them in one 
 
 Exclude all other instances.
 
-Classify each finding before you read earlier review rounds:
+Dismiss a finding if one of these is true. Give the reason. The user can overturn it.
 
-- **Act on** and **Consider:** Use the meanings in [docs/design/GLOSSARY.md](../../../docs/design/GLOSSARY.md). Act on holds, for example, a bug, a broken rule and docs that do not agree with code. For a Consider finding, give the trade-off.
-- **Noted:** True, but not worth work now.
-- **Dismissed:** The finding is wrong, or no instance meets the evidence requirements. Give the reason. The user can overturn it.
+- The finding is wrong.
+- No instance meets the evidence requirements.
+- The problem is not worth a change.
+
+Classify each other finding before you read earlier review rounds. Use the meanings in [docs/design/GLOSSARY.md](../../../docs/design/GLOSSARY.md):
+
+- **Act on:** For example, a bug, a broken rule and docs that do not agree with code.
+- **Consider:** Give the trade-off. If the fix affects a design decision, state that the maintainer decides.
+
+If you cannot tell whether a behavior is a problem, search the repo for the missing information. If the repo does not give it, write a question in place of a finding:
+
+- State what you saw.
+- State what information is missing.
+- Name who can answer.
+- State whether the merge must wait for the answer.
 
 If all findings are small, leave Act on empty. Do not add findings to fill the report. If Act on has more than five findings, sort them again. Some are probably Consider.
 
@@ -67,38 +79,44 @@ An earlier review round is a review on GitHub or a report that the user gives yo
 
 Run `node "<script>" <N>`. For a report from the user that is newer than the rounds on GitHub, add `--reviewed <commit>`. Use the commit that the report covers. If you do not know it, ask the user.
 
-Check the Act on and Consider findings that are still open against the current change. A finding is open until a later round gives it `Outcome: fixed` or `Outcome: declined`. In a thread, a reply after that outcome keeps the finding open. The script prints the thread of a closed finding in short form.
+Check the findings and questions that are still open against the current change. A finding or a question is open until a later round gives it `Outcome: fixed` or `Outcome: no fix needed`. In a thread, a reply after that outcome keeps it open. The script prints a closed thread in short form.
+
+Give each of them one outcome:
 
 - `Outcome: fixed`: You verified the fix.
-- `Outcome: declined`: The author declined the finding, and the reason still applies.
-- `Outcome: not fixed`: The problem remains.
+- `Outcome: no fix needed`: This PR needs no change for it. Give the reason.
+- `Outcome: open`: It still needs a change, a decision or an answer. State what is missing.
 
-For each of these findings:
+Use `no fix needed` only in these cases:
 
-- Check all its locations and the problems that its fix added. A reply or a resolved thread does not prove a fix.
-- If the author declined it and the reason still applies, do not repeat it.
-- If the problem remains, add it to the current findings.
+- The author declined a Consider finding, and the reason applies.
+- The maintainer declined an Act on finding.
+- The person who can decline the finding moved the work to an issue. Link the issue.
+- The finding was wrong.
+- The answer to the question shows that there is no problem.
 
-Do not repeat an earlier Noted finding. Give it again only if it is fixed or you now classify it differently.
+For each finding, check all its locations and the problems that its fix added. A reply or a resolved thread does not prove a fix. If the finding is still open, add it to the current findings.
 
-A new finding is a current finding that no earlier round gave. For each new finding, check whether its problem was in the commit of the last round. Check behavior, not only the changed lines. A changed function can break an unchanged caller.
+If the answer to a question shows a problem, classify the problem as a finding. If the change already fixes it, use `fixed`. Otherwise, use `open` and name the group.
+
+A new finding is a current finding that no earlier round gave or asked about. For each new finding, check whether its problem was in the commit of the last round. Check behavior, not only the changed lines. A changed function can break an unchanged caller.
 
 - The problem was there: state that the last round missed it.
 - You cannot tell: state what you could not verify.
 
 ## Report
 
-If a current Act on or Consider finding is in a section or function where an earlier review round had one, run `review-design` on these findings. Put its cause and verdict in place of the findings that it explains.
+If a current finding is in a section or function where an earlier review round had one, run `review-design` on these findings. Put its cause and verdict in place of the findings that it explains.
 
-Give the reviewed commit and the intent. If you could not verify something, state what and why. Then give the findings by group in the order above:
+Give the reviewed commit and the intent. If you could not verify something, state what and why. Then give the Act on findings, the Consider findings, the questions and the dismissed findings, in this order:
 
 - Give the reason for each finding.
 - Cite the doc and section of each rule that applies.
 - List each instance under its finding. Give the evidence for each confirmed instance. For each excluded instance, state which evidence requirement it does not meet and why.
 
-Start each finding with one line that gives its group and the problem. Give the location of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
+Start each finding with one line that gives its group and the problem. Start each question with one line that asks it. Give the location of each question and of each instance. Use `file:line` for a file. For the PR body, name the section or quote the relevant text. For PR scope, name the groups of decisions.
 
-Give the outcome line and evidence for each earlier finding that you checked. Link its thread if it has one.
+Give the outcome line and evidence for each earlier finding or question that you checked. Link its thread if it has one.
 
 Do not report a check that found no problem.
 
@@ -106,9 +124,9 @@ Do not report a check that found no problem.
 
 Publish the report as one GitHub review on the reviewed commit, not as a conversation comment. Put each part of the report in one place:
 
-- A finding with a diff location, with its evidence: a new thread at that location.
-- The outcome and evidence of an earlier finding with a thread: a reply in that thread.
-- The Dismissed findings: only in the conversation, for the user. Do not publish them.
+- A finding or a question with a diff location, with its evidence: a new thread at that location.
+- The outcome and evidence of an earlier finding or question with a thread: a reply in that thread.
+- The dismissed findings: only in the conversation, for the user. Do not publish them.
 - All other parts: the review body.
 
 Put the new threads and the replies in one review. Use the GraphQL API:
@@ -119,7 +137,7 @@ Put the new threads and the replies in one review. Use the GraphQL API:
 
 A reply outside the review does not count as the outcome of a round.
 
-Start each reply with its outcome line.
+Start each reply with its outcome line. Put the reason or the evidence on the lines after it.
 
 Before you act on GitHub, show the user the plan (see `AGENTS.md`):
 
@@ -127,4 +145,4 @@ Before you act on GitHub, show the user the plan (see `AGENTS.md`):
 - The new threads and the replies.
 - The threads to resolve.
 
-Do only the parts of the plan that the user authorizes. Resolve a thread only after you post its reply, and only if you verified the fix or the reason to decline.
+Do only the parts of the plan that the user authorizes. Resolve a thread only after you post its reply. Do not resolve a thread with `Outcome: open`.
