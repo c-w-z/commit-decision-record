@@ -10,7 +10,7 @@ Review the complete change independently before you read earlier review rounds. 
 ## Exclusions for all reviews
 
 - Do not repeat the CI jobs in [CI in docs/development.md](../../../docs/development.md#ci). If a CI job failed or has not finished, report it. Do not do its work.
-- Do not report problems that were in the code before the change.
+- Do not search for problems that are older than the change. If you find one by chance, tell the user in the conversation, apart from the report. The user decides what to do. If the change makes the problem worse, report that effect as a finding.
 - Do not report style preferences. "I would write it differently" is not a finding.
 
 ## Get the change
